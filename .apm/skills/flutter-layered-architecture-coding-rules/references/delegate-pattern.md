@@ -36,12 +36,23 @@ ${親クラスを格納するディレクトリ}/
 
 ## 寿命（インスタンス化）
 
+**基本は利用時に `new` し、使い捨てる。** 親（ViewModel / Repository / Stateful）のフィールドに Delegate を保持しない。
+
+呼び出し側は依存（DB・Repository・Usecase 等）だけを持ち、メソッド内で `XxxDelegate(...).execute(...)` する。
+
+```dart
+// 推奨: 利用時に生成して使い捨て
+Future<void> edit(PreferenceEditRequest request) {
+  return DatabaseEditDelegate(database: database).execute(stateStream, request);
+}
+```
+
 | パターン | いつ使うか |
 | --- | --- |
-| 呼び出しごとに生成 | 依存がその都度変わる、または親フィールドを増やしたくない。**ViewModel の action Delegate は常にこちら**（`design-screen-mvvm`） |
-| フィールドとして保持 | 同一 Delegate を繰り返し使う Repository 等（例: sync / edit）。`@stateful` 実装でも可 |
+| **呼び出しごとに生成（推奨・既定）** | 通常はすべてこちら。ViewModel の action Delegate は常にこちら（`design-screen-mvvm`）。Repository / Stateful も同様 |
+| フィールドとして保持 | 例外的に、同一インスタンスを共有する強い理由があるときのみ。原則は避ける |
 
-フィールド保持する場合も、Delegate 自身はステートレス（呼び出し間で内部状態を持たない）。状態は注入した `MutableStateStream` / Repository 側に置く。
+フィールド保持する場合でも、Delegate 自身はステートレス（呼び出し間で内部状態を持たない）。状態は注入した `MutableStateStream` / Repository 側に置く。
 
 ## コンストラクタと execute 引数（設計判断）
 
@@ -110,8 +121,9 @@ test('idle のとき通信失敗したら loading が解け ready 相当へ戻�
 
 * 親にロジックを残さず、呼び出しだけにする
 
-### DO: ViewModel action は使い捨て、Repository は必要ならフィールド保持
+### DO: 利用時に `new` し、使い捨てる（フィールド保持しない）
 
+* ViewModel / Repository / Stateful いずれも、呼び出しごとに Delegate を生成する
 * 画面側の寿命規約は `design-screen-mvvm` と矛盾させない
 
 ### DO: Delegate 単体テストはコンストラクタ注入した Mock で失敗を再現する
