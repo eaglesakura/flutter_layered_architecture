@@ -6,6 +6,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:flutter_layered_architecture_lint/src/architecture_lint.dart';
 import 'package:flutter_layered_architecture_lint/src/ast_compat.dart';
+import 'package:flutter_layered_architecture_lint/src/file_layout/file_layout_checkers.dart';
 import 'package:flutter_layered_architecture_lint/src/usecase/usecase_checkers.dart';
 import 'package:meta/meta.dart';
 
@@ -13,6 +14,7 @@ import 'package:meta/meta.dart';
 ///
 /// public メソッドが2つ以上のとき、型名位置に WARNING を出す.
 /// private メソッド（`_` 始まり）と `@visibleForTesting` 付きは件数に含めない.
+/// `lib/` 配下のファイルのみ対象とする.
 ///
 /// Example:
 /// ```dart
@@ -51,17 +53,22 @@ final class UsecaseSingleMethod extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    registry.addClassDeclaration(this, _Visitor(this));
+    registry.addClassDeclaration(this, _Visitor(this, context));
   }
 }
 
 final class _Visitor extends SimpleAstVisitor<void> {
   final UsecaseSingleMethod rule;
+  final RuleContext context;
 
-  _Visitor(this.rule);
+  _Visitor(this.rule, this.context);
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
+    final path = context.currentUnit?.file.path ?? '';
+    if (!isUnderLibDirectory(path)) {
+      return;
+    }
     if (!appliesUsecaseRules(node)) {
       return;
     }

@@ -10,7 +10,7 @@ DO NOT take another `@delegate` type as a constructor parameter, and DO NOT cons
 
 Related annotation: `@delegate`.
 
-Applicability: in addition to types that declare the annotation, rules also apply to types reached via `extends` / `implements` / `with` from an annotated `@usecase` / `@delegate` type (type-hierarchy inheritance; distinct from the same-class `@viewModel`→`@stateful` rule-set OR).
+Applicability: in addition to types that declare the annotation, rules also apply to types reached via `extends` / `implements` / `with` from an annotated `@usecase` / `@delegate` type (type-hierarchy inheritance; distinct from the same-class `@viewModel`→`@stateful` rule-set OR). Only files under package `lib/` are checked (`test/` Mocks are out of scope).
 
 BAD:
 

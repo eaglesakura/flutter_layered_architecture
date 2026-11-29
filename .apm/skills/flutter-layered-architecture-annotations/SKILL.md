@@ -79,7 +79,7 @@ import 'package:flutter_layered_architecture_annotations/flutter_layered_archite
 
 ## `@usecase` / `@delegate` の型階層継承
 
-* IF / 基底に付ければ、`extends` / `implements` / `with` した実装型にも同じ lint 制約が適用される
+* IF / 基底に付ければ、`extends` / `implements` / `with` した実装型にも同じ lint 制約が適用される（適用ファイルは `lib/` 配下のみ）
 * 実装への再付与は任意（必須ではない）
 * `@viewModel`→`@stateful` の「同クラス OR」とは別の仕組みである
 

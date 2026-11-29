@@ -6,6 +6,8 @@ Flutter Layered Architecture における Usecase 型を示し、`flutter_layere
 
 DO Usecase の interface に `@usecase` を付与する（実装への再付与は任意）。`extends` / `implements` / `with` で辿れるスーパータイプに `@usecase` があれば、実装型にも同じ lint 制約が適用される（`@viewModel`→`@stateful` のような同クラス OR とは別の、型階層継承である）。Usecase は 1 操作を表す。public インスタンスメソッドは高々 1 つとする（2 つ以上は WARNING）。`@visibleForTesting` 付きメソッドは件数・署名検査の対象外とする（テスト専用公開）。メソッド名は原則 `execute` とし、引数あり・非 void とする。フィールドは `final`/`const`、コンストラクタは `const` とする。
 
+適用対象ファイルはパッケージの `lib/` 配下のみである（`test/` の Mock 等は対象外）。
+
 関連 lint の Severity: WARNING。
 
 BAD:

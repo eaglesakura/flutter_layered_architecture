@@ -8,12 +8,14 @@ import 'package:flutter_layered_architecture_lint/src/architecture_lint.dart';
 import 'package:flutter_layered_architecture_lint/src/ast_compat.dart';
 import 'package:flutter_layered_architecture_lint/src/delegate/delegate_checkers.dart';
 import 'package:flutter_layered_architecture_lint/src/delegate/delegate_type_checkers.dart';
+import 'package:flutter_layered_architecture_lint/src/file_layout/file_layout_checkers.dart';
 import 'package:meta/meta.dart';
 
 /// `@delegate` 内での別 `@delegate` の受け取り・生成を禁止する Lint.
 ///
 /// コンストラクタ引数の型が `@delegate` 付きであってはならない.
 /// またクラス内で `@delegate` 付き型を `new` / コンストラクタ呼び出ししてはならない.
+/// `lib/` 配下のファイルのみ対象とする.
 ///
 /// Example:
 /// ```dart
@@ -52,18 +54,26 @@ final class DelegateNoNestedDelegate extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    registry.addClassDeclaration(this, _ClassVisitor(this));
-    registry.addInstanceCreationExpression(this, _CreationVisitor(this));
+    registry.addClassDeclaration(this, _ClassVisitor(this, context));
+    registry.addInstanceCreationExpression(
+      this,
+      _CreationVisitor(this, context),
+    );
   }
 }
 
 final class _ClassVisitor extends SimpleAstVisitor<void> {
-  _ClassVisitor(this.rule);
-
   final DelegateNoNestedDelegate rule;
+
+  final RuleContext context;
+  _ClassVisitor(this.rule, this.context);
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
+    final path = context.currentUnit?.file.path ?? '';
+    if (!isUnderLibDirectory(path)) {
+      return;
+    }
     if (!appliesDelegateRules(node)) {
       return;
     }
@@ -87,12 +97,17 @@ final class _ClassVisitor extends SimpleAstVisitor<void> {
 }
 
 final class _CreationVisitor extends SimpleAstVisitor<void> {
-  _CreationVisitor(this.rule);
-
   final DelegateNoNestedDelegate rule;
+
+  final RuleContext context;
+  _CreationVisitor(this.rule, this.context);
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
+    final path = context.currentUnit?.file.path ?? '';
+    if (!isUnderLibDirectory(path)) {
+      return;
+    }
     final enclosing = enclosingClassOf(node);
     if (enclosing == null || !appliesDelegateRules(enclosing)) {
       return;

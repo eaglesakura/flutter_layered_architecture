@@ -10,7 +10,7 @@ DO `@delegate` 型にインスタンスメソッドをちょうど 1 つ宣言�
 
 関連アノテーション: `@delegate`、`@internal`。
 
-対象判定: 型自身にアノテーションがある場合に加え、`extends` / `implements` / `with` で辿れるスーパータイプに `@usecase` / `@delegate` がある場合も適用する（`@viewModel`→`@stateful` の同クラス OR とは別）。
+対象判定: 型自身にアノテーションがある場合に加え、`extends` / `implements` / `with` で辿れるスーパータイプに `@usecase` / `@delegate` がある場合も適用する（`@viewModel`→`@stateful` の同クラス OR とは別）。適用ファイルはパッケージの `lib/` 配下のみ（`test/` の Mock 等は対象外）。
 
 BAD:
 

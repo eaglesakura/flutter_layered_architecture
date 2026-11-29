@@ -317,6 +317,21 @@ rules:
     });
   });
 
+  group('isUnderLibDirectory', () {
+    test('returns true for lib path', () {
+      expect(
+        isUnderLibDirectory('/pkg/lib/src/add_todo_usecase.dart'),
+        isTrue,
+      );
+    });
+    test('returns false for test path', () {
+      expect(isUnderLibDirectory('/pkg/test/usecase_lint_probe.dart'), isFalse);
+    });
+    test('handles Windows separators', () {
+      expect(isUnderLibDirectory(r'C:\pkg\lib\src\foo.dart'), isTrue);
+    });
+  });
+
   group('publicNamedTypesOf', () {
     test('flags Request+Usecase co-location as two public types', () {
       final unit = parseString(

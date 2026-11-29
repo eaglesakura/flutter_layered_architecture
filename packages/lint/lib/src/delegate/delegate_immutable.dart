@@ -7,12 +7,14 @@ import 'package:analyzer/error/error.dart';
 import 'package:flutter_layered_architecture_lint/src/architecture_lint.dart';
 import 'package:flutter_layered_architecture_lint/src/ast_compat.dart';
 import 'package:flutter_layered_architecture_lint/src/delegate/delegate_checkers.dart';
+import 'package:flutter_layered_architecture_lint/src/file_layout/file_layout_checkers.dart';
 import 'package:meta/meta.dart';
 
 /// `@delegate` 型が final フィールドと const コンストラクタを持つことを検証する Lint.
 ///
 /// フィールドはすべて `final` または `const` であること.
 /// かつ `const` コンストラクタを1つ以上持つこと.
+/// `lib/` 配下のファイルのみ対象とする.
 ///
 /// Example:
 /// ```dart
@@ -52,17 +54,22 @@ final class DelegateImmutable extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    registry.addClassDeclaration(this, _Visitor(this));
+    registry.addClassDeclaration(this, _Visitor(this, context));
   }
 }
 
 final class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule);
-
   final DelegateImmutable rule;
+
+  final RuleContext context;
+  _Visitor(this.rule, this.context);
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
+    final path = context.currentUnit?.file.path ?? '';
+    if (!isUnderLibDirectory(path)) {
+      return;
+    }
     if (!appliesDelegateRules(node)) {
       return;
     }

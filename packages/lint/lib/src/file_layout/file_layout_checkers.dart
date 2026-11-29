@@ -72,6 +72,19 @@ bool isUnderTestDirectory(String path) {
   return normalized.contains('/test/');
 }
 
+/// [path] が `lib/` ディレクトリ配下かを判定する.
+///
+/// Example:
+/// ```dart
+/// isUnderLibDirectory('/pkg/lib/src/foo.dart'); // true
+/// isUnderLibDirectory('/pkg/test/foo.dart'); // false
+/// ```
+@internal
+bool isUnderLibDirectory(String path) {
+  final normalized = path.replaceAll(r'\', '/');
+  return normalized.contains('/lib/');
+}
+
 /// PascalCase 境界（`pascalToSnakeCase` と同一）.
 @internal
 final RegExp pascalCaseBoundary = RegExp(

@@ -86,6 +86,8 @@ final class ProbeUsecaseForDelegate {
 }
 
 /// 継承検査用の `@delegate` IF（実装側には付けない）.
+///
+/// NOTE: 本番の delegate ルール適用は `lib/` 配下のみ。本 probe は仕様ドキュメント用.
 @internal
 @delegate
 abstract interface class ProbeInheritedDelegateBase {

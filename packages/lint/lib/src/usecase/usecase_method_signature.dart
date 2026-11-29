@@ -5,6 +5,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:flutter_layered_architecture_lint/src/architecture_lint.dart';
+import 'package:flutter_layered_architecture_lint/src/file_layout/file_layout_checkers.dart';
 import 'package:flutter_layered_architecture_lint/src/usecase/usecase_checkers.dart';
 import 'package:meta/meta.dart';
 
@@ -25,6 +26,7 @@ bool isVoidReturnType(TypeAnnotation? returnType) {
 /// `@visibleForTesting` を除いた public インスタンスメソッドがちょうど1つのときだけ
 /// シグネチャを検査する.
 /// 本番メソッドが2つ以上の場合は `usecase_single_method` ルール側で扱う.
+/// `lib/` 配下のファイルのみ対象とする.
 ///
 /// Example:
 /// ```dart
@@ -64,17 +66,22 @@ final class UsecaseMethodSignature extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    registry.addClassDeclaration(this, _Visitor(this));
+    registry.addClassDeclaration(this, _Visitor(this, context));
   }
 }
 
 final class _Visitor extends SimpleAstVisitor<void> {
   final UsecaseMethodSignature rule;
+  final RuleContext context;
 
-  _Visitor(this.rule);
+  _Visitor(this.rule, this.context);
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
+    final path = context.currentUnit?.file.path ?? '';
+    if (!isUnderLibDirectory(path)) {
+      return;
+    }
     if (!appliesUsecaseRules(node)) {
       return;
     }

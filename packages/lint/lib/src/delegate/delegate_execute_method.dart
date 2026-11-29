@@ -7,6 +7,7 @@ import 'package:analyzer/error/error.dart';
 import 'package:flutter_layered_architecture_lint/src/architecture_lint.dart';
 import 'package:flutter_layered_architecture_lint/src/ast_compat.dart';
 import 'package:flutter_layered_architecture_lint/src/delegate/delegate_checkers.dart';
+import 'package:flutter_layered_architecture_lint/src/file_layout/file_layout_checkers.dart';
 import 'package:flutter_layered_architecture_lint/src/usecase/usecase_checkers.dart';
 import 'package:meta/meta.dart';
 
@@ -15,6 +16,7 @@ import 'package:meta/meta.dart';
 /// インスタンスメソッドはちょうど1つで、名前が `execute` であること.
 /// `@visibleForTesting` 付きメソッドは件数に含めない.
 /// 戻り値型・引数の有無は任意とする.
+/// `lib/` 配下のファイルのみ対象とする.
 ///
 /// Example:
 /// ```dart
@@ -53,17 +55,22 @@ final class DelegateExecuteMethod extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    registry.addClassDeclaration(this, _Visitor(this));
+    registry.addClassDeclaration(this, _Visitor(this, context));
   }
 }
 
 final class _Visitor extends SimpleAstVisitor<void> {
   final DelegateExecuteMethod rule;
+  final RuleContext context;
 
-  _Visitor(this.rule);
+  _Visitor(this.rule, this.context);
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
+    final path = context.currentUnit?.file.path ?? '';
+    if (!isUnderLibDirectory(path)) {
+      return;
+    }
     if (!appliesDelegateRules(node)) {
       return;
     }

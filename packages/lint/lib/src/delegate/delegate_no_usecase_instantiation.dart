@@ -7,11 +7,13 @@ import 'package:analyzer/error/error.dart';
 import 'package:flutter_layered_architecture_lint/src/architecture_lint.dart';
 import 'package:flutter_layered_architecture_lint/src/delegate/delegate_checkers.dart';
 import 'package:flutter_layered_architecture_lint/src/delegate/delegate_type_checkers.dart';
+import 'package:flutter_layered_architecture_lint/src/file_layout/file_layout_checkers.dart';
 import 'package:meta/meta.dart';
 
 /// `@delegate` 内での `@usecase` 型の生成を禁止する Lint.
 ///
 /// `@usecase` 付き型はコンストラクタ引数として受け取り、内部で `new` しない.
+/// `lib/` 配下のファイルのみ対象とする.
 ///
 /// Example:
 /// ```dart
@@ -52,17 +54,22 @@ final class DelegateNoUsecaseInstantiation extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    registry.addInstanceCreationExpression(this, _Visitor(this));
+    registry.addInstanceCreationExpression(this, _Visitor(this, context));
   }
 }
 
 final class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule);
-
   final DelegateNoUsecaseInstantiation rule;
+
+  final RuleContext context;
+  _Visitor(this.rule, this.context);
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
+    final path = context.currentUnit?.file.path ?? '';
+    if (!isUnderLibDirectory(path)) {
+      return;
+    }
     final enclosing = enclosingClassOf(node);
     if (enclosing == null || !appliesDelegateRules(enclosing)) {
       return;

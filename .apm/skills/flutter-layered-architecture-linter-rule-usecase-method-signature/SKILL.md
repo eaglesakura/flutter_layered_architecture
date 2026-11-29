@@ -32,6 +32,8 @@ description: >-
 
 ## ルールが検証すること
 
+* 適用ファイル: パッケージの `lib/` 配下のみ（`test/` の Mock 等は対象外）。
+
 * 対象判定: 型自身の `@usecase` / `@delegate` に加え、`extends` / `implements` / `with` で辿れるスーパータイプに付与されていれば適用する（型階層継承。`@viewModel`→`@stateful` の同クラス OR とは別）。
 
 * `@visibleForTesting` を除いた public メソッドがちょうど1つのとき、パラメータ0または戻り値 void なら WARNING

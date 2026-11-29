@@ -19,7 +19,8 @@ const delegate = Delegate();
 /// ViewModel 等から切り出した単一処理クラスに付与し、
 /// `flutter_layered_architecture_lint` が構造を検証できるようにする.
 /// `extends` / `implements` / `with` で辿れるスーパータイプに本アノテーションが
-/// あれば、実装型にも同じ制約が適用される（再付与は任意）.
+/// あれば、実装型にも同じ制約が適用される（再付与は任意。
+/// 適用ファイルはパッケージの `lib/` 配下のみ）.
 ///
 /// NOTE.
 /// `@internal`（`package:meta`）の併記が必須である.

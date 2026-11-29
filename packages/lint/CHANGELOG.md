@@ -1,5 +1,6 @@
 ## 0.1.1
 
+- `@usecase` / `@delegate` rules only apply to files under `lib/` (test Mocks that `implements` annotated types are out of scope).
 - `@usecase` / `@delegate` rules also apply to types that `extends` / `implements` / `with` a type annotated with those annotations (re-annotating the subtype is optional).
 - `delegate_no_nested_delegate`, `delegate_no_usecase_instantiation`, and `stateful_methods_use_delegate` treat subtypes of `@delegate` / `@usecase` types the same way when resolving types.
 - `delegate_execute_method`, `usecase_single_method`, and `usecase_method_signature` ignore instance methods annotated with `@visibleForTesting` / `@VisibleForTesting()` when counting or selecting the production method (test-only surface).

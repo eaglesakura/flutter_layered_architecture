@@ -61,7 +61,7 @@ description: >-
 | 対象 | Annotation | 備考 |
 | --- | --- | --- |
 | Usecase IF（公開） | `@usecase` | `abstract interface class` に付与。1 操作 = 1 型 |
-| Usecase 実装型 | 再付与不要 | IF の `@usecase` 制約が `implements` / `extends` 経由で継承される。再付与してもよいが必須ではない |
+| Usecase 実装型 | 再付与不要 | IF の `@usecase` 制約が `implements` / `extends` 経由で継承される（`lib/` 配下のみ適用。`test/` Mock は対象外）。再付与してもよいが必須ではない |
 | package internal Usecase | `@usecase` + 必要なら `@internal` | 画面・Repository `_impl` 内の共通処理。公開 IF 分離は必須でない |
 | 実装 package（`*_impl`） | pubspec `name` が `_impl` で終わる | バレルは `library;` + export |
 | 結線 package（`usecase_injection` 等） | pubspec `name` が `_injection` で終わる | バレルは `library;` + export |

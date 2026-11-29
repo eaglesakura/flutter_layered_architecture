@@ -42,6 +42,8 @@ final class ProbeTooManyMethods {
 }
 
 /// 継承検査用の `@usecase` IF（実装側には付けない）.
+///
+/// NOTE: 本番の usecase ルール適用は `lib/` 配下のみ。本 probe は仕様ドキュメント用.
 @usecase
 abstract interface class ProbeInheritedUsecaseBase {
   const ProbeInheritedUsecaseBase();
