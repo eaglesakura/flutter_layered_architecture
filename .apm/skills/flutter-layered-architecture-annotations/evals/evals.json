@@ -25,7 +25,7 @@
         "ViewModel declares StateStream get entity",
         "Entity model type differs from MutableStateStream state model type",
         "Delegate type has @delegate and @internal",
-        "Delegate exposes a single execute instance method",
+        "Delegate exposes a single public execute instance method (private helpers allowed)",
         "ViewModel/extension action methods use on-prefixed names (except close/_close)"
       ]
     },

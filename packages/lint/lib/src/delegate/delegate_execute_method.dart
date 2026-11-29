@@ -11,10 +11,10 @@ import 'package:flutter_layered_architecture_lint/src/file_layout/file_layout_ch
 import 'package:flutter_layered_architecture_lint/src/usecase/usecase_checkers.dart';
 import 'package:meta/meta.dart';
 
-/// `@delegate` 型が `execute` インスタンスメソッドだけを持つことを検証する Lint.
+/// `@delegate` 型の public 入口が `execute` だけであることを検証する Lint.
 ///
-/// インスタンスメソッドはちょうど1つで、名前が `execute` であること.
-/// `@visibleForTesting` 付きメソッドは件数に含めない.
+/// **public** インスタンスメソッドはちょうど1つで、名前が `execute` であること.
+/// private（`_` 始まり）メソッドと `@visibleForTesting` 付きメソッドは件数に含めない.
 /// 戻り値型・引数の有無は任意とする.
 /// `lib/` 配下のファイルのみ対象とする.
 ///
@@ -33,8 +33,8 @@ final class DelegateExecuteMethod extends AnalysisRule {
   /// [DelegateExecuteMethod] の診断コード.
   static const LintCode code = LintCode(
     'delegate_execute_method',
-    '@delegate types must declare exactly one instance method named execute '
-        '(@visibleForTesting methods are ignored).',
+    '@delegate types must declare exactly one public instance method named '
+        'execute (private and @visibleForTesting methods are ignored).',
     severity: architectureViolationSeverity,
   );
 
@@ -43,8 +43,9 @@ final class DelegateExecuteMethod extends AnalysisRule {
     : super(
         name: 'delegate_execute_method',
         description:
-            '@delegate types must declare exactly one instance method named '
-            'execute (@visibleForTesting methods are ignored).',
+            '@delegate types must declare exactly one public instance method '
+            'named execute (private and @visibleForTesting methods are '
+            'ignored).',
       );
 
   @override
@@ -75,7 +76,9 @@ final class _Visitor extends SimpleAstVisitor<void> {
       return;
     }
 
-    final methods = productionInstanceMethodsOf(node).toList(growable: false);
+    final methods = productionPublicInstanceMethodsOf(
+      node,
+    ).toList(growable: false);
     if (methods.length == 1 && methods.single.name.lexeme == 'execute') {
       return;
     }

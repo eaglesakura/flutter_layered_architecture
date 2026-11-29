@@ -1,3 +1,7 @@
+## 0.1.2
+
+- `delegate_execute_method` counts only **public** instance methods: private (`_`-prefixed) helpers are allowed alongside `execute`, in addition to `@visibleForTesting` methods.
+
 ## 0.1.1
 
 - `@usecase` / `@delegate` rules only apply to files under `lib/` (test Mocks that `implements` annotated types are out of scope).

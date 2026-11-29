@@ -123,7 +123,9 @@ cd packages/lint && dart run test/public_api_checkers_test.dart
 
 Helper unit test:
 
-    cd packages/lint && dart run test/provider_checkers_test.dart
+```bash
+cd packages/lint && dart run test/provider_checkers_test.dart
+```
 
 ### `@usecase`
 
@@ -137,7 +139,7 @@ Helper unit test:
 
 | Lint code | Check |
 | --- | --- |
-| `delegate_execute_method` | Declares exactly one instance method named `execute` |
+| `delegate_execute_method` | Declares exactly one **public** instance method named `execute` (private / `@visibleForTesting` allowed) |
 | `delegate_immutable` | All fields are `final`/`const`, and a `const` constructor exists |
 | `delegate_internal` | Also annotated with `@internal` |
 | `delegate_no_nested_delegate` | Must not accept or instantiate other `@delegate` types |

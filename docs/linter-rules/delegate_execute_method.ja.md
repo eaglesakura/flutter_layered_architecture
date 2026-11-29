@@ -1,12 +1,17 @@
 # delegate_execute_method
 
-`@delegate` 型のインスタンスメソッドはちょうど 1 つで、名前は `execute` とする。
+`@delegate` 型の **public** インスタンスメソッドはちょうど 1 つで、名前は `execute` とする。
 
 ## Details
 
-DO `@delegate` 型にインスタンスメソッドをちょうど 1 つ宣言し、名前を `execute` にする。引数の有無と戻り値型は任意である。Delegate は単一処理ユニットであり、入口は常に `execute` である。
+DO `@delegate` 型の **public** インスタンスメソッドをちょうど 1 つ宣言し、名前を `execute` にする。引数の有無と戻り値型は任意である。Delegate は単一処理ユニットであり、外向きの入口は常に `execute` である。
 
-`@visibleForTesting` / `@VisibleForTesting()` 付きインスタンスメソッドは件数に含めない（テスト専用公開）。private（`_`）メソッドは従来どおり件数に含める。Severity は WARNING である。
+次は件数に含めない（許可する）。
+
+* **private メソッド**（名前が `_` で始まる）— 実装ヘルパーとしてクラス内に置いてよい
+* **`@visibleForTesting` / `@VisibleForTesting()` 付きメソッド** — テスト専用公開
+
+Severity は WARNING である。
 
 関連アノテーション: `@delegate`、`@internal`。
 
@@ -35,8 +40,11 @@ final class OnAddTodoDelegate {
   final MutableStateStream<TodoListScreenState> state;
 
   Future<void> execute() async {
+    await _validate();
     // ...
   }
+
+  Future<void> _validate() async {}
 
   @visibleForTesting
   void debugReset() {}
