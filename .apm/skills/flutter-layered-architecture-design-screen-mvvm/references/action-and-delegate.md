@@ -43,5 +43,7 @@ extension on TodoListScreenViewModel {
 
 ## 初期化
 
-* `onInitialize` をコンストラクタ / Provider から呼ばない
-* ルート Screen の mount（`useEffect` 等）から呼ぶ
+* `onInitialize()` を用意する。戻り値は `Future<T>` または `Future<void>` とし、完了を検知できるようにする
+* コンストラクタ / Provider から呼ばない。ルート Screen の mount（`useEffect` 等）から呼ぶ
+* テストでは Provider / test factory が自動実行しない。テスト側が `await viewModel.onInitialize()` を明示する（初期化完了前を検証できる）
+* Repository 実装の `ref.registerInitializeTasks(impl.onInitialize())` とは別パターン（`design-repository`）

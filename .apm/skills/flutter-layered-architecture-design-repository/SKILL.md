@@ -4,8 +4,9 @@ description: >-
   Flutter Layered Architecture の Repository（data）設計・実装パターン用 SKILL。
   `{機能グループ}Repository`、同一グループ内の複数メソッド、Read/Write・監視、
   状態保持、Request/入出力、interface/_impl 分離、DataInjection、
+  `onInitialize` と `ref.registerInitializeTasks`、テスト用 factory での初期化遅延、
   Usecase との相互 IF 依存・循環回避、テスト差し替えを扱う。
-  「Repository を追加」「watch / Stream」「データ窓口の IF 設計」でも必ず使う。
+  「Repository を追加」「watch / Stream」「データ窓口の IF 設計」「onInitialize」でも必ず使う。
   Usecase 側は flutter-layered-architecture-design-usecase、
   型への `@stateful` 等は flutter-layered-architecture-annotations、
   `_impl` / `_injection` 命名は flutter-layered-architecture-design-dependency-injection、
@@ -46,6 +47,7 @@ Datasource・DB・外部 API の差異を隠し、Usecase / 上位から同一�
 * Repository IF / 実装の新規作成・改修
 * 機能グループ境界、複数メソッド、Read/Write・監視 API の設計
 * 状態保持（`MutableStateStream` 等）と公開ストリーム
+* 非同期初期化（`onInitialize` / `registerInitializeTasks`）の設計
 * DataInjection・テストでの Mock / Fake 差し替え
 
 ## 作業手順
@@ -97,8 +99,11 @@ Usecase の 1 操作原則を Repository に押し付けない。
 * **複数メソッド可**: 同一グループの list / add / update / delete 等を 1 IF にまとめてよい
 * **抽象化**: Read/Write・監視・Read-Only・Write-Only いずれも「窓口」として定義してよい
 * **状態**: 実装が内部状態を持ち、getter / `*Stream` / `watch*` で公開してよい（example は `@stateful` + `MutableStateStream`）
+* **初期化**: 購読開始など非同期セットアップがある実装は `onInitialize()` を用意する。戻り値は `Future<T>` または `Future<void>` とし、完了を検知できるようにする
+* **本番 provider**: `ref.registerInitializeTasks(impl.onInitialize())` で初期化 Future を積む（`waitInitializeTasks` で待機可能。`riverpod_container_async`）
+* **テスト用 factory**: factory / test コンストラクタでは `onInitialize()` を呼ばない。テスト側が明示呼び出しする（初期化完了前の状態を検証できる）
 * **入出力**: ドメイン型直渡しでも Request/Result でも可（契約が明確ならよい）
-* **分割**: 実装内は Delegate / package internal Usecase に切ってよい（Delegate lint に従う）
+* **分割**: 実装内は Delegate / package internal Usecase に切ってよい（Delegate lint に従う）。`onInitialize` 本体も `@delegate` へ委譲する（`stateful_methods_use_delegate`）
 * **依存**: usecase↔data の相互 IF 依存は可。クラス循環は不可
 
 詳細は必要時のみ:
@@ -106,8 +111,8 @@ Usecase の 1 操作原則を Repository に押し付けない。
 | 参照 | 使うとき |
 | --- | --- |
 | [package-provider-injection.md](./references/package-provider-injection.md) | IF/_impl の置き場地図（DI 詳細は DI 正本へ） |
-| [state-and-io.md](./references/state-and-io.md) | 状態・監視・入出力の形 |
-| [testing.md](./references/testing.md) | Mock / Fake / `_testing` |
+| [state-and-io.md](./references/state-and-io.md) | 状態・監視・入出力・`onInitialize` の形 |
+| [testing.md](./references/testing.md) | Mock / Fake / `_testing` / テストでの `onInitialize` |
 | `flutter-layered-architecture-design-dependency-injection` | Provider・injection・Container |
 
 ## 最小の形（example）
@@ -166,6 +171,11 @@ abstract class InMemoryTodoRepositoryState with _$InMemoryTodoRepositoryState {
 ### DO: IF と実装を package で分ける
 
 * 差し替えと循環防止。結線は `data_injection`
+
+### DO: 非同期初期化は `onInitialize()` + `Future` で完了検知可能にする
+
+* 本番 provider は `ref.registerInitializeTasks(impl.onInitialize())`
+* テスト用 factory は `onInitialize()` を自動実行しない（テスト側が呼ぶ）
 
 ### DO NOT: Usecase の 1 操作原則を Repository に適用する
 

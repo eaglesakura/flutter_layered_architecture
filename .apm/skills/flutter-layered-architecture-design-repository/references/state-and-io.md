@@ -16,6 +16,32 @@ final class InMemoryTodoRepository implements TodoRepository {
 
 操作の本体は Delegate に切り出してよい（`delegate_*` lint / `@delegate`）。
 
+## 初期化（`onInitialize`）
+
+購読開始や warm-up など、構築直後に必要な非同期セットアップがある実装は `onInitialize()` を用意する。
+
+* 戻り値は `Future<T>` または `Future<void>`。呼び出し側が完了を `await` できるようにする
+* 本体は `@delegate` の `execute` へ委譲する（`stateful_methods_use_delegate`）
+* **本番 provider**: `ref.registerInitializeTasks(impl.onInitialize())` で Future を積む。アプリ起動側は `waitInitializeTasks()` で完了を待てる（`riverpod_container_async`）
+* **テスト用 factory**: `onInitialize()` を呼ばない。テストが必要なタイミングで明示呼び出しする（初期化完了前を検証できる）
+
+```dart
+// 本番 provider（イメージ）
+final result = AccountRepositoryImpl._(...);
+ref.registerInitializeTasks(result.onInitialize());
+return result;
+
+// テスト用 factory（イメージ）— 初期化は呼ばない
+@visibleForTesting
+factory AccountRepositoryImpl.test({...}) {
+  return AccountRepositoryImpl._(...);
+}
+
+// テスト側
+final repo = AccountRepositoryImpl.test(...);
+await repo.onInitialize();
+```
+
 ## Read / Write / 監視
 
 * Read+Write、Read-Only、Write-Only、監視のみ、いずれも「データの窓口」として定義してよい

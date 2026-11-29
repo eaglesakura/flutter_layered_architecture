@@ -19,7 +19,8 @@ final class TodoListScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final viewModel = ref.watch(TodoListScreenViewModel.provider);
     useEffect(() {
-      viewModel.onInitialize();
+      // Future で完了検知可能。Screen では unawaited で起動してよい
+      unawaited(viewModel.onInitialize());
       return null;
     }, [viewModel]);
     return const TodoListScreenImpl();

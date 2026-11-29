@@ -3,7 +3,8 @@ name: flutter-layered-architecture-design-screen-mvvm
 description: >-
   Flutter Layered Architecture の Screen 層 MVVM 設計用 SKILL。
   1 画面 1 ViewModel、State / Entity / Event の役割分担、Screen / ScreenImpl、
-  `onXXXX` + 使い捨て Delegate、`onInitialize` の起動位置、watch/read の使い分け、
+  `onXXXX` + 使い捨て Delegate、`onInitialize`（`Future` で完了検知）の起動位置、
+  テストでの初期化遅延、watch/read の使い分け、
   updateWithLock の短いロック、画面固有 Usecase、ViewModel テスト方針を扱う。
   「画面を作る」「ViewModel 追加」「Entity 設計」「onInitialize」でも必ず使う。
   `@viewModel` / `@state` / `@entity` / `@delegate` は
@@ -89,7 +90,8 @@ Screen 層は **Model–View–ViewModel** で組む。
 * Riverpod は **DI とライフサイクル**に限る。`Provider.autoDispose` を手書きする（**`@riverpod` は使わない**）
 * ルートは `{画面名}Screen`（DI・初期化）、見た目は `{画面名}ScreenImpl` で **完全分離**。子は Entity を **`select` / `watchBy` で必要分だけ watch**、操作は `ref.read`。Entity バリアントは型判定して子へ `switch`。ScreenEntity をフィールドにした Widget は作らない
 * 操作は **`onXXXX()`**（lint: `viewmodel_on_method_names`）。本体は `.action.dart` の **使い捨て Delegate**（フィールド保持しない）
-* **非同期初期化は `onInitialize()`**。コンストラクタ / Provider から呼ばず、ルート Screen の `useEffect` 等から呼ぶ
+* **非同期初期化は `onInitialize()`**。戻り値は `Future<T>` または `Future<void>` とし、完了を検知できるようにする。コンストラクタ / Provider から呼ばず、ルート Screen の `useEffect` 等から呼ぶ
+* **テストでは Provider / test factory が `onInitialize()` を自動実行しない**。テスト側が明示呼び出しし、初期化完了前も検証できるようにする
 * `updateWithLock` 内は短い状態遷移のみ。I/O・RPC はロック外
 * 画面 dispose で解放するリソース（キャンセル用コンテキスト等）は **State に載せる**（VM フィールドに置かない）
 * 画面遷移は `design-screen-navigation`。`go_router` / `Navigator` を画面 package から直叩きしない
@@ -133,7 +135,7 @@ final class TodoListScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final viewModel = ref.watch(TodoListScreenViewModel.provider);
     useEffect(() {
-      viewModel.onInitialize();
+      unawaited(viewModel.onInitialize());
       return null;
     }, [viewModel]);
     return const TodoListScreenImpl();
@@ -159,9 +161,13 @@ final class TodoListScreen extends HookConsumerWidget {
 
 * `@internal`・`entity` getter・`on` 接頭辞・Delegate 委譲・Freezed 構築は各正本へ
 
+### DO: `onInitialize()` は `Future` で完了検知可能にする
+
+* ルート Screen の mount から呼ぶ。テストでは明示呼び出しし、自動実行しない
+
 ### DO NOT: 初期化や購読開始をコンストラクタ / Provider から行う
 
-* 画面の mount に紐づける（ルート Screen）
+* 画面の mount に紐づける（ルート Screen）。Repository 実装の `ref.registerInitializeTasks` とは別パターン（`design-repository`）
 
 ### DO NOT: 画面 package からルーターを直叩きする
 

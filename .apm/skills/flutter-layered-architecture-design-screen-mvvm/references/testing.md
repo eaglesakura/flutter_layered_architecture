@@ -6,6 +6,12 @@
 * Repository 依存は **Mock + overrideWithValue** を既定とする（`design-repository` の testing と同方針）
 * `injectForTesting` の後、必要な依存だけ差し替える
 
+## `onInitialize` とテスト
+
+* Provider / test factory は `onInitialize()` を **自動実行しない**
+* テスト側が `await viewModel.onInitialize()` を明示する。初期化完了前の State / Entity も検証できる
+* `onInitialize` の戻り値は `Future`。完了検知してから後続 assert する
+
 ## 検証パターン
 
 * **推奨**: `state` / `entity` / `event` を Stream 監視して時系列で assert

@@ -13,6 +13,12 @@
 * 1 つの Impl が Fake と本番を `if (isTest)` で兼ねない
 * 差し替えは DI（override または Testing\* Provider）で行う
 
+## `onInitialize` とテスト用 factory
+
+* テスト用 factory / コンストラクタでは `onInitialize()` を **自動実行しない**
+* テスト側が `await repo.onInitialize()` を明示する。初期化完了前の状態を検証するケースを書ける
+* 本番 provider の `ref.registerInitializeTasks(...)` と対称に、完了検知は Future で行う
+
 ## Mock + override の型
 
 ```dart
