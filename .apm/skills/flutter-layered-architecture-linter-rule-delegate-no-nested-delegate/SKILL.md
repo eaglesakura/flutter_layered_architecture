@@ -28,6 +28,13 @@ description: >-
 * Delegate 同士の連鎖は依存グラフを複雑にする
 * 共通処理は Usecase / ヘルパーへ寄せ、Delegate は画面操作単位に保つ
 
+## 移行ガイド
+
+### Delegate in Delegateの対応
+
+* `@delegate` で Delegate in Delegate（別 `@delegate` の受け取り・生成）になった場合の**基本方針**は、共通コードを Usecase へ切り出すこと
+* Delegate は画面操作（または親の 1 処理）単位に保ち、複数 Delegate から再利用したい処理は Usecase 側へ寄せる（ヘルパーへの切り出しは補助手段）
+
 ## ルールが検証すること
 
 * コンストラクタ引数の型が `@delegate` 付き、または内部で `@delegate` 型を new すると WARNING
