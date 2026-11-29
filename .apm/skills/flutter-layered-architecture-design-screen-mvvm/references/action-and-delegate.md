@@ -12,7 +12,9 @@
 ## 使い捨て Delegate
 
 * 各 `onXXXX` は都度 `OnXxxxxDelegate(...).execute(...)` する
+* Delegate はメソッドの代替・切り出しとして扱い、**クラス名はメソッド名に揃える**（例: `onInitialize()` → `OnInitializeDelegate`）
 * Delegate を ViewModel の **フィールドに保持しない**
+* **1つの `onXXXX()` から複数の Delegate を呼ばない**。複数工程が必要でも、入口は 1 Delegate にまとめる
 * 依存はコンストラクタ注入。`execute` 内で Usecase を `new` しない（lint: `delegate_no_usecase_instantiation`）
 * Delegate in Delegate やコールバックでの共通化はしない → 画面固有 `@internal` Usecase へ（`design-usecase`）
 

@@ -22,6 +22,8 @@ final class InMemoryTodoRepository implements TodoRepository {
 
 * 戻り値は `Future<T>` または `Future<void>`。呼び出し側が完了を `await` できるようにする
 * 本体は `@delegate` の `execute` へ委譲する（`stateful_methods_use_delegate`）
+* Delegate はメソッドの代替・切り出しとして扱い、**`onInitialize()` なら `OnInitializeDelegate`** のようにメソッド名へ揃える
+* **1つの `onInitialize()` から複数の Delegate を呼ばない**。複数工程が必要でも `OnInitializeDelegate` 1 つに統合する
 * **本番 provider**: `ref.registerInitializeTasks(impl.onInitialize())` で Future を積む。アプリ起動側は `waitInitializeTasks()` で完了を待てる（`riverpod_container_async`）
 * **テスト用 factory**: `onInitialize()` を呼ばない。テストが必要なタイミングで明示呼び出しする（初期化完了前を検証できる）
 

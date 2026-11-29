@@ -30,9 +30,14 @@ ${親クラスを格納するディレクトリ}/
 
 ## 命名
 
-* 型: `{処理内容}Delegate`（動詞句または名詞句）
-* 画面操作: `OnAddTodoDelegate` のように `On…` を付けてよい
-* データ処理: `SignInDelegate` / `DatabaseSyncDelegate` など処理名そのまま
+Delegate は**親メソッドの代替・切り出し**である。したがって、クラス名は親メソッド名に揃えるのを推奨する。
+
+* 型: `{メソッド名に対応する処理}Delegate`
+* 画面操作: `onAddTodo()` → `OnAddTodoDelegate`
+* 初期化: `onInitialize()` → `OnInitializeDelegate`
+* データ処理: `signIn()` → `SignInDelegate`
+
+1 つの親メソッドから複数の Delegate を順番に呼び分ける設計は避け、**1 メソッド = 1 Delegate** を基本とする。複数の処理が必要なら 1 つの Delegate に統合するか、共通部分を Usecase へ切り出す。
 
 ## 寿命（インスタンス化）
 
@@ -125,6 +130,15 @@ test('idle のとき通信失敗したら loading が解け ready 相当へ戻�
 
 * ViewModel / Repository / Stateful いずれも、呼び出しごとに Delegate を生成する
 * 画面側の寿命規約は `design-screen-mvvm` と矛盾させない
+
+### DO: Delegate 名は親メソッド名に揃える
+
+* Delegate はメソッドの代替・切り出しであるため、`onInitialize()` なら `OnInitializeDelegate` のように 1 対 1 で対応づける
+
+### DO: 1メソッドから複数のDelegateを呼ばない
+
+* 親メソッドは 1 つの Delegate を起点にする
+* 複数 Delegate の直列呼び出しで組み立てず、必要なら 1 つへ統合するか Usecase へ寄せる
 
 ### DO: Delegate 単体テストはコンストラクタ注入した Mock で失敗を再現する
 
