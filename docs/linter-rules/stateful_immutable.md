@@ -4,7 +4,7 @@
 
 ## Details
 
-DO keep every field on a `@stateful` / `@viewModel` type `final` or `const`, and provide at least one `const` constructor. Mutable state lives in `MutableStateStream`, not in replaceable fields on the type. Also applies to `@viewModel` (inherits `@stateful`). Severity: WARNING.
+DO keep every field on a `@stateful` / `@viewModel` type `final` or `const`, and provide at least one `const` constructor. Mutable state lives in `MutableStateStream`, not in replaceable fields on the type. Also applies to `@viewModel` (inherits `@stateful`). The diagnostic message names the annotation actually present (`@viewModel`, `@stateful`, or both). Severity: WARNING.
 
 Related annotations: `@stateful`, `@viewModel`.
 

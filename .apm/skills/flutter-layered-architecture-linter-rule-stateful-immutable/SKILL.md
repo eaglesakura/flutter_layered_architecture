@@ -11,6 +11,7 @@ description: >-
 `@stateful` / `@viewModel` は final フィールドと const コンストラクタを持つ。
 
 診断は analyzer プラグイン `flutter_layered_architecture_lint` が WARNING として報告する。
+メッセージは実付与のアノテーション（`@viewModel` / `@stateful` / 両方）を表示する。
 コマンド実行時は、プロジェクト規定のツールチェイン（あれば）に従う。
 
 ## いつ使うか

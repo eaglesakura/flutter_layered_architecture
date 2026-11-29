@@ -87,6 +87,27 @@ bool appliesStatefulRules(AnnotatedNode node) {
   return hasStatefulAnnotation(node) || hasViewModelAnnotation(node);
 }
 
+/// stateful 系診断メッセージ用のアノテーション表記（実付与に合わせる）.
+///
+/// Example:
+/// ```dart
+/// // @viewModel class V {} → '@viewModel'
+/// // @stateful class S {} → '@stateful'
+/// // 両方 → '@stateful/@viewModel'
+/// ```
+@internal
+String statefulRuleAnnotationLabel(AnnotatedNode node) {
+  final stateful = hasStatefulAnnotation(node);
+  final viewModel = hasViewModelAnnotation(node);
+  if (stateful && viewModel) {
+    return '@stateful/@viewModel';
+  }
+  if (viewModel) {
+    return '@viewModel';
+  }
+  return '@stateful';
+}
+
 bool _hasAnnotationNamed(AnnotatedNode node, Set<String> names) {
   for (final annotation in node.metadata) {
     final name = annotation.name;

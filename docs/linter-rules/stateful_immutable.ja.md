@@ -4,7 +4,7 @@
 
 ## Details
 
-DO `@stateful` / `@viewModel` 型のフィールドをすべて `final` または `const` にし、`const` コンストラクタを少なくとも 1 つ置く。可変状態は型の差し替え可能フィールドではなく `MutableStateStream` に置く。`@viewModel` にも適用する（`@stateful` を継承する）。Severity は WARNING である。
+DO `@stateful` / `@viewModel` 型のフィールドをすべて `final` または `const` にし、`const` コンストラクタを少なくとも 1 つ置く。可変状態は型の差し替え可能フィールドではなく `MutableStateStream` に置く。`@viewModel` にも適用する（`@stateful` を継承する）。診断メッセージは実付与のアノテーション（`@viewModel` / `@stateful` / 両方）を表示する。Severity は WARNING である。
 
 関連アノテーション: `@stateful`, `@viewModel`。
 

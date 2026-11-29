@@ -61,7 +61,7 @@ final class StatefulMethodsUseDelegate extends AnalysisRule {
   /// [StatefulMethodsUseDelegate] の診断コード.
   static const LintCode code = LintCode(
     'stateful_methods_use_delegate',
-    '@stateful/@viewModel instance methods must delegate to a @delegate '
+    '{0} instance methods must delegate to a @delegate '
         'execute method (close/_close that only closes MutableStateStream is '
         'allowed).',
     severity: architectureViolationSeverity,
@@ -72,7 +72,7 @@ final class StatefulMethodsUseDelegate extends AnalysisRule {
     : super(
         name: 'stateful_methods_use_delegate',
         description:
-            '@stateful/@viewModel instance methods must delegate to a '
+            '@stateful / @viewModel instance methods must delegate to a '
             '@delegate execute method (close/_close that only closes '
             'MutableStateStream is allowed).',
       );
@@ -91,9 +91,9 @@ final class StatefulMethodsUseDelegate extends AnalysisRule {
 }
 
 final class _ClassVisitor extends SimpleAstVisitor<void> {
-  _ClassVisitor(this.rule);
-
   final StatefulMethodsUseDelegate rule;
+
+  _ClassVisitor(this.rule);
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
@@ -101,48 +101,20 @@ final class _ClassVisitor extends SimpleAstVisitor<void> {
       return;
     }
 
+    final label = statefulRuleAnnotationLabel(node);
     for (final method in instanceMethodsOf(node)) {
-      _reportIfMissingDelegate(method);
+      _reportIfMissingDelegate(method, label);
     }
   }
 
-  void _reportIfMissingDelegate(MethodDeclaration method) {
+  void _reportIfMissingDelegate(MethodDeclaration method, String label) {
     if (_isCloseOnlyMethod(method)) {
       return;
     }
     if (_callsDelegateExecute(method)) {
       return;
     }
-    rule.reportAtToken(method.name);
-  }
-}
-
-final class _ExtensionVisitor extends SimpleAstVisitor<void> {
-  _ExtensionVisitor(this.rule);
-
-  final StatefulMethodsUseDelegate rule;
-
-  @override
-  void visitExtensionDeclaration(ExtensionDeclaration node) {
-    final extendedType = extensionExtendedType(node);
-    if (!typeAppliesStatefulRules(extendedType)) {
-      return;
-    }
-
-    for (final method in extensionDeclarationMembers(
-      node,
-    ).whereType<MethodDeclaration>()) {
-      if (method.isStatic || method.isGetter || method.isSetter) {
-        continue;
-      }
-      if (_isCloseOnlyMethod(method)) {
-        continue;
-      }
-      if (_callsDelegateExecute(method)) {
-        continue;
-      }
-      rule.reportAtToken(method.name);
-    }
+    rule.reportAtToken(method.name, arguments: [label]);
   }
 }
 
@@ -163,6 +135,36 @@ final class _DelegateExecuteVisitor extends RecursiveAstVisitor<void> {
       }
     }
     super.visitMethodInvocation(node);
+  }
+}
+
+final class _ExtensionVisitor extends SimpleAstVisitor<void> {
+  final StatefulMethodsUseDelegate rule;
+
+  _ExtensionVisitor(this.rule);
+
+  @override
+  void visitExtensionDeclaration(ExtensionDeclaration node) {
+    final extendedType = extensionExtendedType(node);
+    if (!typeAppliesStatefulRules(extendedType)) {
+      return;
+    }
+
+    final label = statefulRuleAnnotationLabelForType(extendedType);
+    for (final method in extensionDeclarationMembers(
+      node,
+    ).whereType<MethodDeclaration>()) {
+      if (method.isStatic || method.isGetter || method.isSetter) {
+        continue;
+      }
+      if (_isCloseOnlyMethod(method)) {
+        continue;
+      }
+      if (_callsDelegateExecute(method)) {
+        continue;
+      }
+      rule.reportAtToken(method.name, arguments: [label]);
+    }
   }
 }
 

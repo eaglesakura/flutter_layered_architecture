@@ -9,22 +9,22 @@ import 'package:flutter_layered_architecture_lint/src/ast_compat.dart';
 import 'package:flutter_layered_architecture_lint/src/stateful/stateful_checkers.dart';
 import 'package:meta/meta.dart';
 
-/// `@stateful` 型が `MutableStateStream` フィールドを持つことを検証する Lint.
+/// `@stateful` / `@viewModel` 型が `MutableStateStream` フィールドを持つことを検証する Lint.
 ///
 /// Example:
 /// ```dart
-/// // @stateful
+/// // @viewModel
 /// // final class Bad {
 /// //   const Bad();
 /// // }
-/// // → stateful_has_mutable_state_stream
+/// // → stateful_has_mutable_state_stream（メッセージは @viewModel）
 /// ```
 @internal
 final class StatefulHasMutableStateStream extends AnalysisRule {
   /// [StatefulHasMutableStateStream] の診断コード.
   static const LintCode code = LintCode(
     'stateful_has_mutable_state_stream',
-    '@stateful types must declare at least one MutableStateStream field.',
+    '{0} types must declare at least one MutableStateStream field.',
     severity: architectureViolationSeverity,
   );
 
@@ -33,8 +33,8 @@ final class StatefulHasMutableStateStream extends AnalysisRule {
     : super(
         name: 'stateful_has_mutable_state_stream',
         description:
-            '@stateful types must declare at least one MutableStateStream '
-            'field.',
+            '@stateful / @viewModel types must declare at least one '
+            'MutableStateStream field.',
       );
 
   @override
@@ -50,9 +50,9 @@ final class StatefulHasMutableStateStream extends AnalysisRule {
 }
 
 final class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule);
-
   final StatefulHasMutableStateStream rule;
+
+  _Visitor(this.rule);
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
@@ -64,6 +64,9 @@ final class _Visitor extends SimpleAstVisitor<void> {
       return;
     }
 
-    rule.reportAtToken(classDeclarationName(node));
+    rule.reportAtToken(
+      classDeclarationName(node),
+      arguments: [statefulRuleAnnotationLabel(node)],
+    );
   }
 }

@@ -9,23 +9,23 @@ import 'package:flutter_layered_architecture_lint/src/ast_compat.dart';
 import 'package:flutter_layered_architecture_lint/src/stateful/stateful_checkers.dart';
 import 'package:meta/meta.dart';
 
-/// `@stateful` 型が final フィールドと const コンストラクタを持つことを検証する Lint.
+/// `@stateful` / `@viewModel` 型が final フィールドと const コンストラクタを持つことを検証する Lint.
 ///
 /// Example:
 /// ```dart
-/// // @stateful
+/// // @viewModel
 /// // final class Bad {
 /// //   Bad(this.state);
 /// //   MutableStateStream<int> state;
 /// // }
-/// // → stateful_immutable
+/// // → stateful_immutable（メッセージは @viewModel）
 /// ```
 @internal
 final class StatefulImmutable extends AnalysisRule {
   /// [StatefulImmutable] の診断コード.
   static const LintCode code = LintCode(
     'stateful_immutable',
-    '@stateful types must have only final fields and at least one const '
+    '{0} types must have only final fields and at least one const '
         'constructor.',
     severity: architectureViolationSeverity,
   );
@@ -35,8 +35,8 @@ final class StatefulImmutable extends AnalysisRule {
     : super(
         name: 'stateful_immutable',
         description:
-            '@stateful types must have only final fields and at least one '
-            'const constructor.',
+            '@stateful / @viewModel types must have only final fields and at '
+            'least one const constructor.',
       );
 
   @override
@@ -52,9 +52,9 @@ final class StatefulImmutable extends AnalysisRule {
 }
 
 final class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule);
-
   final StatefulImmutable rule;
+
+  _Visitor(this.rule);
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
@@ -66,6 +66,9 @@ final class _Visitor extends SimpleAstVisitor<void> {
       return;
     }
 
-    rule.reportAtToken(classDeclarationName(node));
+    rule.reportAtToken(
+      classDeclarationName(node),
+      arguments: [statefulRuleAnnotationLabel(node)],
+    );
   }
 }

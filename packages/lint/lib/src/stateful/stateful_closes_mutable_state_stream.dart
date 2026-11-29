@@ -9,24 +9,23 @@ import 'package:flutter_layered_architecture_lint/src/ast_compat.dart';
 import 'package:flutter_layered_architecture_lint/src/stateful/stateful_checkers.dart';
 import 'package:meta/meta.dart';
 
-/// `@stateful` 型内で `MutableStateStream.close()` が呼ばれることを検証する Lint.
+/// `@stateful` / `@viewModel` 型内で `MutableStateStream.close()` が呼ばれることを検証する Lint.
 ///
 /// Example:
 /// ```dart
-/// // @stateful
+/// // @viewModel
 /// // final class Bad {
 /// //   const Bad({required this.state});
 /// //   final MutableStateStream<int> state;
 /// // }
-/// // → stateful_closes_mutable_state_stream
+/// // → stateful_closes_mutable_state_stream（メッセージは @viewModel）
 /// ```
 @internal
 final class StatefulClosesMutableStateStream extends AnalysisRule {
   /// [StatefulClosesMutableStateStream] の診断コード.
   static const LintCode code = LintCode(
     'stateful_closes_mutable_state_stream',
-    '@stateful types must call MutableStateStream.close() somewhere in the '
-        'class.',
+    '{0} types must call MutableStateStream.close() somewhere in the class.',
     severity: architectureViolationSeverity,
   );
 
@@ -35,8 +34,8 @@ final class StatefulClosesMutableStateStream extends AnalysisRule {
     : super(
         name: 'stateful_closes_mutable_state_stream',
         description:
-            '@stateful types must call MutableStateStream.close() somewhere '
-            'in the class.',
+            '@stateful / @viewModel types must call '
+            'MutableStateStream.close() somewhere in the class.',
       );
 
   @override
@@ -52,9 +51,9 @@ final class StatefulClosesMutableStateStream extends AnalysisRule {
 }
 
 final class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule);
-
   final StatefulClosesMutableStateStream rule;
+
+  _Visitor(this.rule);
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
@@ -71,6 +70,9 @@ final class _Visitor extends SimpleAstVisitor<void> {
       return;
     }
 
-    rule.reportAtToken(classDeclarationName(node));
+    rule.reportAtToken(
+      classDeclarationName(node),
+      arguments: [statefulRuleAnnotationLabel(node)],
+    );
   }
 }

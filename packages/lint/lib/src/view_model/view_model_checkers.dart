@@ -194,6 +194,25 @@ DartType? primaryStateModelTypeOf(ClassDeclaration node) {
   return null;
 }
 
+/// stateful 系診断メッセージ用のアノテーション表記（解決済み型の実付与）.
+///
+/// Example:
+/// ```dart
+/// statefulRuleAnnotationLabelForType(extendedType); // '@viewModel'
+/// ```
+@internal
+String statefulRuleAnnotationLabelForType(DartType? type) {
+  final stateful = typeHasAnnotation(type, statefulAnnotationChecker);
+  final viewModel = typeHasAnnotation(type, viewModelAnnotationChecker);
+  if (stateful && viewModel) {
+    return '@stateful/@viewModel';
+  }
+  if (viewModel) {
+    return '@viewModel';
+  }
+  return '@stateful';
+}
+
 /// [streamType] が `StateStream<T>`（またはその subtype）のときの型引数 `T` を返す.
 ///
 /// Example:

@@ -9,24 +9,24 @@ import 'package:flutter_layered_architecture_lint/src/state_entity/state_entity_
 import 'package:flutter_layered_architecture_lint/src/stateful/stateful_checkers.dart';
 import 'package:meta/meta.dart';
 
-/// `@stateful` の `MutableStateStream<T>` について、型引数 `T` に `@state` があることを検証する Lint.
+/// `@stateful` / `@viewModel` の `MutableStateStream<T>` について、型引数 `T` に `@state` があることを検証する Lint.
 ///
 /// Example:
 /// ```dart
-/// // @stateful
+/// // @viewModel
 /// // final class Bad {
 /// //   const Bad({required this.state});
 /// //   final MutableStateStream<List<int>> state;
 /// //   Future<void> close() => state.close();
 /// // }
-/// // → stateful_mutable_state_stream_state
+/// // → stateful_mutable_state_stream_state（メッセージは @viewModel）
 /// ```
 @internal
 final class StatefulMutableStateStreamState extends AnalysisRule {
   /// [StatefulMutableStateStreamState] の診断コード.
   static const LintCode code = LintCode(
     'stateful_mutable_state_stream_state',
-    'MutableStateStream type argument on @stateful types must be a '
+    'MutableStateStream type argument on {0} types must be a '
         'class annotated with @state.',
     severity: architectureViolationSeverity,
   );
@@ -36,8 +36,8 @@ final class StatefulMutableStateStreamState extends AnalysisRule {
     : super(
         name: 'stateful_mutable_state_stream_state',
         description:
-            'MutableStateStream type argument on @stateful types must be a '
-            'class annotated with @state.',
+            'MutableStateStream type argument on @stateful / @viewModel types '
+            'must be a class annotated with @state.',
       );
 
   @override
@@ -53,9 +53,9 @@ final class StatefulMutableStateStreamState extends AnalysisRule {
 }
 
 final class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule);
-
   final StatefulMutableStateStreamState rule;
+
+  _Visitor(this.rule);
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
@@ -63,13 +63,14 @@ final class _Visitor extends SimpleAstVisitor<void> {
       return;
     }
 
+    final label = statefulRuleAnnotationLabel(node);
     for (final variable in mutableStateStreamFieldsOf(node)) {
       final streamType = variable.declaredFragment?.element.type;
       final stateType = mutableStateStreamStateType(streamType);
       if (typeHasStateAnnotation(stateType)) {
         continue;
       }
-      rule.reportAtNode(variable);
+      rule.reportAtNode(variable, arguments: [label]);
     }
   }
 }
