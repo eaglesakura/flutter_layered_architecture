@@ -1,10 +1,12 @@
 # state_entity_no_named_factory
 
-`@state` / `@entity` 型に named factory（例: `.initial()`）を定義しない。
+`@state` / `@entity` 型に body 付き named factory（例: `.initial()` / `.zero()`）を定義しない。
 
 ## Details
 
-DO `@state` / `@entity` 型で named factory（`factory Foo.bar()`）を定義しない。初期値の省略はせず、呼び出し側で主 factory の全引数を明示する。注釈付き型自身の構造を検査する。Severity は WARNING である。
+DO `@state` / `@entity` 型で body 付き named factory（`factory Foo.bar() => ...`）を定義しない。初期値の省略はせず、呼び出し側でデータ factory の全引数を明示する。注釈付き型自身の構造を検査する。Severity は WARNING である。
+
+Freezed sealed バリアントの redirecting named factory（`factory Foo.bar(...) = FooBar`）は許可する。禁止対象は redirect のない helper factory のみである。
 
 関連アノテーション: `@state`, `@entity`。
 
@@ -29,6 +31,24 @@ const TodoListScreenState(
   todos: [],
   draftTitle: '',
 );
+```
+
+GOOD（Freezed sealed バリアント）:
+
+```dart
+@internal
+@state
+@Freezed()
+sealed class PlaybackState with _$PlaybackState {
+  const factory PlaybackState.idle({
+    required Uri url,
+  }) = PlaybackStateIdle;
+
+  const factory PlaybackState.ready({
+    required Uri url,
+    required double progress,
+  }) = PlaybackStateReady;
+}
 ```
 
 ## Enable

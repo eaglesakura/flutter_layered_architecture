@@ -104,7 +104,7 @@ class C {
   });
 
   group('namedFactoriesOf', () {
-    test('named factory', () {
+    test('body 付き named factory', () {
       final unit = parseString(
         content: '''
 class F {
@@ -116,7 +116,7 @@ class F {
       expect(namedFactoriesOf(classDeclarationOf(unit)).length, 1);
     });
 
-    test('無し', () {
+    test('unnamed redirecting は対象外', () {
       final unit = parseString(
         content: '''
 class F {
@@ -125,6 +125,55 @@ class F {
 ''',
       ).unit;
       expect(namedFactoriesOf(classDeclarationOf(unit)).length, 0);
+    });
+
+    test('sealed バリアントの redirecting named factory は対象外', () {
+      final unit = parseString(
+        content: '''
+sealed class F {
+  const factory F.a({required int x}) = FA;
+  const factory F.b({required int y}) = FB;
+}
+''',
+      ).unit;
+      expect(namedFactoriesOf(classDeclarationOf(unit)).length, 0);
+    });
+  });
+
+  group('dataFactoriesOf', () {
+    test('unnamed redirecting', () {
+      final unit = parseString(
+        content: '''
+class F {
+  const factory F({required int x}) = _F;
+}
+''',
+      ).unit;
+      expect(dataFactoriesOf(classDeclarationOf(unit)).length, 1);
+    });
+
+    test('sealed バリアントの redirecting named factory', () {
+      final unit = parseString(
+        content: '''
+sealed class F {
+  const factory F.a({required int x}) = FA;
+  const factory F.b({required int y}) = FB;
+}
+''',
+      ).unit;
+      expect(dataFactoriesOf(classDeclarationOf(unit)).length, 2);
+    });
+
+    test('body 付き named factory は対象外', () {
+      final unit = parseString(
+        content: '''
+class F {
+  factory F.initial() => F._();
+  F._();
+}
+''',
+      ).unit;
+      expect(dataFactoriesOf(classDeclarationOf(unit)).length, 0);
     });
   });
 
@@ -169,7 +218,23 @@ void f({required int x}) {}
       final unit = parseString(
         content: '''
 abstract class F {
-  factory F({int x, required int y}) => throw UnimplementedError();
+  factory F({int x, required int y}) = _F;
+}
+''',
+      ).unit;
+      final params = nonRequiredPrimaryFactoryParameters(
+        classDeclarationOf(unit),
+      ).toList();
+      expect(params.length, 1);
+      expect(params.single.name!.lexeme, 'x');
+    });
+
+    test('sealed バリアントも対象', () {
+      final unit = parseString(
+        content: '''
+sealed class F {
+  const factory F.a({int x, required int y}) = FA;
+  const factory F.b({required int z}) = FB;
 }
 ''',
       ).unit;

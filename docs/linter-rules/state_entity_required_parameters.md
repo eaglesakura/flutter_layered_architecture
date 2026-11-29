@@ -1,10 +1,10 @@
 # state_entity_required_parameters
 
-Primary data factory parameters on `@state` / `@entity` types must be required without `@Default` or default values.
+Redirecting data factory parameters on `@state` / `@entity` types must be required without `@Default` or default values.
 
 ## Details
 
-DO make every parameter on the primary (unnamed) data factory of a `@state` / `@entity` type `required`. Do not use `@Default` or Dart default values. Each violating parameter is reported. This checks the structure of the annotated type itself. Severity: WARNING.
+DO make every parameter on redirecting data factories of a `@state` / `@entity` type `required` (`factory Foo(...) = _Foo` and Freezed sealed variants `factory Foo.bar(...) = FooBar`). Do not use `@Default` or Dart default values. Each violating parameter is reported. This checks the structure of the annotated type itself. Severity: WARNING.
 
 Related annotations: `@state`, `@entity`.
 
@@ -33,6 +33,24 @@ abstract class TodoListScreenState with _$TodoListScreenState {
     required List<Todo> todos,
     required String draftTitle,
   }) = _TodoListScreenState;
+}
+```
+
+GOOD (Freezed sealed variants):
+
+```dart
+@internal
+@state
+@Freezed()
+sealed class PlaybackState with _$PlaybackState {
+  const factory PlaybackState.idle({
+    required Uri url,
+  }) = PlaybackStateIdle;
+
+  const factory PlaybackState.ready({
+    required Uri url,
+    required double progress,
+  }) = PlaybackStateReady;
 }
 ```
 

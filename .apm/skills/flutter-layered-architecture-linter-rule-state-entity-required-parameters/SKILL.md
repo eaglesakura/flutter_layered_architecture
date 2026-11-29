@@ -2,13 +2,15 @@
 name: flutter-layered-architecture-linter-rule-state-entity-required-parameters
 description: >-
   Flutter Layered Architecture の linter rule `state_entity_required_parameters`。
-  `@state` / `@entity` の主データ factory は全パラメータ `required` で、
-  `@Default` や Dart デフォルト引数を使わない。
+  `@state` / `@entity` の redirecting データ factory（sealed バリアント含む）は
+  全パラメータ `required` で、`@Default` や Dart デフォルト引数を使わない。
   状態・表示モデルの新規作成、`@state` / `@entity` 型の構造診断の修正では必ず使う。
 ---
-# 主 factory は全引数 required（`state_entity_required_parameters`）
+# データ factory は全引数 required（`state_entity_required_parameters`）
 
-`@state` / `@entity` 型の主データ factory（名前なし `factory`）では、
+`@state` / `@entity` 型の redirecting データ factory
+（`factory Foo(...) = _Foo` および Freezed sealed バリアント
+`factory Foo.bar(...) = FooBar`）では、
 
 * 全パラメータに `required` 明示
 * `@Default` 禁止
@@ -38,6 +40,23 @@ abstract class TodoListScreenState with _$TodoListScreenState {
     required List<Todo> todos,
     required String draftTitle,
   }) = _TodoListScreenState;
+}
+```
+
+```dart
+// Freezed sealed バリアントも全パラメータ required
+@internal
+@state
+@Freezed()
+sealed class PlaybackState with _$PlaybackState {
+  const factory PlaybackState.idle({
+    required Uri url,
+  }) = PlaybackStateIdle;
+
+  const factory PlaybackState.ready({
+    required Uri url,
+    required double progress,
+  }) = PlaybackStateReady;
 }
 ```
 

@@ -67,3 +67,48 @@ abstract class ProbeStateEntityNamedFactory
   factory ProbeStateEntityNamedFactory.zero() =>
       const ProbeStateEntityNamedFactory(value: 0);
 }
+
+/// Freezed sealed バリアント（redirecting named factory）は
+/// `state_entity_no_named_factory` の対象外（正例・expect_lint なし）.
+@internal
+@state
+@Freezed()
+sealed class ProbeStateEntitySealedOk with _$ProbeStateEntitySealedOk {
+  const factory ProbeStateEntitySealedOk.idle({
+    required int value,
+  }) = ProbeStateEntitySealedOkIdle;
+
+  const factory ProbeStateEntitySealedOk.ready({
+    required int value,
+    required String label,
+  }) = ProbeStateEntitySealedOkReady;
+}
+
+// expect_lint: state_entity_required_parameters
+@internal
+@state
+@Freezed()
+sealed class ProbeStateEntitySealedDefault
+    with _$ProbeStateEntitySealedDefault {
+  const factory ProbeStateEntitySealedDefault.idle({
+    @Default(0) int value,
+  }) = ProbeStateEntitySealedDefaultIdle;
+
+  const factory ProbeStateEntitySealedDefault.ready({
+    required int value,
+  }) = ProbeStateEntitySealedDefaultReady;
+}
+
+// expect_lint: state_entity_no_named_factory
+@internal
+@state
+@Freezed()
+sealed class ProbeStateEntitySealedNamedFactory
+    with _$ProbeStateEntitySealedNamedFactory {
+  const factory ProbeStateEntitySealedNamedFactory.idle({
+    required int value,
+  }) = ProbeStateEntitySealedNamedFactoryIdle;
+
+  factory ProbeStateEntitySealedNamedFactory.zero() =>
+      const ProbeStateEntitySealedNamedFactory.idle(value: 0);
+}

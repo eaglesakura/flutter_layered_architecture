@@ -1,10 +1,12 @@
 # state_entity_no_named_factory
 
-Named factories on `@state` / `@entity` types are discouraged; require all arguments at call sites.
+Do not define body-backed named factories (for example `.initial()` / `.zero()`) on `@state` / `@entity` types.
 
 ## Details
 
-DO NOT define named factories (for example `factory Foo.initial()`) on `@state` / `@entity` types. Call sites must pass every argument to the primary factory. This checks the structure of the annotated type itself. Severity: WARNING.
+DO NOT define body-backed named factories (`factory Foo.bar() => ...`) on `@state` / `@entity` types. Call sites must pass every argument to the data factory. This checks the structure of the annotated type itself. Severity: WARNING.
+
+Freezed sealed variant redirecting named factories (`factory Foo.bar(...) = FooBar`) are allowed. Only non-redirecting helper factories are forbidden.
 
 Related annotations: `@state`, `@entity`.
 
@@ -29,6 +31,24 @@ const TodoListScreenState(
   todos: [],
   draftTitle: '',
 );
+```
+
+GOOD (Freezed sealed variants):
+
+```dart
+@internal
+@state
+@Freezed()
+sealed class PlaybackState with _$PlaybackState {
+  const factory PlaybackState.idle({
+    required Uri url,
+  }) = PlaybackStateIdle;
+
+  const factory PlaybackState.ready({
+    required Uri url,
+    required double progress,
+  }) = PlaybackStateReady;
+}
 ```
 
 ## Enable

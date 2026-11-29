@@ -1,10 +1,10 @@
 # state_entity_required_parameters
 
-`@state` / `@entity` の主データ factory パラメータはすべて `required` とし、`@Default` や Dart デフォルト引数を使わない。
+`@state` / `@entity` の redirecting データ factory パラメータはすべて `required` とし、`@Default` や Dart デフォルト引数を使わない。
 
 ## Details
 
-DO `@state` / `@entity` 型の主データ factory（名前なし `factory`）の全パラメータに `required` を明示する。`@Default` と Dart のデフォルト引数は使わない。違反パラメータごとに報告する。注釈付き型自身の構造を検査する。Severity は WARNING である。
+DO `@state` / `@entity` 型の redirecting データ factory（`factory Foo(...) = _Foo` および Freezed sealed バリアント `factory Foo.bar(...) = FooBar`）の全パラメータに `required` を明示する。`@Default` と Dart のデフォルト引数は使わない。違反パラメータごとに報告する。注釈付き型自身の構造を検査する。Severity は WARNING である。
 
 関連アノテーション: `@state`, `@entity`。
 
@@ -33,6 +33,24 @@ abstract class TodoListScreenState with _$TodoListScreenState {
     required List<Todo> todos,
     required String draftTitle,
   }) = _TodoListScreenState;
+}
+```
+
+GOOD（Freezed sealed バリアント）:
+
+```dart
+@internal
+@state
+@Freezed()
+sealed class PlaybackState with _$PlaybackState {
+  const factory PlaybackState.idle({
+    required Uri url,
+  }) = PlaybackStateIdle;
+
+  const factory PlaybackState.ready({
+    required Uri url,
+    required double progress,
+  }) = PlaybackStateReady;
 }
 ```
 

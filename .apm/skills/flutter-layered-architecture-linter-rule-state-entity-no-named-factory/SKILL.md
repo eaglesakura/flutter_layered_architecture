@@ -2,14 +2,17 @@
 name: flutter-layered-architecture-linter-rule-state-entity-no-named-factory
 description: >-
   Flutter Layered Architecture の linter rule `state_entity_no_named_factory`。
-  `@state` / `@entity` 型に named factory（例: `.initial()`）を定義しない。
+  `@state` / `@entity` 型に body 付き named factory（例: `.initial()`）を定義しない。
+  Freezed sealed バリアントの redirecting named factory は許可。
   状態・表示モデルの新規作成、`@state` / `@entity` 型の構造診断の修正では必ず使う。
 ---
 # named factory 禁止（`state_entity_no_named_factory`）
 
-`@state` / `@entity` 型では named factory（`factory Foo.bar()`）を定義しない。
+`@state` / `@entity` 型では body 付き named factory（`factory Foo.bar() => ...`）を定義しない。
 
-初期値の省略は呼び出し側で主 factory の全引数を明示する。
+初期値の省略は呼び出し側でデータ factory の全引数を明示する。
+
+Freezed sealed バリアントの redirecting named factory（`factory Foo.bar(...) = FooBar`）は許可する。
 
 ## いつ使うか
 
@@ -29,6 +32,23 @@ const TodoListScreenState(
   todos: [],
   draftTitle: '',
 );
+```
+
+```dart
+// Freezed sealed バリアント（許可）
+@internal
+@state
+@Freezed()
+sealed class PlaybackState with _$PlaybackState {
+  const factory PlaybackState.idle({
+    required Uri url,
+  }) = PlaybackStateIdle;
+
+  const factory PlaybackState.ready({
+    required Uri url,
+    required double progress,
+  }) = PlaybackStateReady;
+}
 ```
 
 ## 悪い例
