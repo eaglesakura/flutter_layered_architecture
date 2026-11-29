@@ -10,6 +10,8 @@ DO `@usecase` 型の唯一の本番 public インスタンスメソッドに、1
 
 関連アノテーション: `@usecase`。
 
+対象判定: 型自身にアノテーションがある場合に加え、`extends` / `implements` / `with` で辿れるスーパータイプに `@usecase` / `@delegate` がある場合も適用する（`@viewModel`→`@stateful` の同クラス OR とは別）。
+
 BAD:
 
 ```dart

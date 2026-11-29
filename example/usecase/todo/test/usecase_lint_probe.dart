@@ -40,3 +40,49 @@ final class ProbeTooManyMethods {
 
   void b() {}
 }
+
+/// 継承検査用の `@usecase` IF（実装側には付けない）.
+@usecase
+abstract interface class ProbeInheritedUsecaseBase {
+  const ProbeInheritedUsecaseBase();
+
+  Future<int> execute(int request);
+}
+
+/// Probe: IF のみ `@usecase`、Impl 無アノテでも `usecase_single_method` が効く.
+// expect_lint: usecase_single_method
+final class ProbeInheritedUsecaseTooManyMethods
+    implements ProbeInheritedUsecaseBase {
+  const ProbeInheritedUsecaseTooManyMethods();
+
+  @override
+  Future<int> execute(int request) async => request;
+
+  void extra() {}
+}
+
+/// Probe: IF のみ `@usecase`、Impl 無アノテでも `usecase_immutable` が効く.
+// expect_lint: usecase_immutable
+final class ProbeInheritedUsecaseMutable implements ProbeInheritedUsecaseBase {
+  int value;
+
+  ProbeInheritedUsecaseMutable(this.value);
+
+  @override
+  Future<int> execute(int request) async => request;
+}
+
+/// 継承検査用（シグネチャ違反用の空 `@usecase` 基底）.
+@usecase
+abstract class ProbeInheritedUsecaseSignatureBase {
+  const ProbeInheritedUsecaseSignatureBase();
+}
+
+/// Probe: 基底のみ `@usecase`、派生無アノテでも `usecase_method_signature` が効く.
+// expect_lint: usecase_method_signature
+final class ProbeInheritedUsecaseBadSignature
+    extends ProbeInheritedUsecaseSignatureBase {
+  const ProbeInheritedUsecaseBadSignature();
+
+  void execute() {}
+}

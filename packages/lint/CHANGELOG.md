@@ -1,9 +1,8 @@
-## 0.1.2
-
-- `delegate_execute_method`, `usecase_single_method`, and `usecase_method_signature` ignore instance methods annotated with `@visibleForTesting` / `@VisibleForTesting()` when counting or selecting the production method (test-only surface).
-
 ## 0.1.1
 
+- `@usecase` / `@delegate` rules also apply to types that `extends` / `implements` / `with` a type annotated with those annotations (re-annotating the subtype is optional).
+- `delegate_no_nested_delegate`, `delegate_no_usecase_instantiation`, and `stateful_methods_use_delegate` treat subtypes of `@delegate` / `@usecase` types the same way when resolving types.
+- `delegate_execute_method`, `usecase_single_method`, and `usecase_method_signature` ignore instance methods annotated with `@visibleForTesting` / `@VisibleForTesting()` when counting or selecting the production method (test-only surface).
 - `state_entity_no_named_factory` allows Freezed sealed variant redirecting named factories (`factory Foo.bar(...) = FooBar`) and still forbids body-backed helpers (for example `.initial()` / `.zero()`).
 - `state_entity_required_parameters` checks every redirecting data factory (unnamed and sealed variants).
 - Stateful rule diagnostics (`stateful_immutable`, `stateful_has_mutable_state_stream`, `stateful_closes_mutable_state_stream`, `stateful_mutable_state_stream_state`, `stateful_methods_use_delegate`) name the annotation actually present on the type (`@viewModel`, `@stateful`, or both).

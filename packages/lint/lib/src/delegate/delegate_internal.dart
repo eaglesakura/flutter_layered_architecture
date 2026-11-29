@@ -55,7 +55,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
-    if (!hasDelegateAnnotation(node)) {
+    if (!appliesDelegateRules(node)) {
       return;
     }
 

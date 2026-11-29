@@ -64,10 +64,14 @@ final class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     final enclosing = enclosingClassOf(node);
-    if (enclosing == null || !hasDelegateAnnotation(enclosing)) {
+    if (enclosing == null || !appliesDelegateRules(enclosing)) {
       return;
     }
-    if (!typeHasAnnotation(node.staticType, usecaseAnnotationChecker)) {
+    if (!typeHasAnnotation(
+      node.staticType,
+      usecaseAnnotationChecker,
+      includeSupertypes: true,
+    )) {
       return;
     }
     rule.reportAtNode(node);

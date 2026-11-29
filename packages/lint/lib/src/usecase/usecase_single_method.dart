@@ -62,7 +62,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
-    if (!hasUsecaseAnnotation(node)) {
+    if (!appliesUsecaseRules(node)) {
       return;
     }
 

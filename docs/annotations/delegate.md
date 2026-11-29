@@ -4,7 +4,7 @@ Marks a single-operation Delegate class extracted from a ViewModel or similar ty
 
 ## Details
 
-DO attach `@delegate` to a class that owns one operation (typically called from `@stateful` / `@viewModel`). Companion `@internal` (`package:meta`) is required. The type must expose exactly one instance method named `execute`, keep fields `final`/`const`, and provide a `const` constructor. Methods annotated with `@visibleForTesting` are not counted (test-only surface). Do not nest another `@delegate` via constructor parameters or internal construction. Accept `@usecase` types via the constructor; do not instantiate them inside the Delegate.
+DO attach `@delegate` to a class that owns one operation (typically called from `@stateful` / `@viewModel`). Types reached via `extends` / `implements` / `with` from a `@delegate` type also receive the same lint constraints (re-annotating the subtype is optional; type-hierarchy inheritance, distinct from the same-class `@viewModel`→`@stateful` rule-set OR). Companion `@internal` (`package:meta`) is required. The type must expose exactly one instance method named `execute`, keep fields `final`/`const`, and provide a `const` constructor. Methods annotated with `@visibleForTesting` are not counted (test-only surface). Do not nest another `@delegate` via constructor parameters or internal construction (subtypes of `@delegate` count too). Accept `@usecase` types (including their implementations) via the constructor; do not instantiate them inside the Delegate.
 
 Severity of related lint checks: WARNING.
 

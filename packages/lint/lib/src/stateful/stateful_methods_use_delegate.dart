@@ -129,7 +129,11 @@ final class _DelegateExecuteVisitor extends RecursiveAstVisitor<void> {
     }
     if (node.methodName.name == 'execute') {
       final receiverType = node.realTarget?.staticType;
-      if (typeHasAnnotation(receiverType, delegateAnnotationChecker)) {
+      if (typeHasAnnotation(
+        receiverType,
+        delegateAnnotationChecker,
+        includeSupertypes: true,
+      )) {
         found = true;
         return;
       }

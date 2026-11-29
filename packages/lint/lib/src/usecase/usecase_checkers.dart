@@ -1,10 +1,12 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:flutter_layered_architecture_lint/src/ast_compat.dart';
+import 'package:flutter_layered_architecture_lint/src/delegate/delegate_type_checkers.dart';
 import 'package:meta/meta.dart';
 
 /// [node] に `@usecase` / `@Usecase()` が付いているかを判定する.
 ///
 /// 名前解決前の AST 上で、アノテーション識別子が `usecase` または `Usecase` かを見る.
+/// スーパータイプ経由の適用判定は [appliesUsecaseRules] を使う.
 ///
 /// Example:
 /// ```dart
@@ -27,6 +29,30 @@ bool hasUsecaseAnnotation(AnnotatedNode node) {
     }
   }
   return false;
+}
+
+/// `@usecase` ルールの適用対象かを判定する.
+///
+/// 型自身に `@usecase` があるか、`extends` / `implements` / `with` で辿れる
+/// スーパータイプに `@usecase` があるときに true.
+/// （`@viewModel`→`@stateful` の同クラス OR とは別の、型階層継承である.）
+///
+/// Example:
+/// ```dart
+/// if (!appliesUsecaseRules(classNode)) {
+///   return;
+/// }
+/// ```
+@internal
+bool appliesUsecaseRules(ClassDeclaration node) {
+  if (hasUsecaseAnnotation(node)) {
+    return true;
+  }
+  final element = classElementOf(node);
+  if (element == null) {
+    return false;
+  }
+  return interfaceOrSupertypeHasAnnotation(element, usecaseAnnotationChecker);
 }
 
 /// [node] に `@visibleForTesting` / `@VisibleForTesting()` が付いているかを判定する.

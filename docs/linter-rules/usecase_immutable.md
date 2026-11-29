@@ -10,6 +10,8 @@ Severity is WARNING.
 
 Related annotation: `@usecase`.
 
+Applicability: in addition to types that declare the annotation, rules also apply to types reached via `extends` / `implements` / `with` from an annotated `@usecase` / `@delegate` type (type-hierarchy inheritance; distinct from the same-class `@viewModel`→`@stateful` rule-set OR).
+
 BAD:
 
 ```dart

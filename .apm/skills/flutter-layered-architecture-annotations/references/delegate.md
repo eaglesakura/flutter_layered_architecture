@@ -2,6 +2,8 @@
 
 単一処理を切り出したクラスに付与する。ViewModel / Stateful のメソッド本体はここに委譲する。
 
+`extends` / `implements` / `with` で辿れるスーパータイプに `@delegate` があれば、実装型にも同じ lint 制約が適用される（再付与は任意。`@viewModel`→`@stateful` の同クラス OR とは別の、型階層継承）。
+
 ## いつ付けるか
 
 * `@stateful` / `@viewModel` のインスタンス処理を切り出すとき
@@ -11,20 +13,21 @@
 
 * **型**（`final class` など）
 * バレル `library` には付けない
+* 実装型への再付与は不要（基底側にあれば制約は継承される）
 
 ## 必須併記
 
-* `@internal`（`package:meta`）を併記する
+* `@internal`（`package:meta`）を併記する（継承適用される実装型も同様）
 
 ## 付与後に効く Lint
 
 | Lint code | 要点 |
 | --- | --- |
-| `delegate_execute_method` | インスタンスメソッドはちょうど 1 つで名前は `execute`（`@visibleForTesting` は除外） |
-| `delegate_immutable` | フィールドは `final`/`const`、`const` コンストラクタあり |
-| `delegate_internal` | `@internal` 併記 |
-| `delegate_no_nested_delegate` | 別 `@delegate` を受け取らない・生成しない |
-| `delegate_no_usecase_instantiation` | `@usecase` 型を内部生成しない（注入する） |
+| `delegate_execute_method` | インスタンスメソッドはちょうど 1 つで名前は `execute`（`@visibleForTesting` は除外）。スーパータイプ経由も対象 |
+| `delegate_immutable` | フィールドは `final`/`const`、`const` コンストラクタあり。スーパータイプ経由も対象 |
+| `delegate_internal` | `@internal` 併記。スーパータイプ経由も対象 |
+| `delegate_no_nested_delegate` | 別 `@delegate`（サブタイプ含む）を受け取らない・生成しない |
+| `delegate_no_usecase_instantiation` | `@usecase` 型（サブタイプ含む）を内部生成しない（注入する） |
 
 呼び出し側（`@stateful` / `@viewModel`）では `stateful_methods_use_delegate` も効く。
 

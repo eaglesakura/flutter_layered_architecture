@@ -32,6 +32,8 @@ description: >-
 
 ## ルールが検証すること
 
+* `@delegate` 受信者の判定はスーパータイプ経由（サブタイプ）も含む。
+
 * インスタンスメソッドが Delegate.execute 呼び出しになっていないと WARNING（close 例外を除く）
 
 ## 良い例

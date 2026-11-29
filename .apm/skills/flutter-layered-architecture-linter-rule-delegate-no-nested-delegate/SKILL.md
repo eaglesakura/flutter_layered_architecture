@@ -37,6 +37,8 @@ description: >-
 
 ## ルールが検証すること
 
+* 対象判定: 型自身の `@usecase` / `@delegate` に加え、`extends` / `implements` / `with` で辿れるスーパータイプに付与されていれば適用する（型階層継承。`@viewModel`→`@stateful` の同クラス OR とは別）。
+
 * コンストラクタ引数の型が `@delegate` 付き、または内部で `@delegate` 型を new すると WARNING
 
 ## 良い例

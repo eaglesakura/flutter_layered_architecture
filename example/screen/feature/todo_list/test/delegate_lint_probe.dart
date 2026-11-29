@@ -84,3 +84,98 @@ final class ProbeUsecaseForDelegate {
 
   int execute(int request) => request;
 }
+
+/// 継承検査用の `@delegate` IF（実装側には付けない）.
+@internal
+@delegate
+abstract interface class ProbeInheritedDelegateBase {
+  const ProbeInheritedDelegateBase();
+
+  void execute();
+}
+
+/// Probe: base のみ `@delegate`、Impl 無アノテでも `delegate_execute_method` が効く.
+@internal
+// expect_lint: delegate_execute_method
+final class ProbeInheritedDelegateWrongMethod
+    implements ProbeInheritedDelegateBase {
+  const ProbeInheritedDelegateWrongMethod();
+
+  @override
+  void execute() {}
+
+  void run() {}
+}
+
+/// Probe: base のみ `@delegate`、Impl 無アノテでも `delegate_internal` が効く.
+// expect_lint: delegate_internal
+final class ProbeInheritedDelegateMissingInternal
+    implements ProbeInheritedDelegateBase {
+  const ProbeInheritedDelegateMissingInternal();
+
+  @override
+  void execute() {}
+}
+
+/// Probe: base のみ `@delegate`、Impl 無アノテでも `delegate_immutable` が効く.
+@internal
+// expect_lint: delegate_immutable
+final class ProbeInheritedDelegateMutable
+    implements ProbeInheritedDelegateBase {
+  int value;
+
+  ProbeInheritedDelegateMutable(this.value);
+
+  @override
+  void execute() {}
+}
+
+/// 継承した `@delegate` 実装（ネスト禁止の対象型）.
+@internal
+final class ProbeInheritedDelegateImpl implements ProbeInheritedDelegateBase {
+  const ProbeInheritedDelegateImpl();
+
+  @override
+  void execute() {}
+}
+
+/// Probe: 継承した `@delegate` 実装をコンストラクタで受け取ると `delegate_no_nested_delegate`.
+@internal
+@delegate
+final class ProbeNestedInheritedDelegateParam {
+  final ProbeInheritedDelegateImpl inner;
+
+  // expect_lint: delegate_no_nested_delegate
+  const ProbeNestedInheritedDelegateParam(this.inner);
+
+  void execute() {}
+}
+
+/// 継承検査用の `@usecase` IF（実装側には付けない）.
+@usecase
+abstract interface class ProbeInheritedUsecaseForDelegate {
+  const ProbeInheritedUsecaseForDelegate();
+
+  int execute(int request);
+}
+
+/// 継承した `@usecase` 実装（生成禁止の対象型）.
+final class ProbeInheritedUsecaseImpl
+    implements ProbeInheritedUsecaseForDelegate {
+  const ProbeInheritedUsecaseImpl();
+
+  @override
+  int execute(int request) => request;
+}
+
+/// Probe: 継承した `@usecase` 実装の生成でも `delegate_no_usecase_instantiation`.
+@internal
+@delegate
+final class ProbeDelegateCreatesInheritedUsecase {
+  const ProbeDelegateCreatesInheritedUsecase();
+
+  void execute() {
+    // expect_lint: delegate_no_usecase_instantiation
+    const ProbeInheritedUsecaseImpl();
+  }
+}

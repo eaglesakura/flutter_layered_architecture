@@ -1,5 +1,6 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:flutter_layered_architecture_lint/src/ast_compat.dart';
+import 'package:flutter_layered_architecture_lint/src/delegate/delegate_type_checkers.dart';
 import 'package:meta/meta.dart';
 
 export 'package:flutter_layered_architecture_lint/src/usecase/usecase_checkers.dart'
@@ -34,6 +35,7 @@ bool hasConstConstructor(ClassDeclaration node) {
 /// [node] に `@delegate` / `@Delegate()` が付いているかを判定する.
 ///
 /// 名前解決前の AST 上で、アノテーション識別子が `delegate` または `Delegate` かを見る.
+/// スーパータイプ経由の適用判定は [appliesDelegateRules] を使う.
 ///
 /// Example:
 /// ```dart
@@ -46,6 +48,30 @@ bool hasConstConstructor(ClassDeclaration node) {
 @internal
 bool hasDelegateAnnotation(AnnotatedNode node) {
   return _hasAnnotationNamed(node, {'delegate', 'Delegate'});
+}
+
+/// `@delegate` ルールの適用対象かを判定する.
+///
+/// 型自身に `@delegate` があるか、`extends` / `implements` / `with` で辿れる
+/// スーパータイプに `@delegate` があるときに true.
+/// （`@viewModel`→`@stateful` の同クラス OR とは別の、型階層継承である.）
+///
+/// Example:
+/// ```dart
+/// if (!appliesDelegateRules(classNode)) {
+///   return;
+/// }
+/// ```
+@internal
+bool appliesDelegateRules(ClassDeclaration node) {
+  if (hasDelegateAnnotation(node)) {
+    return true;
+  }
+  final element = classElementOf(node);
+  if (element == null) {
+    return false;
+  }
+  return interfaceOrSupertypeHasAnnotation(element, delegateAnnotationChecker);
 }
 
 /// [node] に `@internal` / `@Internal()` が付いているかを判定する.

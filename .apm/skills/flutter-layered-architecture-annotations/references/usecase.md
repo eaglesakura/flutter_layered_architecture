@@ -1,6 +1,8 @@
 # `@usecase`
 
-1 操作を表す Usecase の interface（および必要なら実装）に付与する。
+1 操作を表す Usecase の interface に付与する（実装への再付与は任意）。
+
+`extends` / `implements` / `with` で辿れるスーパータイプに `@usecase` があれば、実装型にも同じ lint 制約が適用される（`@viewModel`→`@stateful` の同クラス OR とは別の、型階層継承）。
 
 ## いつ付けるか
 
@@ -11,6 +13,7 @@
 
 * **型**（`abstract interface class` / `class` など）
 * バレル `library` には付けない
+* 実装型への再付与は不要（IF 側にあれば制約は継承される）
 
 ## 必須併記
 
@@ -20,9 +23,9 @@
 
 | Lint code | 要点 |
 | --- | --- |
-| `usecase_single_method` | public インスタンスメソッドは高々 1（`@visibleForTesting` は除外） |
-| `usecase_method_signature` | 除外後の唯一のメソッドは引数あり・非 void |
-| `usecase_immutable` | フィールドは `final`/`const`、`const` コンストラクタあり |
+| `usecase_single_method` | public インスタンスメソッドは高々 1（`@visibleForTesting` は除外）。スーパータイプ経由も対象 |
+| `usecase_method_signature` | 除外後の唯一のメソッドは引数あり・非 void。スーパータイプ経由も対象 |
+| `usecase_immutable` | フィールドは `final`/`const`、`const` コンストラクタあり。スーパータイプ経由も対象 |
 
 詳細は次の SKILL を正とする。
 

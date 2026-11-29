@@ -74,8 +74,14 @@ import 'package:flutter_layered_architecture_annotations/flutter_layered_archite
 ## `@viewModel` と `@stateful`
 
 * 画面向け ViewModel は **`@viewModel` を付ける**（`@stateful` を二重に書く必要はない）
-* `@viewModel` は `@stateful` の制約を引き継ぐ
+* `@viewModel` は `@stateful` の制約を引き継ぐ（**同クラス上のルールセット OR**。型階層ではない）
 * Repository 実装など、画面以外で `MutableStateStream` を持つ型は `@stateful` を使う
+
+## `@usecase` / `@delegate` の型階層継承
+
+* IF / 基底に付ければ、`extends` / `implements` / `with` した実装型にも同じ lint 制約が適用される
+* 実装への再付与は任意（必須ではない）
+* `@viewModel`→`@stateful` の「同クラス OR」とは別の仕組みである
 
 ## Annotation を増やすとき（メンテ）
 

@@ -31,6 +31,8 @@ description: >-
 
 ## ルールが検証すること
 
+* 対象判定: 型自身の `@usecase` / `@delegate` に加え、`extends` / `implements` / `with` で辿れるスーパータイプに付与されていれば適用する（型階層継承。`@viewModel`→`@stateful` の同クラス OR とは別）。
+
 * `@delegate` があるのに `@internal` / `@Internal` が無いと WARNING
 
 ## 良い例

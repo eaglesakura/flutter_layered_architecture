@@ -64,7 +64,7 @@ final class _ClassVisitor extends SimpleAstVisitor<void> {
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
-    if (!hasDelegateAnnotation(node)) {
+    if (!appliesDelegateRules(node)) {
       return;
     }
 
@@ -73,7 +73,11 @@ final class _ClassVisitor extends SimpleAstVisitor<void> {
     ).whereType<ConstructorDeclaration>()) {
       for (final parameter in constructor.parameters.parameters) {
         final type = resolvedTypeOfParameter(parameter);
-        if (!typeHasAnnotation(type, delegateAnnotationChecker)) {
+        if (!typeHasAnnotation(
+          type,
+          delegateAnnotationChecker,
+          includeSupertypes: true,
+        )) {
           continue;
         }
         rule.reportAtNode(parameter);
@@ -90,10 +94,14 @@ final class _CreationVisitor extends SimpleAstVisitor<void> {
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     final enclosing = enclosingClassOf(node);
-    if (enclosing == null || !hasDelegateAnnotation(enclosing)) {
+    if (enclosing == null || !appliesDelegateRules(enclosing)) {
       return;
     }
-    if (!typeHasAnnotation(node.staticType, delegateAnnotationChecker)) {
+    if (!typeHasAnnotation(
+      node.staticType,
+      delegateAnnotationChecker,
+      includeSupertypes: true,
+    )) {
       return;
     }
     rule.reportAtNode(node);

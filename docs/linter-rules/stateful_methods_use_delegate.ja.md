@@ -8,6 +8,8 @@ DO `@stateful` / `@viewModel` のインスタンスメソッド（および当�
 
 関連アノテーション: `@stateful`, `@viewModel`, `@delegate`。
 
+受信者型の判定では、`@delegate` を直接付けた型に加え、スーパータイプ経由の `@delegate` 実装も対象とする。
+
 BAD:
 
 ```dart

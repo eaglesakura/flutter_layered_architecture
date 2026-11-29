@@ -8,6 +8,8 @@ DO route business logic on `@stateful` / `@viewModel` instance methods (and exte
 
 Related annotations: `@stateful`, `@viewModel`, `@delegate`.
 
+When resolving the receiver type, subtypes of a `@delegate` type (via `extends` / `implements` / `with`) also count as delegates.
+
 BAD:
 
 ```dart
