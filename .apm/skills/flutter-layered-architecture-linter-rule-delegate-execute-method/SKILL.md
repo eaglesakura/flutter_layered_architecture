@@ -2,13 +2,14 @@
 name: flutter-layered-architecture-linter-rule-delegate-execute-method
 description: >-
   Flutter Layered Architecture の linter rule `delegate_execute_method`。
-  `@delegate` 型のインスタンスメソッドはちょうど1つで名前は `execute`。
+  `@delegate` 型のインスタンスメソッドはちょうど1つで名前は `execute`（`@visibleForTesting` は除外）。
   @delegate の実装・修正、処理切り出し、診断 `delegate_execute_method` の修正、規約に沿った設計では必ず使う。
   プラグイン `flutter_layered_architecture_lint`（analysis_server_plugin）と対になる。
 ---
 # @delegate は execute のみ（`delegate_execute_method`）
 
 `@delegate` 型のインスタンスメソッドはちょうど1つで名前は `execute`。
+`@visibleForTesting` 付きは件数に含めない。
 
 診断は analyzer プラグイン `flutter_layered_architecture_lint` が WARNING として報告する。
 コマンド実行時は、プロジェクト規定のツールチェイン（あれば）に従う。
@@ -28,10 +29,11 @@ description: >-
 
 * Delegate は単一処理ユニット。入口は常に `execute`
 * ViewModel / Stateful から業務処理を切り出す受け皿
+* テスト専用公開は `@visibleForTesting` を付けて `execute` 以外を置く
 
 ## ルールが検証すること
 
-* インスタンスメソッドが1つでない、または名前が execute でないと WARNING
+* `@visibleForTesting` を除いたインスタンスメソッドが1つでない、または名前が execute でないと WARNING
 
 ## 良い例
 
@@ -42,6 +44,9 @@ final class OnAddTodoDelegate {
   const OnAddTodoDelegate({required this.state});
   final MutableStateStream<TodoListScreenState> state;
   Future<void> execute() async { ... }
+
+  @visibleForTesting
+  void debugReset() {}
 }
 ```
 

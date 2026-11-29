@@ -4,7 +4,7 @@ Marks a single-operation Delegate class extracted from a ViewModel or similar ty
 
 ## Details
 
-DO attach `@delegate` to a class that owns one operation (typically called from `@stateful` / `@viewModel`). Companion `@internal` (`package:meta`) is required. The type must expose exactly one instance method named `execute`, keep fields `final`/`const`, and provide a `const` constructor. Do not nest another `@delegate` via constructor parameters or internal construction. Accept `@usecase` types via the constructor; do not instantiate them inside the Delegate.
+DO attach `@delegate` to a class that owns one operation (typically called from `@stateful` / `@viewModel`). Companion `@internal` (`package:meta`) is required. The type must expose exactly one instance method named `execute`, keep fields `final`/`const`, and provide a `const` constructor. Methods annotated with `@visibleForTesting` are not counted (test-only surface). Do not nest another `@delegate` via constructor parameters or internal construction. Accept `@usecase` types via the constructor; do not instantiate them inside the Delegate.
 
 Severity of related lint checks: WARNING.
 
@@ -34,6 +34,9 @@ final class OnAddTodoDelegate {
   Future<void> execute() async {
     await addTodoUsecase.execute(...);
   }
+
+  @visibleForTesting
+  void debugReset() {}
 }
 ```
 

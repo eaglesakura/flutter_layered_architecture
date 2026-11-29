@@ -6,7 +6,7 @@
 
 DO `@usecase` 型の public インスタンスメソッドを高々 1 つにする。Usecase は 1 操作を表す。複数の公開入口が必要なら Usecase を分割する。
 
-private メソッド（`_` 始まり）は件数に含めない。Severity は WARNING である。
+private メソッド（`_` 始まり）と `@visibleForTesting` / `@VisibleForTesting()` 付きメソッドは件数に含めない（後者はテスト専用公開）。Severity は WARNING である。
 
 関連アノテーション: `@usecase`。
 
@@ -28,6 +28,9 @@ abstract interface class AddTodoUsecase {
   const AddTodoUsecase();
 
   Future<Todo> execute(AddTodoRequest request);
+
+  @visibleForTesting
+  Future<void> debugReset() async {}
 }
 ```
 

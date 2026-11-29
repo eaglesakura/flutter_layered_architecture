@@ -12,7 +12,7 @@ import 'package:meta/meta.dart';
 /// `@usecase` 型の public インスタンスメソッドが2つ以上ないことを検証する Lint.
 ///
 /// public メソッドが2つ以上のとき、型名位置に WARNING を出す.
-/// private メソッド（`_` 始まり）は件数に含めない.
+/// private メソッド（`_` 始まり）と `@visibleForTesting` 付きは件数に含めない.
 ///
 /// Example:
 /// ```dart
@@ -29,7 +29,8 @@ final class UsecaseSingleMethod extends AnalysisRule {
   /// [UsecaseSingleMethod] の診断コード.
   static const LintCode code = LintCode(
     'usecase_single_method',
-    '@usecase types must not declare more than one public instance method.',
+    '@usecase types must not declare more than one public instance method '
+        '(@visibleForTesting methods are ignored).',
     severity: architectureViolationSeverity,
   );
 
@@ -39,7 +40,7 @@ final class UsecaseSingleMethod extends AnalysisRule {
         name: 'usecase_single_method',
         description:
             '@usecase types must not declare more than one public instance '
-            'method.',
+            'method (@visibleForTesting methods are ignored).',
       );
 
   @override
@@ -55,9 +56,9 @@ final class UsecaseSingleMethod extends AnalysisRule {
 }
 
 final class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule);
-
   final UsecaseSingleMethod rule;
+
+  _Visitor(this.rule);
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
@@ -65,7 +66,9 @@ final class _Visitor extends SimpleAstVisitor<void> {
       return;
     }
 
-    final methods = publicInstanceMethodsOf(node).toList(growable: false);
+    final methods = productionPublicInstanceMethodsOf(
+      node,
+    ).toList(growable: false);
     if (methods.length < 2) {
       return;
     }

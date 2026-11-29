@@ -6,7 +6,7 @@
 
 DO `@delegate` 型にインスタンスメソッドをちょうど 1 つ宣言し、名前を `execute` にする。引数の有無と戻り値型は任意である。Delegate は単一処理ユニットであり、入口は常に `execute` である。
 
-Severity は WARNING である。
+`@visibleForTesting` / `@VisibleForTesting()` 付きインスタンスメソッドは件数に含めない（テスト専用公開）。private（`_`）メソッドは従来どおり件数に含める。Severity は WARNING である。
 
 関連アノテーション: `@delegate`、`@internal`。
 
@@ -35,6 +35,9 @@ final class OnAddTodoDelegate {
   Future<void> execute() async {
     // ...
   }
+
+  @visibleForTesting
+  void debugReset() {}
 }
 ```
 

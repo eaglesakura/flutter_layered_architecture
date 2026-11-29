@@ -20,8 +20,8 @@
 
 | Lint code | 要点 |
 | --- | --- |
-| `usecase_single_method` | public インスタンスメソッドは高々 1 |
-| `usecase_method_signature` | そのメソッドは引数あり・非 void |
+| `usecase_single_method` | public インスタンスメソッドは高々 1（`@visibleForTesting` は除外） |
+| `usecase_method_signature` | 除外後の唯一のメソッドは引数あり・非 void |
 | `usecase_immutable` | フィールドは `final`/`const`、`const` コンストラクタあり |
 
 詳細は次の SKILL を正とする。
@@ -35,17 +35,22 @@
 * メソッド名は原則 `execute`
 * 入出力は Request / Result（または単一戻り値）に寄せる
 * interface と実装は別 package に分けることが多い
+* テスト専用公開は `@visibleForTesting` を付けて件数・署名検査から除外する
 
 ## 良い例
 
 ```dart
 import 'package:flutter_layered_architecture_annotations/flutter_layered_architecture_annotations.dart';
+import 'package:meta/meta.dart';
 
 @usecase
 abstract interface class AddTodoUsecase {
   const AddTodoUsecase();
 
   Future<Todo> execute(AddTodoRequest request);
+
+  @visibleForTesting
+  Future<void> debugReset() async {}
 }
 ```
 

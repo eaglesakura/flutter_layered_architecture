@@ -4,7 +4,7 @@ ViewModel 等から切り出した単一処理クラスを示し、`flutter_laye
 
 ## Details
 
-DO `@stateful` / `@viewModel` などから切り出した単一処理クラスに `@delegate` を付与する。併記として `@internal`（`package:meta`）が必須である。インスタンスメソッドはちょうど 1 つで名前は `execute`、フィールドは `final`/`const`、コンストラクタは `const` とする。別の `@delegate` を引数や内部生成で入れ子にしてはならない。`@usecase` 付き型はコンストラクタで受け取り、内部で生成してはならない。
+DO `@stateful` / `@viewModel` などから切り出した単一処理クラスに `@delegate` を付与する。併記として `@internal`（`package:meta`）が必須である。インスタンスメソッドはちょうど 1 つで名前は `execute`、フィールドは `final`/`const`、コンストラクタは `const` とする。`@visibleForTesting` 付きメソッドは件数に含めない（テスト専用公開）。別の `@delegate` を引数や内部生成で入れ子にしてはならない。`@usecase` 付き型はコンストラクタで受け取り、内部で生成してはならない。
 
 関連 lint の Severity: WARNING。
 
@@ -34,6 +34,9 @@ final class OnAddTodoDelegate {
   Future<void> execute() async {
     await addTodoUsecase.execute(...);
   }
+
+  @visibleForTesting
+  void debugReset() {}
 }
 ```
 

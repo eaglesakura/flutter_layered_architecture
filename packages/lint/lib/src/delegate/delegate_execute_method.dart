@@ -7,11 +7,13 @@ import 'package:analyzer/error/error.dart';
 import 'package:flutter_layered_architecture_lint/src/architecture_lint.dart';
 import 'package:flutter_layered_architecture_lint/src/ast_compat.dart';
 import 'package:flutter_layered_architecture_lint/src/delegate/delegate_checkers.dart';
+import 'package:flutter_layered_architecture_lint/src/usecase/usecase_checkers.dart';
 import 'package:meta/meta.dart';
 
 /// `@delegate` 型が `execute` インスタンスメソッドだけを持つことを検証する Lint.
 ///
 /// インスタンスメソッドはちょうど1つで、名前が `execute` であること.
+/// `@visibleForTesting` 付きメソッドは件数に含めない.
 /// 戻り値型・引数の有無は任意とする.
 ///
 /// Example:
@@ -29,7 +31,8 @@ final class DelegateExecuteMethod extends AnalysisRule {
   /// [DelegateExecuteMethod] の診断コード.
   static const LintCode code = LintCode(
     'delegate_execute_method',
-    '@delegate types must declare exactly one instance method named execute.',
+    '@delegate types must declare exactly one instance method named execute '
+        '(@visibleForTesting methods are ignored).',
     severity: architectureViolationSeverity,
   );
 
@@ -39,7 +42,7 @@ final class DelegateExecuteMethod extends AnalysisRule {
         name: 'delegate_execute_method',
         description:
             '@delegate types must declare exactly one instance method named '
-            'execute.',
+            'execute (@visibleForTesting methods are ignored).',
       );
 
   @override
@@ -55,9 +58,9 @@ final class DelegateExecuteMethod extends AnalysisRule {
 }
 
 final class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule);
-
   final DelegateExecuteMethod rule;
+
+  _Visitor(this.rule);
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
@@ -65,7 +68,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       return;
     }
 
-    final methods = instanceMethodsOf(node).toList(growable: false);
+    final methods = productionInstanceMethodsOf(node).toList(growable: false);
     if (methods.length == 1 && methods.single.name.lexeme == 'execute') {
       return;
     }

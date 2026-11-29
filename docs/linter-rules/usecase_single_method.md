@@ -6,7 +6,7 @@
 
 DO keep `@usecase` types to at most one public instance method. A Usecase is one operation; split into multiple Usecase types when you need more than one public entry point.
 
-Private methods (`_`-prefixed) are not counted. Severity is WARNING.
+Private methods (`_`-prefixed) and methods annotated with `@visibleForTesting` / `@VisibleForTesting()` are not counted (the latter is a test-only surface). Severity is WARNING.
 
 Related annotation: `@usecase`.
 
@@ -28,6 +28,9 @@ abstract interface class AddTodoUsecase {
   const AddTodoUsecase();
 
   Future<Todo> execute(AddTodoRequest request);
+
+  @visibleForTesting
+  Future<void> debugReset() async {}
 }
 ```
 

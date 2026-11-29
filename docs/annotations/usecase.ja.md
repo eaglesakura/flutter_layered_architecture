@@ -4,7 +4,7 @@ Flutter Layered Architecture における Usecase 型を示し、`flutter_layere
 
 ## Details
 
-DO Usecase の interface（および必要に応じて実装）に `@usecase` を付与する。Usecase は 1 操作を表す。public インスタンスメソッドは高々 1 つとする（2 つ以上は WARNING）。メソッド名は原則 `execute` とし、引数あり・非 void とする。フィールドは `final`/`const`、コンストラクタは `const` とする。
+DO Usecase の interface（および必要に応じて実装）に `@usecase` を付与する。Usecase は 1 操作を表す。public インスタンスメソッドは高々 1 つとする（2 つ以上は WARNING）。`@visibleForTesting` 付きメソッドは件数・署名検査の対象外とする（テスト専用公開）。メソッド名は原則 `execute` とし、引数あり・非 void とする。フィールドは `final`/`const`、コンストラクタは `const` とする。
 
 関連 lint の Severity: WARNING。
 
@@ -26,6 +26,9 @@ abstract interface class ListTodosUsecase {
   const ListTodosUsecase();
 
   Future<List<Todo>> execute(ListTodosRequest request);
+
+  @visibleForTesting
+  Future<void> debugReset() async {}
 }
 ```
 

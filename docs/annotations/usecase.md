@@ -4,7 +4,7 @@ Marks a Usecase type in Flutter Layered Architecture so `flutter_layered_archite
 
 ## Details
 
-DO attach `@usecase` to a Usecase interface (and, when needed, its implementation). A Usecase represents one operation. Public instance methods must be at most one (two or more are WARNING). Prefer a method named `execute` with a non-void return and at least one parameter. Fields must be `final`/`const`, and a `const` constructor is required.
+DO attach `@usecase` to a Usecase interface (and, when needed, its implementation). A Usecase represents one operation. Public instance methods must be at most one (two or more are WARNING). Methods annotated with `@visibleForTesting` are excluded from the count and signature check (test-only surface). Prefer a method named `execute` with a non-void return and at least one parameter. Fields must be `final`/`const`, and a `const` constructor is required.
 
 Severity of related lint checks: WARNING.
 
@@ -26,6 +26,9 @@ abstract interface class ListTodosUsecase {
   const ListTodosUsecase();
 
   Future<List<Todo>> execute(ListTodosRequest request);
+
+  @visibleForTesting
+  Future<void> debugReset() async {}
 }
 ```
 

@@ -20,7 +20,7 @@
 
 | Lint code | 要点 |
 | --- | --- |
-| `delegate_execute_method` | インスタンスメソッドはちょうど 1 つで名前は `execute` |
+| `delegate_execute_method` | インスタンスメソッドはちょうど 1 つで名前は `execute`（`@visibleForTesting` は除外） |
 | `delegate_immutable` | フィールドは `final`/`const`、`const` コンストラクタあり |
 | `delegate_internal` | `@internal` 併記 |
 | `delegate_no_nested_delegate` | 別 `@delegate` を受け取らない・生成しない |
@@ -42,6 +42,7 @@
 * 命名は処理内容が分かる名前（画面なら `OnAddTodoDelegate` など）
 * 依存（Usecase・`MutableStateStream` など）はコンストラクタで受け取る
 * 1 Delegate = 1 `execute`
+* テスト専用公開は `@visibleForTesting` を付けて件数から除外する
 
 ## 良い例
 
@@ -63,6 +64,9 @@ final class OnAddTodoDelegate {
   Future<void> execute() async {
     await addTodoUsecase.execute(...);
   }
+
+  @visibleForTesting
+  void debugReset() {}
 }
 ```
 

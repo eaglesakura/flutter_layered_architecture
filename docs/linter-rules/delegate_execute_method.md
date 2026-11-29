@@ -6,7 +6,7 @@
 
 DO declare exactly one instance method on an `@delegate` type, and name it `execute`. Parameter lists and return types are unrestricted. Delegate is a single processing unit whose entry point is always `execute`.
 
-Severity is WARNING.
+Instance methods annotated with `@visibleForTesting` / `@VisibleForTesting()` are not counted (test-only surface). Private (`_`-prefixed) methods still count. Severity is WARNING.
 
 Related annotations: `@delegate`, `@internal`.
 
@@ -35,6 +35,9 @@ final class OnAddTodoDelegate {
   Future<void> execute() async {
     // ...
   }
+
+  @visibleForTesting
+  void debugReset() {}
 }
 ```
 

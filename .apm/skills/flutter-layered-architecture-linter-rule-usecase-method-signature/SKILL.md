@@ -2,13 +2,14 @@
 name: flutter-layered-architecture-linter-rule-usecase-method-signature
 description: >-
   Flutter Layered Architecture の linter rule `usecase_method_signature`。
-  唯一の public インスタンスメソッドは引数あり・非 void 戻り値とする。
+  唯一の本番 public インスタンスメソッドは引数あり・非 void 戻り値とする（`@visibleForTesting` は除外）。
   @usecase の実装・修正、Usecase 設計、診断 `usecase_method_signature` の修正、規約に沿った設計では必ず使う。
   プラグイン `flutter_layered_architecture_lint`（analysis_server_plugin）と対になる。
 ---
 # @usecase メソッドのシグネチャ（`usecase_method_signature`）
 
-唯一の public インスタンスメソッドは引数あり・非 void 戻り値とする。
+唯一の本番 public インスタンスメソッドは引数あり・非 void 戻り値とする。
+`@visibleForTesting` 付きはメソッド選択から除外する。
 
 診断は analyzer プラグイン `flutter_layered_architecture_lint` が WARNING として報告する。
 コマンド実行時は、プロジェクト規定のツールチェイン（あれば）に従う。
@@ -27,11 +28,11 @@ description: >-
 
 * 入力は Request 型、出力はドメイン結果型で明示する
 * 副作用のみでも完了通知や結果オブジェクトを返す
-* public メソッドが2つ以上のときは usecase_single_method 側で扱う
+* 本番 public メソッドが2つ以上のときは usecase_single_method 側で扱う
 
 ## ルールが検証すること
 
-* public メソッドがちょうど1つのとき、パラメータ0または戻り値 void なら WARNING
+* `@visibleForTesting` を除いた public メソッドがちょうど1つのとき、パラメータ0または戻り値 void なら WARNING
 
 ## 良い例
 
@@ -40,6 +41,9 @@ description: >-
 abstract interface class ListTodosUsecase {
   const ListTodosUsecase();
   Future<List<Todo>> execute(ListTodosRequest request);
+
+  @visibleForTesting
+  Future<void> debugReset() async {}
 }
 ```
 

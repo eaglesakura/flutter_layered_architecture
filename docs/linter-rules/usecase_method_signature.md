@@ -4,9 +4,9 @@
 
 ## Details
 
-DO give the single public instance method on an `@usecase` type at least one parameter and a non-void return type. Prefer an explicit request type for input and a domain result type for output.
+DO give the single production public instance method on an `@usecase` type at least one parameter and a non-void return type. Prefer an explicit request type for input and a domain result type for output.
 
-This rule runs only when there is exactly one public instance method. Two or more public methods are covered by `usecase_single_method`. Severity is WARNING.
+This rule inspects that method only when, after excluding `@visibleForTesting` methods, there is exactly one public instance method. Two or more production public methods are covered by `usecase_single_method`. Severity is WARNING.
 
 Related annotation: `@usecase`.
 
@@ -29,6 +29,9 @@ abstract interface class ListTodosUsecase {
   const ListTodosUsecase();
 
   Future<List<Todo>> execute(ListTodosRequest request);
+
+  @visibleForTesting
+  Future<void> debugReset() async {}
 }
 ```
 

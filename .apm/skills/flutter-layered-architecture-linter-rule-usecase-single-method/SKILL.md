@@ -2,13 +2,14 @@
 name: flutter-layered-architecture-linter-rule-usecase-single-method
 description: >-
   Flutter Layered Architecture の linter rule `usecase_single_method`。
-  `@usecase` 型の public インスタンスメソッドを2つ以上にしない。
+  `@usecase` 型の public インスタンスメソッドを2つ以上にしない（`@visibleForTesting` は除外）。
   @usecase の実装・修正、Usecase 設計、診断 `usecase_single_method` の修正、規約に沿った設計では必ず使う。
   プラグイン `flutter_layered_architecture_lint`（analysis_server_plugin）と対になる。
 ---
 # @usecase は public メソッド1つまで（`usecase_single_method`）
 
 `@usecase` 型の public インスタンスメソッドを2つ以上にしない。
+`@visibleForTesting` 付きは件数に含めない。
 
 診断は analyzer プラグイン `flutter_layered_architecture_lint` が WARNING として報告する。
 コマンド実行時は、プロジェクト規定のツールチェイン（あれば）に従う。
@@ -27,11 +28,11 @@ description: >-
 
 * Usecase は「1ユースケース = 1操作」に保つ
 * 複数操作が必要なら Usecase を分割する
-* private メソッド（`_`）は件数に含めない
+* private メソッド（`_`）と `@visibleForTesting` 付きは件数に含めない
 
 ## ルールが検証すること
 
-* public インスタンスメソッドが2つ以上なら WARNING
+* `@visibleForTesting` を除いた public インスタンスメソッドが2つ以上なら WARNING
 
 ## 良い例
 
@@ -40,6 +41,9 @@ description: >-
 abstract interface class AddTodoUsecase {
   const AddTodoUsecase();
   Future<Todo> execute(AddTodoRequest request);
+
+  @visibleForTesting
+  Future<void> debugReset() async {}
 }
 ```
 

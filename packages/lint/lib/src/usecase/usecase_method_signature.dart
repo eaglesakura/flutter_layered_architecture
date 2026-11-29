@@ -8,10 +8,23 @@ import 'package:flutter_layered_architecture_lint/src/architecture_lint.dart';
 import 'package:flutter_layered_architecture_lint/src/usecase/usecase_checkers.dart';
 import 'package:meta/meta.dart';
 
+/// [returnType] が void（または戻り値注釈なし）かを判定する.
+@internal
+bool isVoidReturnType(TypeAnnotation? returnType) {
+  if (returnType == null) {
+    return true;
+  }
+  if (returnType is NamedType) {
+    return returnType.name.lexeme == 'void';
+  }
+  return returnType.toSource() == 'void';
+}
+
 /// `@usecase` の唯一の public インスタンスメソッドが引数と非 void 戻り値を持つことを検証する Lint.
 ///
-/// public インスタンスメソッドがちょうど1つのときだけシグネチャを検査する.
-/// public メソッドが2つ以上の場合は `usecase_single_method` ルール側で扱う.
+/// `@visibleForTesting` を除いた public インスタンスメソッドがちょうど1つのときだけ
+/// シグネチャを検査する.
+/// 本番メソッドが2つ以上の場合は `usecase_single_method` ルール側で扱う.
 ///
 /// Example:
 /// ```dart
@@ -28,7 +41,8 @@ final class UsecaseMethodSignature extends AnalysisRule {
   static const LintCode code = LintCode(
     'usecase_method_signature',
     '@usecase methods must have at least one parameter and a non-void return '
-        'type.',
+        'type (@visibleForTesting methods are ignored when selecting the '
+        'method).',
     severity: architectureViolationSeverity,
   );
 
@@ -38,7 +52,8 @@ final class UsecaseMethodSignature extends AnalysisRule {
         name: 'usecase_method_signature',
         description:
             '@usecase methods must have at least one parameter and a non-void '
-            'return type.',
+            'return type (@visibleForTesting methods are ignored when '
+            'selecting the method).',
       );
 
   @override
@@ -54,9 +69,9 @@ final class UsecaseMethodSignature extends AnalysisRule {
 }
 
 final class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule);
-
   final UsecaseMethodSignature rule;
+
+  _Visitor(this.rule);
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
@@ -64,7 +79,9 @@ final class _Visitor extends SimpleAstVisitor<void> {
       return;
     }
 
-    final methods = publicInstanceMethodsOf(node).toList(growable: false);
+    final methods = productionPublicInstanceMethodsOf(
+      node,
+    ).toList(growable: false);
     if (methods.length != 1) {
       return;
     }
@@ -80,16 +97,4 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
     rule.reportAtToken(method.name);
   }
-}
-
-/// [returnType] が void（または戻り値注釈なし）かを判定する.
-@internal
-bool isVoidReturnType(TypeAnnotation? returnType) {
-  if (returnType == null) {
-    return true;
-  }
-  if (returnType is NamedType) {
-    return returnType.name.lexeme == 'void';
-  }
-  return returnType.toSource() == 'void';
 }

@@ -1,3 +1,7 @@
+## 0.1.2
+
+- `delegate_execute_method`, `usecase_single_method`, and `usecase_method_signature` ignore instance methods annotated with `@visibleForTesting` / `@VisibleForTesting()` when counting or selecting the production method (test-only surface).
+
 ## 0.1.1
 
 - `state_entity_no_named_factory` allows Freezed sealed variant redirecting named factories (`factory Foo.bar(...) = FooBar`) and still forbids body-backed helpers (for example `.initial()` / `.zero()`).

@@ -4,9 +4,9 @@
 
 ## Details
 
-DO `@usecase` 型の唯一の public インスタンスメソッドに、1 つ以上のパラメータと非 void の戻り値型を付ける。入力は Request 型、出力はドメイン結果型で明示する。
+DO `@usecase` 型の唯一の本番 public インスタンスメソッドに、1 つ以上のパラメータと非 void の戻り値型を付ける。入力は Request 型、出力はドメイン結果型で明示する。
 
-本ルールは public インスタンスメソッドがちょうど 1 つのときだけ検査する。2 つ以上は `usecase_single_method` が扱う。Severity は WARNING である。
+本ルールは `@visibleForTesting` を除いた public インスタンスメソッドがちょうど 1 つのときだけ、そのメソッドを検査する。本番メソッドが 2 つ以上のときは `usecase_single_method` が扱う。Severity は WARNING である。
 
 関連アノテーション: `@usecase`。
 
@@ -29,6 +29,9 @@ abstract interface class ListTodosUsecase {
   const ListTodosUsecase();
 
   Future<List<Todo>> execute(ListTodosRequest request);
+
+  @visibleForTesting
+  Future<void> debugReset() async {}
 }
 ```
 
