@@ -1,6 +1,6 @@
 name: flutter_layered_architecture_lint
 description: Analyzer plugin for Flutter Layered Architecture conventions (layer boundaries, file layout, and annotation rules).
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/eaglesakura/flutter_layered_architecture
 
 environment:
