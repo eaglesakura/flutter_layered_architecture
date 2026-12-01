@@ -224,14 +224,22 @@ linter rule のカテゴリとルール一覧は [AGENTS.md](AGENTS.md) を参�
 
 ## 推奨ライブラリ
 
-| カテゴリ | 推奨ライブラリ |
-| --- | --- |
-| Dependency Injection | [Riverpod](https://pub.dev/packages/riverpod) |
-| UI 構築 | [Riverpod](https://pub.dev/packages/flutter_riverpod) / [Hooks](https://pub.dev/packages/flutter_hooks)（[hooks_riverpod](https://pub.dev/packages/hooks_riverpod)） |
-| 状態管理 | [state_stream](https://pub.dev/packages/state_stream) / [state_stream_riverpod](https://pub.dev/packages/state_stream_riverpod) |
-| ナビゲーション | [go_router](https://pub.dev/packages/go_router) |
-| Golden Test | [alchemist](https://pub.dev/packages/alchemist) |
-| Mock | [mocktail](https://pub.dev/packages/mocktail) |
+SKILL が設計で前提とする外部 pub。版の置き場所は `flutter-layered-architecture-dependencies`。
+
+| カテゴリ | 推奨ライブラリ | 正本 SKILL |
+| --- | --- | --- |
+| Dependency Injection | [flutter_riverpod](https://pub.dev/packages/flutter_riverpod) / [riverpod_container_builder](https://pub.dev/packages/riverpod_container_builder) | `design-dependency-injection` |
+| UI 構築 | [flutter_riverpod](https://pub.dev/packages/flutter_riverpod) / [flutter_hooks](https://pub.dev/packages/flutter_hooks) / [hooks_riverpod](https://pub.dev/packages/hooks_riverpod) | `design-mvvm` |
+| 状態ストリーム | [state_stream](https://pub.dev/packages/state_stream) / [state_stream_riverpod](https://pub.dev/packages/state_stream_riverpod) | `design-mvvm` / `design-repository` |
+| 深い比較 watch | [flutter_riverpod_watch_plus](https://pub.dev/packages/flutter_riverpod_watch_plus) | `design-mvvm` |
+| 非同期初期化 | [riverpod_container_async](https://pub.dev/packages/riverpod_container_async) | `design-repository` / `design-dependency-injection` |
+| 不変データ | [freezed](https://pub.dev/packages/freezed) | `coding-rules` / `design-mvvm` |
+| ナビゲーション | [go_router](https://pub.dev/packages/go_router)（`screen_navigation_impl` に閉じる） | `design-screen-navigation` |
+| Golden Test | [alchemist](https://pub.dev/packages/alchemist) | `design-mvvm` |
+| Mock | [mocktail](https://pub.dev/packages/mocktail)（故障注入・境界のみ） | `design-test` |
+| テスト補助 | [riverpod_container_async_test](https://pub.dev/packages/riverpod_container_async_test) | `design-test` / `design-mvvm` |
+
+- Riverpod は **DI とライフサイクル**に使う。`Provider.autoDispose` を手書きする（**`@riverpod` / `riverpod_annotation` は使わない**）。
 
 ## リポジトリ構成
 

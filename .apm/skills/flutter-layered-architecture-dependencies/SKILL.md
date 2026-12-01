@@ -33,6 +33,11 @@ Flutter / Dart SDK 本体の版調査は対象外。コマンド例は `flutter`
 * 子 package の `any` 化と、ルートへの版集約
 * `flutter pub outdated` → 更新 → `pub get` → 妥当性検証
 
+## 推奨ライブラリとの関係
+
+**どの外部 pub を選ぶか**の一覧はリポジトリ README「推奨ライブラリ」と各 design SKILL の「推奨ライブラリ」が正本。
+本 SKILL は **版の置き場所と更新手順**だけを扱う（選定理由は design / coding-rules へ）。
+
 ## 推奨方針（版の置き場所）
 
 **外部 pub の実効バージョンはルート `pubspec.yaml` にだけ書く。worktree 配下では `any` にする。**

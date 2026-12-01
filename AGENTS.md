@@ -94,6 +94,7 @@ dart workspace 把握、コーディング規約、外部依存管理、Usecase 
 ### Dependencies
 
 外部 pub の追加・版上げ・揃え。ルートに実効版、worktree は `any`。
+選定一覧（どのライブラリを推奨するか）は README「推奨ライブラリ」と各 design SKILL の「推奨ライブラリ」。
 
 * `flutter-layered-architecture-dependencies`
 

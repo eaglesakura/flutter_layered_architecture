@@ -118,6 +118,18 @@ flowchart TB
 * **依存**: 他 Usecase / Repository への依存は可。循環は不可
 * **internal**: 画面・Repository `_impl` 内の共通処理は `@internal` Usecase でよい（公開 IF 分離は必須でない）
 
+## 推奨ライブラリ
+
+横断一覧はリポジトリ README「推奨ライブラリ」。本 SKILL が前提とするもの:
+
+| 用途 | パッケージ |
+| --- | --- |
+| Provider | `flutter_riverpod` |
+| Request / Result | `freezed`（一般 DTO 規約は `coding-rules`） |
+
+* Provider 結線の詳細は `design-dependency-injection`
+* 版の置き場所は `flutter-layered-architecture-dependencies`
+
 詳細は必要になったときだけ読む:
 
 | 参照 | 使うとき |

@@ -58,6 +58,16 @@ Annotation / Linter が保証する構造は本 SKILL に再掲しない。該�
 | 1 public 型 / ファイル名・未 export `@internal` | 対応する `flutter-layered-architecture-linter-rule` |
 | 画面の `onXXXX`・使い捨て Delegate | `design-mvvm`（`action-and-delegate.md`） |
 
+## 推奨ライブラリ
+
+横断一覧はリポジトリ README「推奨ライブラリ」。本 SKILL が前提とするもの:
+
+| 用途 | パッケージ |
+| --- | --- |
+| 一般 DTO / 値オブジェクト | `freezed`（Screen State/Entity は `design-mvvm`） |
+
+* 版の置き場所は `flutter-layered-architecture-dependencies`
+
 ## 文脈に応じたドキュメントのロード
 
 | 参照 | 使うとき |

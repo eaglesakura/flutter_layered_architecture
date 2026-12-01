@@ -224,14 +224,22 @@ For linter-rule categories and the full rule list, see [AGENTS.md](AGENTS.md).
 
 ## Recommended libraries
 
-| Category | Recommended libraries |
-| --- | --- |
-| Dependency Injection | [Riverpod](https://pub.dev/packages/riverpod) |
-| UI construction | [Riverpod](https://pub.dev/packages/flutter_riverpod) / [Hooks](https://pub.dev/packages/flutter_hooks) ([hooks_riverpod](https://pub.dev/packages/hooks_riverpod)) |
-| State management | [state_stream](https://pub.dev/packages/state_stream) / [state_stream_riverpod](https://pub.dev/packages/state_stream_riverpod) |
-| Navigation | [go_router](https://pub.dev/packages/go_router) |
-| Golden Test | [alchemist](https://pub.dev/packages/alchemist) |
-| Mock | [mocktail](https://pub.dev/packages/mocktail) |
+External pubs assumed by the SKILLs. Version placement is owned by `flutter-layered-architecture-dependencies`.
+
+| Category | Recommended libraries | Canonical SKILL |
+| --- | --- | --- |
+| Dependency Injection | [flutter_riverpod](https://pub.dev/packages/flutter_riverpod) / [riverpod_container_builder](https://pub.dev/packages/riverpod_container_builder) | `design-dependency-injection` |
+| UI construction | [flutter_riverpod](https://pub.dev/packages/flutter_riverpod) / [flutter_hooks](https://pub.dev/packages/flutter_hooks) / [hooks_riverpod](https://pub.dev/packages/hooks_riverpod) | `design-mvvm` |
+| State streams | [state_stream](https://pub.dev/packages/state_stream) / [state_stream_riverpod](https://pub.dev/packages/state_stream_riverpod) | `design-mvvm` / `design-repository` |
+| Deep equality watch | [flutter_riverpod_watch_plus](https://pub.dev/packages/flutter_riverpod_watch_plus) | `design-mvvm` |
+| Async initialization | [riverpod_container_async](https://pub.dev/packages/riverpod_container_async) | `design-repository` / `design-dependency-injection` |
+| Immutable data | [freezed](https://pub.dev/packages/freezed) | `coding-rules` / `design-mvvm` |
+| Navigation | [go_router](https://pub.dev/packages/go_router) (keep inside `screen_navigation_impl`) | `design-screen-navigation` |
+| Golden Test | [alchemist](https://pub.dev/packages/alchemist) | `design-mvvm` |
+| Mock | [mocktail](https://pub.dev/packages/mocktail) (fault injection / hard boundaries only) | `design-test` |
+| Test helpers | [riverpod_container_async_test](https://pub.dev/packages/riverpod_container_async_test) | `design-test` / `design-mvvm` |
+
+- Use Riverpod for **DI and lifecycle** only. Hand-write `Provider.autoDispose` (**do not use `@riverpod` / `riverpod_annotation`**).
 
 ## Repository layout
 

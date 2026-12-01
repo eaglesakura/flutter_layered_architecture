@@ -90,6 +90,17 @@ Screen 層の画面間を **疎結合**にする。
 名前はリポジトリにより多少違うが、**IF 層 / 実装層 / 画面層**の分離を優先して読み替える。
 所属レイヤーは `resolve-package-layer` で確認する。
 
+## 推奨ライブラリ
+
+横断一覧はリポジトリ README「推奨ライブラリ」。本 SKILL が前提とするもの:
+
+| 用途 | パッケージ |
+| --- | --- |
+| ルーティング実装 | `go_router`（**`screen_navigation_impl` に閉じる**。画面 package から直依存しない） |
+
+* Request / Result 等の一般 DTO は `freezed`（正本: `coding-rules`）
+* 版の置き場所は `flutter-layered-architecture-dependencies`
+
 ## 追加ドキュメント
 
 | 参照 | 使うとき |

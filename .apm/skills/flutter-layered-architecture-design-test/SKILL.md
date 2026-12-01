@@ -99,6 +99,18 @@ flowchart LR
 
 実装まで求められた場合は、上記設計に沿って package・テストファイルを追加する。
 
+## 推奨ライブラリ
+
+横断一覧はリポジトリ README「推奨ライブラリ」。本 SKILL が前提とするもの:
+
+| 用途 | パッケージ |
+| --- | --- |
+| Mock（例外経路） | `mocktail` |
+| テスト補助 | `riverpod_container_async_test`（`testReady` 等） |
+| Golden / 見た目 | `alchemist`（手順の正本は `design-mvvm`） |
+
+* 版の置き場所は `flutter-layered-architecture-dependencies`
+
 ## 参考実装（assets）
 
 * [testing_core](./assets/testing_core/lib/) — `TestContext` 拡張の最小形

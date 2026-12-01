@@ -96,6 +96,22 @@ Golden Test は **表示状態ごとの見た目回帰**と、MVVM では **Stat
 * Widget は Stateless 系。`StatefulWidget` は作らない
 * **Golden**: ScreenImpl を撮る。State→Delegate→Entity→Provider override。ViewModel を Mock しない。CI/platform golden を両方コミット
 
+## 推奨ライブラリ
+
+横断一覧はリポジトリ README「推奨ライブラリ」。本 SKILL が前提とするもの:
+
+| 用途 | パッケージ |
+| --- | --- |
+| DI・ライフサイクル / UI | `flutter_riverpod` / `hooks_riverpod` / `flutter_hooks` |
+| State ストリーム | `state_stream` / `state_stream_riverpod` |
+| 深い比較 watch | `flutter_riverpod_watch_plus`（`watchBy`） |
+| 不変データ | `freezed`（State / Entity / Event） |
+| Golden | `alchemist` |
+| VM テスト補助 | `riverpod_container_async_test` |
+
+* `@riverpod` / `riverpod_annotation` は使わない
+* 版の置き場所は `flutter-layered-architecture-dependencies`
+
 ## Golden 全体像（MVVM）
 
 ```text

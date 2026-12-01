@@ -117,6 +117,19 @@ builder.inject(AddTodoUsecase.provider, AddTodoUsecaseImpl.provider);
 
 詳細: [injection-packages.md](./references/injection-packages.md)
 
+## 推奨ライブラリ
+
+横断一覧はリポジトリ README「推奨ライブラリ」。本 SKILL が前提とするもの:
+
+| 用途 | パッケージ |
+| --- | --- |
+| Provider / DI | `flutter_riverpod` |
+| Container 構築 | `riverpod_container_builder`（`ProviderContainerBuilder`） |
+| 初期化 Future 待機 | `riverpod_container_async`（`registerInitializeTasks` / `waitInitializeTasks`） |
+
+* `@riverpod` / `riverpod_annotation` は使わない
+* 版の置き場所は `flutter-layered-architecture-dependencies`
+
 ## Container 構築
 
 * 推奨: `riverpod_container_builder` の `ProviderContainerBuilder`（`inject` / `injectValue`）

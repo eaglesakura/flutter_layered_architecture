@@ -106,6 +106,19 @@ Usecase の 1 操作原則を Repository に押し付けない。
 * **分割**: 実装内は Delegate / package internal Usecase に切ってよい（Delegate lint に従う）。`onInitialize` 本体も `@delegate` へ委譲する（`stateful_methods_use_delegate`）
 * **依存**: usecase↔data の相互 IF 依存は可。クラス循環は不可
 
+## 推奨ライブラリ
+
+横断一覧はリポジトリ README「推奨ライブラリ」。本 SKILL が前提とするもの:
+
+| 用途 | パッケージ |
+| --- | --- |
+| Provider | `flutter_riverpod` |
+| 状態ストリーム | `state_stream` / `state_stream_riverpod` |
+| 初期化 Future | `riverpod_container_async`（`registerInitializeTasks`） |
+| 状態モデル | `freezed`（`@state` の `T`） |
+
+* 版の置き場所は `flutter-layered-architecture-dependencies`
+
 詳細は必要時のみ:
 
 | 参照 | 使うとき |
