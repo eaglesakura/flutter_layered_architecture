@@ -7,8 +7,8 @@ description: >-
   Provider 結線、Usecase 間依存、package internal Usecase、Fake を扱う。
   Usecase の新規追加・責務分割・「この処理は Usecase？」でも必ず使う。
   `@usecase` 付与は flutter-layered-architecture-annotations、
-  1 メソッド / シグネチャ / 不変性は flutter-layered-architecture-linter-rule-usecase-*、
-  依存方向は flutter-layered-architecture-linter-rule-architecture-layer-dependency、
+  1 メソッド / シグネチャ / 不変性は flutter-layered-architecture-linter-rule（usecase_*）、
+  依存方向は flutter-layered-architecture-linter-rule（references/architecture_layer_dependency.md）、
   package 所属は flutter-layered-architecture-resolve-package-layer、
   Repository 実装パターンは flutter-layered-architecture-design-repository、
   Provider / injection / Container 結線は flutter-layered-architecture-design-dependency-injection、
@@ -27,10 +27,10 @@ description: >-
 | 関心 | 正本 |
 | --- | --- |
 | Annotation 付与の詳細・連動 lint | `flutter-layered-architecture-annotations`（推奨一覧は本 SKILL「推奨 Annotation」） |
-| public メソッド 1 つ | `flutter-layered-architecture-linter-rule-usecase-single-method` |
-| 引数あり・非 void | `flutter-layered-architecture-linter-rule-usecase-method-signature` |
-| フィールド final / const コンストラクタ | `flutter-layered-architecture-linter-rule-usecase-immutable` |
-| レイヤー依存方向 | `flutter-layered-architecture-linter-rule-architecture-layer-dependency` |
+| public メソッド 1 つ | `flutter-layered-architecture-linter-rule`（`references/usecase_single_method.md`） |
+| 引数あり・非 void | `flutter-layered-architecture-linter-rule`（`references/usecase_method_signature.md`） |
+| フィールド final / const コンストラクタ | `flutter-layered-architecture-linter-rule`（`references/usecase_immutable.md`） |
+| レイヤー依存方向 | `flutter-layered-architecture-linter-rule`（`references/architecture_layer_dependency.md`） |
 | package 所属レイヤー | `flutter-layered-architecture-resolve-package-layer` |
 | Repository パターン | `flutter-layered-architecture-design-repository` |
 | Provider / injection / Container | `flutter-layered-architecture-design-dependency-injection` |

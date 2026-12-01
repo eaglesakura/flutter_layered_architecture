@@ -9,13 +9,13 @@ description: >-
   DI / 実装 package の命名（`_injection` / `_impl`）は
   `flutter-layered-architecture-design-dependency-injection` を正とする。
   個別診断コードの深い修正手順だけなら対応する
-  `flutter-layered-architecture-linter-rule-*` を使う。file_layout だけの話では使わない。
+  `flutter-layered-architecture-linter-rule` を使う。file_layout だけの話では使わない。
 ---
 # Flutter Layered Architecture / Annotations
 
 `flutter_layered_architecture_annotations` のアノテーションを、役割に合わせて正しく付与する。
 付与すると `flutter_layered_architecture_lint` が構造を WARNING で検査する。
-各ルールの詳細・抑制コメントは、対応する `flutter-layered-architecture-linter-rule-*` SKILL を正とする。
+各ルールの詳細・抑制コメントは `flutter-layered-architecture-linter-rule`（該当 `references/<rule_id>.md`）を正とする。
 
 ## いつ使うか
 
@@ -26,11 +26,11 @@ description: >-
 ## いつ使わないか
 
 * DI / 実装 package の命名・結線 → `flutter-layered-architecture-design-dependency-injection`
-* 個別診断コード（例: `usecase_single_method`）の深い修正だけ → 対応する `linter-rule-*`
+* 個別診断コード（例: `usecase_single_method`）の深い修正だけ → `flutter-layered-architecture-linter-rule` の該当 `references/`
 * ファイル分割・公開 API・バレル export だけ（型 annotation 無し） → `one_public_type_per_file` 等の file_layout 系
 * コメント・enum・try-catch・一般 DTO など言語規約だけ → `flutter-layered-architecture-coding-rules`
 * レイヤー所属・`path_prefix` による判定だけ → `flutter-layered-architecture-resolve-package-layer`
-* 依存方向（`level`）の検査・診断だけ → `flutter-layered-architecture-linter-rule-architecture-layer-dependency`
+* 依存方向（`level`）の検査・診断だけ → `flutter-layered-architecture-linter-rule`（`references/architecture_layer_dependency.md`）
 
 ## 作業手順
 
@@ -38,7 +38,7 @@ description: >-
 2. 該当する `references/` を **1 本だけ**読む（複数役割なら役割ごとに繰り返す）
 3. import・付与位置・必須併記を満たして付与する
 4. 付与後に効く lint 一覧を満たすよう型／package を整える
-5. 診断が残ったら、対応する `flutter-layered-architecture-linter-rule-*` をロードする
+5. 診断が残ったら、対応する `flutter-layered-architecture-linter-rule` をロードする
 
 ## アノテーション対応表
 
@@ -68,7 +68,7 @@ import 'package:flutter_layered_architecture_annotations/flutter_layered_archite
 
 * `@internal` が必要な場合は `package:meta/meta.dart` も import する
 * 診断の重要度はすべて **WARNING**
-* 抑制は `// ignore: flutter_layered_architecture_lint/<rule_code>`（詳細は各 linter-rule SKILL）
+* 抑制は `// ignore: flutter_layered_architecture_lint/<rule_code>`（詳細は `flutter-layered-architecture-linter-rule`）
 * バレルは `lib/` 直下かつ `library;`（または名前付き `library`）があるファイル。`lib/src/` はバレルではない
 
 ## `@viewModel` と `@stateful`
@@ -90,10 +90,10 @@ import 'package:flutter_layered_architecture_annotations/flutter_layered_archite
 1. `packages/annotations` に定数と型を追加する
 2. 本 SKILL の対応表に 1 行追加する
 3. `references/<name>.md` を新規追加する（既存と同型の見出し）
-4. 連動する `flutter-layered-architecture-linter-rule-*` があれば「連動 Lint」に列挙する
+4. 連動する診断があれば「連動 Lint」に rule_id を列挙し、詳細は `flutter-layered-architecture-linter-rule` の `references/` を指す
 
 ## 関連
 
 * アノテーション package: `flutter_layered_architecture_annotations`
 * Lint プラグイン: `flutter_layered_architecture_lint`（`analysis_options.yaml` の top-level `plugins:`）
-* ルール単位 SKILL: `.apm/skills/flutter-layered-architecture-linter-rule-*`
+* Linter rule SKILL: `.apm/skills/flutter-layered-architecture-linter-rule/`

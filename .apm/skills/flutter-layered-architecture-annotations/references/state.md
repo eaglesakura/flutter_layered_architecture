@@ -46,7 +46,7 @@ Freezed の構造・構築規約は `state_entity_*` lint が検査し、`@state
 | --- | --- |
 | `stateful_mutable_state_stream_state` | `MutableStateStream<T>` の `T` に `@state` 必須 |
 
-詳細は対応する `flutter-layered-architecture-linter-rule-*` SKILL を正とする。
+詳細は `flutter-layered-architecture-linter-rule` の該当 `references/<rule_id>.md` を正とする。
 
 ## 破壊的変更
 

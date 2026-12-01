@@ -35,12 +35,12 @@
 
 詳細は次の SKILL を正とする。
 
-* `flutter-layered-architecture-linter-rule-delegate-execute-method`
-* `flutter-layered-architecture-linter-rule-delegate-immutable`
-* `flutter-layered-architecture-linter-rule-delegate-internal`
-* `flutter-layered-architecture-linter-rule-delegate-no-nested-delegate`
-* `flutter-layered-architecture-linter-rule-delegate-no-usecase-instantiation`
-* `flutter-layered-architecture-linter-rule-stateful-methods-use-delegate`
+* `flutter-layered-architecture-linter-rule`（`references/delegate_execute_method.md`）
+* `flutter-layered-architecture-linter-rule`（`references/delegate_immutable.md`）
+* `flutter-layered-architecture-linter-rule`（`references/delegate_internal.md`）
+* `flutter-layered-architecture-linter-rule`（`references/delegate_no_nested_delegate.md`）
+* `flutter-layered-architecture-linter-rule`（`references/delegate_no_usecase_instantiation.md`）
+* `flutter-layered-architecture-linter-rule`（`references/stateful_methods_use_delegate.md`）
 
 ## 推奨形
 

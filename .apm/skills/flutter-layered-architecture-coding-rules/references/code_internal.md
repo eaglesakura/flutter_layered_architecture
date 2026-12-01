@@ -1,7 +1,7 @@
 # 可視性（`@internal` / テスト用公開）
 
 バレルに export されていない公開トップレベルへの `@internal` 必須は
-**`flutter-layered-architecture-linter-rule-unexported-public-must-be-internal`** が正本である。
+**`flutter-layered-architecture-linter-rule`（`references/unexported_public_must_be_internal.md`）** が正本である。
 `@delegate` / `@viewModel` / `@state` / `@entity` の必須 `@internal` 併記は
 **`flutter-layered-architecture-annotations`** の各 references を正とする。
 

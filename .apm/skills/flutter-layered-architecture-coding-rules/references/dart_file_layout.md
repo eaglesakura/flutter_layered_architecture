@@ -4,9 +4,9 @@
 
 | 規約 | 正本 |
 | --- | --- |
-| 1 ファイルに public 名前付き型は高々 1 | `flutter-layered-architecture-linter-rule-one-public-type-per-file` |
-| 唯一の public 型名 = ファイル名（snake_case） | `flutter-layered-architecture-linter-rule-public-type-file-name` |
-| バレル未 export の公開トップレベルは `@internal` か private | `flutter-layered-architecture-linter-rule-unexported-public-must-be-internal` |
+| 1 ファイルに public 名前付き型は高々 1 | `flutter-layered-architecture-linter-rule`（`references/one_public_type_per_file.md`） |
+| 唯一の public 型名 = ファイル名（snake_case） | `flutter-layered-architecture-linter-rule`（`references/public_type_file_name.md`） |
+| バレル未 export の公開トップレベルは `@internal` か private | `flutter-layered-architecture-linter-rule`（`references/unexported_public_must_be_internal.md`） |
 
 本ドキュメントは lint が見ない **library 名・配置の慣習** を扱う。
 

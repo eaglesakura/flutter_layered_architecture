@@ -11,10 +11,10 @@ description: >-
   型への `@stateful` 等は flutter-layered-architecture-annotations、
   `_impl` / `_injection` 命名は flutter-layered-architecture-design-dependency-injection、
   Provider / injection / Container 結線は flutter-layered-architecture-design-dependency-injection、
-  依存方向は flutter-layered-architecture-linter-rule-architecture-layer-dependency、
-  実装依存は flutter-layered-architecture-linter-rule-architecture-implementation-dependency、
+  依存方向は flutter-layered-architecture-linter-rule（references/architecture_layer_dependency.md）、
+  実装依存は flutter-layered-architecture-linter-rule（references/architecture_implementation_dependency.md）、
   package 所属は flutter-layered-architecture-resolve-package-layer、
-  Stateful / Delegate の構造は対応する linter-rule-*、
+  Stateful / Delegate の構造は`flutter-layered-architecture-linter-rule`、
   画面 MVVM は flutter-layered-architecture-design-screen-mvvm を使う。
 ---
 # Flutter Layered Architecture / Repository 設計
@@ -34,10 +34,10 @@ Datasource・DB・外部 API の差異を隠し、Usecase / 上位から同一�
 | Usecase の切り出し・結線 | `flutter-layered-architecture-design-usecase` |
 | Annotation 付与の詳細・連動 lint | `flutter-layered-architecture-annotations`（推奨一覧は本 SKILL「推奨 Annotation」） |
 | Provider / injection / Container | `flutter-layered-architecture-design-dependency-injection` |
-| レイヤー依存方向 | `flutter-layered-architecture-linter-rule-architecture-layer-dependency` |
-| 実装 package への依存制限 | `flutter-layered-architecture-linter-rule-architecture-implementation-dependency` |
+| レイヤー依存方向 | `flutter-layered-architecture-linter-rule`（`references/architecture_layer_dependency.md`） |
+| 実装 package への依存制限 | `flutter-layered-architecture-linter-rule`（`references/architecture_implementation_dependency.md`） |
 | package 所属 | `flutter-layered-architecture-resolve-package-layer` |
-| Stateful / Delegate 診断 | 対応する `flutter-layered-architecture-linter-rule-*` |
+| Stateful / Delegate 診断 | 対応する `flutter-layered-architecture-linter-rule` |
 | 画面 MVVM | `flutter-layered-architecture-design-screen-mvvm` |
 | Dart コーディング規約 | `flutter-layered-architecture-coding-rules` |
 | workspace | `flutter-layered-architecture-workspace` |

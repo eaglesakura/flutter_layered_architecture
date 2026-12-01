@@ -10,7 +10,7 @@ description: >-
   `@viewModel` / `@state` / `@entity` / `@delegate` は
   flutter-layered-architecture-annotations、
   viewmodel_* / stateful_* / state_entity_* / delegate_* は対応する
-  flutter-layered-architecture-linter-rule-*、
+  flutter-layered-architecture-linter-rule、
   Usecase / Repository は design-usecase / design-repository、
   画面遷移は flutter-layered-architecture-design-screen-navigation、
   Golden（見た目・State→Entity）は flutter-layered-architecture-design-golden-test（MVVM では必須）、
@@ -31,10 +31,10 @@ Screen 層は **Model–View–ViewModel** で組む。
 | 関心 | 正本 |
 | --- | --- |
 | Annotation 付与の詳細・連動 lint | `flutter-layered-architecture-annotations`（推奨一覧は本 SKILL「推奨 Annotation」） |
-| `viewmodel_*` | `flutter-layered-architecture-linter-rule-viewmodel-*` |
-| `stateful_*` | `flutter-layered-architecture-linter-rule-stateful-*` |
-| `state_entity_*` | `flutter-layered-architecture-linter-rule-state-entity-*` |
-| `delegate_*` | `flutter-layered-architecture-linter-rule-delegate-*` |
+| `viewmodel_*` | `flutter-layered-architecture-linter-rule`（`viewmodel_*`） |
+| `stateful_*` | `flutter-layered-architecture-linter-rule`（`stateful_*`） |
+| `state_entity_*` | `flutter-layered-architecture-flutter-layered-architecture-linter-rule（state_entity_*）` |
+| `delegate_*` | `flutter-layered-architecture-flutter-layered-architecture-linter-rule（delegate_*）` |
 | Usecase / Repository | `design-usecase` / `design-repository` |
 | 画面遷移・Factory / Launcher | `flutter-layered-architecture-design-screen-navigation` |
 | Golden Test（見た目・State→Entity） | `flutter-layered-architecture-design-golden-test`（MVVM では必須） |

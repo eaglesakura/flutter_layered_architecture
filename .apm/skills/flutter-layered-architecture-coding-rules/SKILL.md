@@ -9,7 +9,7 @@ description: >-
   「値オブジェクト作って」「コメント規約」「型付き catch」「ファイル分割」でも使う。
   `@delegate` / `@state` / `@entity` 等の付与と構造保証は
   flutter-layered-architecture-annotations、
-  file_layout / delegate_* 診断は対応する linter-rule-*、
+  file_layout / delegate_* 診断は`flutter-layered-architecture-linter-rule`、
   画面 MVVM・Usecase / Repository 設計は design-* を使う。
   アプリ起動・DTD は flutter-app-debug、Maestro UI、Markdown 整形のみでは使わない。
 ---
@@ -26,9 +26,9 @@ Annotation / Linter が保証する構造は本 SKILL に再掲しない。該�
 | --- | --- |
 | `@usecase` / `@delegate` / `@state` / `@entity` / `@stateful` / `@viewModel` の付与 | `flutter-layered-architecture-annotations` |
 | `_injection` / `_impl` package 命名・結線 | `flutter-layered-architecture-design-dependency-injection` |
-| Delegate の構造（`execute`・不変・`@internal`・入れ子禁止等） | annotations（`delegate.md`）+ `linter-rule-delegate-*` |
-| 1 ファイル 1 public 型・ファイル名一致・未 export は `@internal` | `linter-rule-one-public-type-per-file` / `public-type-file-name` / `unexported-public-must-be-internal` |
-| Screen State / Entity の Freezed 構築規約 | annotations（`state.md` / `entity.md`）+ `linter-rule-state-entity-*` |
+| Delegate の構造（`execute`・不変・`@internal`・入れ子禁止等） | annotations（`delegate.md`）+ `flutter-layered-architecture-linter-rule`（`references/delegate_*.md`） |
+| 1 ファイル 1 public 型・ファイル名一致・未 export は `@internal` | `flutter-layered-architecture-linter-rule`（`one_public_type_per_file` / `public_type_file_name` / `unexported_public_must_be_internal`） |
+| Screen State / Entity の Freezed 構築規約 | annotations（`state.md` / `entity.md`）+ `flutter-layered-architecture-linter-rule`（`references/state_entity_*.md`） |
 | Screen MVVM / Usecase / Repository 設計 | `design-screen-mvvm` / `design-usecase` / `design-repository` |
 | package 所属レイヤー | `resolve-package-layer` |
 | workspace 構造 | `flutter-layered-architecture-workspace` |
@@ -55,7 +55,7 @@ Annotation / Linter が保証する構造は本 SKILL に再掲しない。該�
 | `@delegate` を付ける・構造を満たす | `flutter-layered-architecture-annotations`（`references/delegate.md`） |
 | `@state` / `@entity`（画面・Stateful のモデル） | 同 annotations（`state.md` / `entity.md`） |
 | ViewModel / Stateful / Usecase の型 annotation | 同 annotations + 対応 `design-*` |
-| 1 public 型 / ファイル名・未 export `@internal` | 対応する `flutter-layered-architecture-linter-rule-*` |
+| 1 public 型 / ファイル名・未 export `@internal` | 対応する `flutter-layered-architecture-linter-rule` |
 | 画面の `onXXXX`・使い捨て Delegate | `design-screen-mvvm`（`action-and-delegate.md`） |
 
 ## 文脈に応じたドキュメントのロード

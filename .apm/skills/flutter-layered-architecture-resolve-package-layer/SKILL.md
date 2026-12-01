@@ -10,7 +10,7 @@ description: >-
   architecture_layer_dependency / architecture_implementation_dependency の前段で
   所属を確定するときも必ずロードする。
   依存方向（level）の検査・ignore・診断修正だけなら
-  flutter-layered-architecture-linter-rule-architecture-layer-dependency を使う。
+  flutter-layered-architecture-linter-rule（references/architecture_layer_dependency.md） を使う。
   YAML スキーマ（layers / rules / keywords）全体の編集は
   docs/layered_architecture_yaml を正とする。
 ---
@@ -23,8 +23,8 @@ description: >-
 
 | 関心 | 正本 |
 | --- | --- |
-| 依存方向（`level`）・ignore・診断 | `flutter-layered-architecture-linter-rule-architecture-layer-dependency` |
-| `_impl` package への依存制限 | `flutter-layered-architecture-linter-rule-architecture-implementation-dependency` |
+| 依存方向（`level`）・ignore・診断 | `flutter-layered-architecture-linter-rule`（`references/architecture_layer_dependency.md`） |
+| `_impl` package への依存制限 | `flutter-layered-architecture-linter-rule`（`references/architecture_implementation_dependency.md`） |
 | YAML スキーマ・`rules` / `keywords` | `@flutter_layered_architecture/docs/layered_architecture_yaml.ja.md` |
 
 ## 作業手順
@@ -112,5 +112,5 @@ package_config の root が path_prefix example/usecase 配下 → usecase
 * workspace の package 一覧: `flutter-layered-architecture-workspace`
 * 定義ファイル: `@flutter_layered_architecture/layered_architecture.yaml`
 * YAML スキーマ: `@flutter_layered_architecture/docs/layered_architecture_yaml.ja.md`
-* 依存方向 lint: `flutter-layered-architecture-linter-rule-architecture-layer-dependency`
-* 実装依存 lint: `flutter-layered-architecture-linter-rule-architecture-implementation-dependency`
+* 依存方向 lint: `flutter-layered-architecture-linter-rule`（`references/architecture_layer_dependency.md`）
+* 実装依存 lint: `flutter-layered-architecture-linter-rule`（`references/architecture_implementation_dependency.md`）

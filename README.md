@@ -218,7 +218,7 @@ Commit `apm.yml`, `apm.lock.yaml`, and `.gitignore` (plus any authored `.apm/`).
 | Design | `flutter-layered-architecture-design-usecase` / `flutter-layered-architecture-design-repository` / `flutter-layered-architecture-design-dependency-injection` / `flutter-layered-architecture-design-screen-mvvm` / `flutter-layered-architecture-design-screen-navigation` / `flutter-layered-architecture-design-test` / `flutter-layered-architecture-design-golden-test` |
 | Annotations | `flutter-layered-architecture-annotations` |
 | Architecture layer | `flutter-layered-architecture-resolve-package-layer` |
-| Linter rules | `flutter-layered-architecture-linter-rule-{rule}` (rule code with `_` replaced by `-`) |
+| Linter rules | `flutter-layered-architecture-linter-rule` (details in `references/<rule_id>.md`) |
 
 For linter-rule categories and the full rule list, see [AGENTS.md](AGENTS.md).
 

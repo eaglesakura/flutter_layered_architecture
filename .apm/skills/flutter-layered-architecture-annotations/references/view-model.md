@@ -44,12 +44,12 @@
 
 詳細は次の SKILL を正とする。
 
-* `flutter-layered-architecture-linter-rule-viewmodel-internal`
-* `flutter-layered-architecture-linter-rule-viewmodel-has-entity-getter`
-* `flutter-layered-architecture-linter-rule-viewmodel-entity-annotated`
-* `flutter-layered-architecture-linter-rule-viewmodel-entity-differs-from-state`
-* `flutter-layered-architecture-linter-rule-viewmodel-on-method-names`
-* および `flutter-layered-architecture-linter-rule-stateful-*`
+* `flutter-layered-architecture-linter-rule`（`references/viewmodel_internal.md`）
+* `flutter-layered-architecture-linter-rule`（`references/viewmodel_has_entity_getter.md`）
+* `flutter-layered-architecture-linter-rule`（`references/viewmodel_entity_annotated.md`）
+* `flutter-layered-architecture-linter-rule`（`references/viewmodel_entity_differs_from_state.md`）
+* `flutter-layered-architecture-linter-rule`（`references/viewmodel_on_method_names.md`）
+* および `flutter-layered-architecture-linter-rule`（`stateful_*`）
 
 ## 推奨形
 

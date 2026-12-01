@@ -12,7 +12,7 @@ description: >-
   flutter-layered-architecture-design-test、
   Usecase / Repository / Screen の切り出し自体は各 design-*、
   package 命名の詳細は本 SKILL の references、型 annotation は flutter-layered-architecture-annotations、
-  実装 package 依存制限は flutter-layered-architecture-linter-rule-architecture-implementation-dependency、
+  実装 package 依存制限は flutter-layered-architecture-linter-rule（references/architecture_implementation_dependency.md）、
   package 所属は flutter-layered-architecture-resolve-package-layer を使う。
 ---
 # Flutter Layered Architecture / Dependency Injection
@@ -33,8 +33,8 @@ Usecase / Repository / Navigation など「何を切るか」は各 design SKILL
 | Screen MVVM | `flutter-layered-architecture-design-screen-mvvm` |
 | 画面遷移 Factory / Launcher | `flutter-layered-architecture-design-screen-navigation` |
 | 型への `@usecase` 等の付与 | `flutter-layered-architecture-annotations` |
-| 実装 package への依存制限 | `flutter-layered-architecture-linter-rule-architecture-implementation-dependency` |
-| レイヤー依存方向 | `flutter-layered-architecture-linter-rule-architecture-layer-dependency` |
+| 実装 package への依存制限 | `flutter-layered-architecture-linter-rule`（`references/architecture_implementation_dependency.md`） |
+| レイヤー依存方向 | `flutter-layered-architecture-linter-rule`（`references/architecture_layer_dependency.md`） |
 | package 所属 | `flutter-layered-architecture-resolve-package-layer` |
 | Unit Test ハーネス（testing_core / injectForTesting） | `flutter-layered-architecture-design-test` |
 | Dart コーディング規約 | `flutter-layered-architecture-coding-rules` |

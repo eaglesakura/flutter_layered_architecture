@@ -22,7 +22,7 @@ Flutter / Dart SDK 本体の版調査は対象外。コマンド例は `flutter`
 | --- | --- |
 | workspace 地図・package 一覧 | `flutter-layered-architecture-workspace` |
 | package 所属レイヤー | `flutter-layered-architecture-resolve-package-layer` |
-| レイヤー間依存の可否 | `linter-rule-architecture-layer-dependency` / `architecture-implementation-dependency` |
+| レイヤー間依存の可否 | `flutter-layered-architecture-linter-rule`（`architecture_layer_dependency` / `architecture_implementation_dependency`） |
 | Flutter SDK の最新版調査 | `flutter-maintenance-check-latest-version` |
 | Dart コーディング規約 | `flutter-layered-architecture-coding-rules` |
 | アプリ起動・DTD | `flutter-app-debug` |

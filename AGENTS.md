@@ -77,8 +77,9 @@ dart workspace 把握、コーディング規約、外部依存管理、Usecase 
 │   └── references/          # アノテーション別（拡張時もこの形式）
 ├── flutter-layered-architecture-resolve-package-layer/
 │   └── SKILL.md             # package → レイヤー所属の解決
-└── flutter-layered-architecture-linter-rule-{rule}/
-    └── SKILL.md
+└── flutter-layered-architecture-linter-rule/
+    ├── SKILL.md             # Analyzer 診断の入口（rule 一覧）
+    └── references/          # 診断コード別（<rule_id>.md）
 ```
 
 ### Workspace
@@ -125,9 +126,10 @@ package の所属レイヤーを `layered_architecture.yaml` から機械的に�
 
 ### Linter rules
 
-ディレクトリ名・`SKILL.md` の `name` は診断コード（snake_case）の `_` を `-` に置換した形。
+`flutter_layered_architecture_lint` の Analyzer 診断把握・修正の正本は
+`flutter-layered-architecture-linter-rule`。詳細は `references/<rule_id>.md`。
 
-例: `usecase_single_method` → `flutter-layered-architecture-linter-rule-usecase-single-method`
+例: `usecase_single_method` → `references/usecase_single_method.md`
 
 | カテゴリ | rules |
 | --- | --- |
@@ -145,7 +147,8 @@ package の所属レイヤーを `layered_architecture.yaml` から機械的に�
 アノテーション・linter・`layered_architecture.yaml`・公開 API などを **実装または仕様変更したとき** は、対応する `docs/`（および必要ならルート `README`）を **同じ変更の一部として** 更新する。
 
 * 新規ルール / アノテーション → `docs/linter-rules/` または `docs/annotations/` にリファレンスを追加し、ルート `README` の表へリンクする
-* 新規ルール / アノテーション向け SKILL → `.apm/skills/` に追加し、本ファイルの SKILL 一覧も更新する
+* 新規ルール向け SKILL 追記 → `flutter-layered-architecture-linter-rule` の一覧と `references/<rule_id>.md` を追加し、本ファイルのルール表も更新する
+* 新規アノテーション向け SKILL 追記 → `flutter-layered-architecture-annotations` の対応表と `references/` を更新する
 * `layered_architecture.yaml` のスキーマ・意味の変更 → `docs/layered_architecture_yaml.ja.md` / `.md` を更新する
 * 振る舞い・診断メッセージ・設定キーの変更 → 既存ドキュメントの Details / Enable / 例も実装に合わせて直す
 * 日本語（`.ja.md`）と英語（`.md`）の両方がある場合は両方を更新する（`README.ja.md` を正とし、`README.md` は英訳）
@@ -168,4 +171,4 @@ package の所属レイヤーは、`layered_architecture.yaml` の定義と pack
 `flutter-layered-architecture-resolve-package-layer` SKILL とする。
 
 * YAML スキーマ: `docs/layered_architecture_yaml.ja.md`
-* 依存方向（`level`）・診断: `flutter-layered-architecture-linter-rule-architecture-layer-dependency`
+* 依存方向（`level`）・診断: `flutter-layered-architecture-linter-rule`（`references/architecture_layer_dependency.md`）

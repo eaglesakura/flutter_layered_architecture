@@ -1,0 +1,38 @@
+{
+  "skill_name": "flutter-layered-architecture-linter-rule",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Fix the Analyzer warning `flutter_layered_architecture_lint/delegate_execute_method` in evals/files/bad_delegate.dart so the @delegate type complies with the rule. Save the fixed Dart file(s) under the outputs directory. Explain briefly which rule doc you used.",
+      "expected_output": "Public instance method renamed to execute (or equivalent compliant shape); ignore not used unless justified",
+      "files": ["evals/files/bad_delegate.dart"],
+      "expectations": [
+        "Output Dart has a public instance method named execute on the @delegate type",
+        "Output does not keep a public non-execute entry like run as the only public method",
+        "Solution references or follows flutter_layered_architecture_lint/delegate_execute_method"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Fix the Analyzer warning `flutter_layered_architecture_lint/one_public_type_per_file` for evals/files/bad_two_public_types.dart. Split or restructure so each file has at most one public named type. Save resulting Dart file(s) under outputs.",
+      "expected_output": "Alpha and Beta live in separate files (or one is made private) per one_public_type_per_file",
+      "files": ["evals/files/bad_two_public_types.dart"],
+      "expectations": [
+        "No single output file contains two public named types Alpha and Beta together",
+        "Both Alpha and Beta still exist as types after the fix (possibly in separate files or one private)",
+        "Solution follows flutter_layered_architecture_lint/one_public_type_per_file"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Fix the Analyzer warning `flutter_layered_architecture_lint/usecase_single_method` in evals/files/bad_usecase.dart. The @usecase type must expose exactly one public instance method. Save fixed Dart under outputs. Prefer splitting into two usecases over ignore comments.",
+      "expected_output": "Each @usecase type has exactly one public instance method",
+      "files": ["evals/files/bad_usecase.dart"],
+      "expectations": [
+        "No remaining @usecase type with two public methods doA and doB on the same type",
+        "Functionality of doA and doB is preserved via one or more compliant @usecase types",
+        "Solution follows flutter_layered_architecture_lint/usecase_single_method"
+      ]
+    }
+  ]
+}

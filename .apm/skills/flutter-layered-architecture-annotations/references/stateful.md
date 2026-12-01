@@ -31,11 +31,11 @@
 
 詳細は次の SKILL を正とする。
 
-* `flutter-layered-architecture-linter-rule-stateful-immutable`
-* `flutter-layered-architecture-linter-rule-stateful-has-mutable-state-stream`
-* `flutter-layered-architecture-linter-rule-stateful-closes-mutable-state-stream`
-* `flutter-layered-architecture-linter-rule-stateful-mutable-state-stream-state`
-* `flutter-layered-architecture-linter-rule-stateful-methods-use-delegate`
+* `flutter-layered-architecture-linter-rule`（`references/stateful_immutable.md`）
+* `flutter-layered-architecture-linter-rule`（`references/stateful_has_mutable_state_stream.md`）
+* `flutter-layered-architecture-linter-rule`（`references/stateful_closes_mutable_state_stream.md`）
+* `flutter-layered-architecture-linter-rule`（`references/stateful_mutable_state_stream_state.md`）
+* `flutter-layered-architecture-linter-rule`（`references/stateful_methods_use_delegate.md`）
 
 ## 推奨形
 

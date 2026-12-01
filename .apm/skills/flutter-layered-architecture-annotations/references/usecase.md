@@ -31,9 +31,9 @@
 
 詳細は次の SKILL を正とする。
 
-* `flutter-layered-architecture-linter-rule-usecase-single-method`
-* `flutter-layered-architecture-linter-rule-usecase-method-signature`
-* `flutter-layered-architecture-linter-rule-usecase-immutable`
+* `flutter-layered-architecture-linter-rule`（`references/usecase_single_method.md`）
+* `flutter-layered-architecture-linter-rule`（`references/usecase_method_signature.md`）
+* `flutter-layered-architecture-linter-rule`（`references/usecase_immutable.md`）
 
 ## 推奨形
 
