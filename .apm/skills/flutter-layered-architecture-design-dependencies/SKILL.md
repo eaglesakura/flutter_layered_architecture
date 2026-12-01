@@ -1,5 +1,5 @@
 ---
-name: flutter-layered-architecture-dependencies
+name: flutter-layered-architecture-design-dependencies
 description: >-
   Flutter Layered Architecture（dart workspace）の外部ライブラリ依存管理 SKILL。
   ルート `pubspec.yaml` に実効バージョンを集約し、worktree 配下は `{pub}: any`、
@@ -7,9 +7,9 @@ description: >-
   「依存を足す」「outdated」「dependency_overrides」「any に揃える」「パッケージ更新」
   「依存バージョンをルートに寄せる」では必ず使う。
   Flutter SDK 自体の版調査は flutter-maintenance-check-latest-version、
-  workspace 構造の把握だけは flutter-layered-architecture-workspace、
+  workspace 構造の把握だけは flutter-layered-architecture-design-workspace、
   レイヤー境界の依存可否は architecture linter / resolve-package-layer、
-  アプリ起動／DTD は flutter-app-debug、Dart 規約のみは coding-rules では使わない。
+  アプリ起動／DTD は flutter-app-debug、Dart 規約のみは design-coding-rules では使わない。
 ---
 # Flutter Layered Architecture / 依存管理
 
@@ -20,11 +20,11 @@ Flutter / Dart SDK 本体の版調査は対象外。コマンド例は `flutter`
 
 | 関心 | 正本 |
 | --- | --- |
-| workspace 地図・package 一覧 | `flutter-layered-architecture-workspace` |
+| workspace 地図・package 一覧 | `flutter-layered-architecture-design-workspace` |
 | package 所属レイヤー | `flutter-layered-architecture-resolve-package-layer` |
 | レイヤー間依存の可否 | `flutter-layered-architecture-linter-rule`（`architecture_layer_dependency` / `architecture_implementation_dependency`） |
 | Flutter SDK の最新版調査 | `flutter-maintenance-check-latest-version` |
-| Dart コーディング規約 | `flutter-layered-architecture-coding-rules` |
+| Dart コーディング規約 | `flutter-layered-architecture-design-coding-rules` |
 | アプリ起動・DTD | `flutter-app-debug` |
 
 ## いつ使うか
@@ -36,7 +36,7 @@ Flutter / Dart SDK 本体の版調査は対象外。コマンド例は `flutter`
 ## 推奨ライブラリとの関係
 
 **どの外部 pub を選ぶか**の一覧はリポジトリ README「推奨ライブラリ」と各 design SKILL の「推奨ライブラリ」が正本。
-本 SKILL は **版の置き場所と更新手順**だけを扱う（選定理由は design / coding-rules へ）。
+本 SKILL は **版の置き場所と更新手順**だけを扱う（選定理由は design / design-coding-rules へ）。
 
 ## 推奨方針（版の置き場所）
 

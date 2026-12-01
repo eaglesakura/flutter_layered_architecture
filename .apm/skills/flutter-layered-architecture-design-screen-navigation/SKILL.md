@@ -10,7 +10,7 @@ description: >-
   「画面 package の循環を避けたい」「遷移引数を DI で渡す」では必ず使う。
   Screen 内 MVVM は flutter-layered-architecture-design-mvvm、
   Provider 結線は flutter-layered-architecture-design-dependency-injection、
-  Dart 規約は coding-rules、package 所属は resolve-package-layer を使う。
+  Dart 規約は design-coding-rules、package 所属は resolve-package-layer を使う。
 ---
 # Flutter Layered Architecture / 画面遷移設計
 
@@ -18,7 +18,7 @@ Screen 層の画面間を **疎結合**にする。
 ルーティング実装（推奨: `go_router`）は impl に閉じ込め、各画面は `{画面名}Launcher` 等の IF 経由で遷移する。
 
 本 SKILL は遷移契約・package 分割・IF 役割・`launch` / `push` の使い分け・画面間データの DI 引き継ぎを扱う。
-画面内部の MVVM は `design-mvvm`、Provider の bind 形は `design-dependency-injection`、言語規約は `coding-rules` が正本。
+画面内部の MVVM は `design-mvvm`、Provider の bind 形は `design-dependency-injection`、言語規約は `design-coding-rules` が正本。
 
 正本の参考実装: `@app/app_packages/screen/navigation/` および各 `screen_feature_*`（やさしい漢字 / Grand Tube）。
 
@@ -28,10 +28,10 @@ Screen 層の画面間を **疎結合**にする。
 | --- | --- |
 | Screen MVVM（ViewModel / Entity / `onXXXX`） | `flutter-layered-architecture-design-mvvm` |
 | Provider の stub / inject / Container 構築 | `flutter-layered-architecture-design-dependency-injection` |
-| Dart コーディング規約・一般 freezed DTO | `flutter-layered-architecture-coding-rules` |
-| `@delegate`（Redirect 等の切り出し） | `coding-rules`（`annotation-delegate.md`） |
+| Dart コーディング規約・一般 freezed DTO | `flutter-layered-architecture-design-coding-rules` |
+| `@delegate`（Redirect 等の切り出し） | `design-coding-rules`（`annotation-delegate.md`） |
 | package 所属レイヤー | `flutter-layered-architecture-resolve-package-layer` |
-| workspace / 機能の所在の入口 | `flutter-layered-architecture-workspace` |
+| workspace / 機能の所在の入口 | `flutter-layered-architecture-design-workspace` |
 
 ## いつ使うか
 
@@ -98,8 +98,8 @@ Screen 層の画面間を **疎結合**にする。
 | --- | --- |
 | ルーティング実装 | `go_router`（**`screen_navigation_impl` に閉じる**。画面 package から直依存しない） |
 
-* Request / Result 等の一般 DTO は `freezed`（正本: `coding-rules`）
-* 版の置き場所は `flutter-layered-architecture-dependencies`
+* Request / Result 等の一般 DTO は `freezed`（正本: `design-coding-rules`）
+* 版の置き場所は `flutter-layered-architecture-design-dependencies`
 
 ## 追加ドキュメント
 

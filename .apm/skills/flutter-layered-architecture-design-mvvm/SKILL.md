@@ -12,11 +12,11 @@ description: >-
   MVVM 画面では Golden は必須。
   Analyzer の viewmodel_* / stateful_* / state_entity_* / delegate_* 診断修正だけは
   flutter-layered-architecture-linter-rule、
-  `@state` / `@delegate` の共通付与は coding-rules、
+  `@state` / `@delegate` の共通付与は design-coding-rules、
   Usecase / Repository だけの設計は design-usecase / design-repository、
   画面遷移（Factory/Launcher）だけは flutter-layered-architecture-design-screen-navigation、
   testing_core / injectForTesting だけの Unit ハーネスは flutter-layered-architecture-design-test、
-  package 地図だけは flutter-layered-architecture-workspace を使う。
+  package 地図だけは flutter-layered-architecture-design-workspace を使う。
 ---
 # Flutter Layered Architecture / Screen 層 MVVM + Golden
 
@@ -32,15 +32,15 @@ Golden Test は **表示状態ごとの見た目回帰**と、MVVM では **Stat
 
 | 関心 | 正本 |
 | --- | --- |
-| `@state` / `@delegate` の共通付与 | `coding-rules`（`annotation-state.md` / `annotation-delegate.md` / `annotation-common.md`） |
+| `@state` / `@delegate` の共通付与 | `design-coding-rules`（`annotation-state.md` / `annotation-delegate.md` / `annotation-common.md`） |
 | `viewmodel_*` / `stateful_*` / `state_entity_*` / `delegate_*` の深い修正 | `flutter-layered-architecture-linter-rule` |
 | Usecase / Repository | `design-usecase` / `design-repository` |
 | 画面遷移・Factory / Launcher | `flutter-layered-architecture-design-screen-navigation` |
 | `testing_core` / Mock / injectForTesting | `flutter-layered-architecture-design-test` |
 | Provider / injection 結線形 | `flutter-layered-architecture-design-dependency-injection` |
 | package 所属 | `flutter-layered-architecture-resolve-package-layer` |
-| Dart コーディング規約 | `flutter-layered-architecture-coding-rules` |
-| workspace | `flutter-layered-architecture-workspace`
+| Dart コーディング規約 | `flutter-layered-architecture-design-coding-rules` |
+| workspace | `flutter-layered-architecture-design-workspace`
 
 ## いつ使うか
 
@@ -69,10 +69,10 @@ Golden Test は **表示状態ごとの見た目回帰**と、MVVM では **Stat
 | 対象 | Annotation | 詳細 |
 | --- | --- | --- |
 | ViewModel | `@viewModel` + `@internal` | [annotation-view-model.md](./references/annotation-view-model.md)（`@stateful` は二重に書かない） |
-| ScreenState（`MutableStateStream<T>` の `T`） | `@state` + `@internal` + `@freezed` | `coding-rules` [annotation-state.md](../flutter-layered-architecture-coding-rules/references/annotation-state.md) |
+| ScreenState（`MutableStateStream<T>` の `T`） | `@state` + `@internal` + `@freezed` | `design-coding-rules` [annotation-state.md](../flutter-layered-architecture-design-coding-rules/references/annotation-state.md) |
 | ScreenEntity（`entity` の `T`） | `@entity` + `@internal` + `@freezed` | [annotation-entity.md](./references/annotation-entity.md) |
 | ScreenEvent | （FLA 型 annotation なし） | `@state` / `@entity` は付けない |
-| `onXXXX` 本体・State→Entity 変換 | `@delegate` + `@internal` | `coding-rules` [annotation-delegate.md](../flutter-layered-architecture-coding-rules/references/annotation-delegate.md) |
+| `onXXXX` 本体・State→Entity 変換 | `@delegate` + `@internal` | `design-coding-rules` [annotation-delegate.md](../flutter-layered-architecture-design-coding-rules/references/annotation-delegate.md) |
 | 画面固有 Usecase | `@usecase` | `design-usecase`（`annotation-usecase.md`） |
 | Widget / Screen / ScreenImpl | （なし） | FLA 型 annotation は付けない |
 
@@ -111,7 +111,7 @@ Golden Test は **表示状態ごとの見た目回帰**と、MVVM では **Stat
 | VM テスト補助 | `riverpod_container_async_test` |
 
 * `@riverpod` / `riverpod_annotation` は使わない
-* 版の置き場所は `flutter-layered-architecture-dependencies`
+* 版の置き場所は `flutter-layered-architecture-design-dependencies`
 
 ## Golden 全体像（MVVM）
 
@@ -136,7 +136,7 @@ ScreenState → StateToEntityDelegate.execute() → ScreenEntity
 | --- | --- |
 | [annotation-view-model.md](./references/annotation-view-model.md) | `@viewModel` 付与・連動 lint |
 | [annotation-entity.md](./references/annotation-entity.md) | `@entity` 付与 |
-| `coding-rules` の `annotation-state.md` / `annotation-delegate.md` / `annotation-common.md` | `@state` / `@delegate` / 共通 import |
+| `design-coding-rules` の `annotation-state.md` / `annotation-delegate.md` / `annotation-common.md` | `@state` / `@delegate` / 共通 import |
 
 ### MVVM（画面骨格）
 

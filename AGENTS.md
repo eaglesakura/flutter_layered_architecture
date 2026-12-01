@@ -29,7 +29,7 @@
 │   ├── usecase/todo/         # usecase_todo (+ _impl)
 │   ├── usecase/injection/    # usecase_injection
 │   └── screen/feature/todo_list/ # screen_feature_todo_list
-└── .apm/skills/              # Agent 向け SKILL（workspace / coding-rules / design-* / resolve / linter rule）
+└── .apm/skills/              # Agent 向け SKILL（design-workspace / design-coding-rules / design-* / resolve / linter rule）
 ```
 
 ## APM SKILL
@@ -40,13 +40,13 @@ dart workspace 把握、コーディング規約、外部依存管理、Usecase 
 
 ```text
 .apm/skills/
-├── flutter-layered-architecture-workspace/
+├── flutter-layered-architecture-design-workspace/
 │   └── SKILL.md             # dart workspace 構造の把握
-├── flutter-layered-architecture-coding-rules/
+├── flutter-layered-architecture-design-coding-rules/
 │   ├── SKILL.md             # Dart / Flutter コーディング規約
 │   ├── assets/              # データオブジェクト等の snippets
 │   └── references/          # コメント / DTO / Delegate 判断 / enum / 例外 等
-├── flutter-layered-architecture-dependencies/
+├── flutter-layered-architecture-design-dependencies/
 │   ├── SKILL.md             # 外部 pub 依存管理（ルート版 / 子 any）
 │   └── references/          # 版方針 / 追加・更新
 ├── flutter-layered-architecture-design-usecase/
@@ -76,27 +76,27 @@ dart workspace 把握、コーディング規約、外部依存管理、Usecase 
     └── references/          # 診断コード別（<rule_id>.md）
 ```
 
-Annotation 付与ガイドは各 design / coding-rules の `references/annotation-*.md` に分散している
-（`@usecase` → design-usecase、`@viewModel`/`@entity` → design-mvvm、`@stateful` → design-repository、`@state`/`@delegate`/共通 → coding-rules）。
+Annotation 付与ガイドは各 design / design-coding-rules の `references/annotation-*.md` に分散している
+（`@usecase` → design-usecase、`@viewModel`/`@entity` → design-mvvm、`@stateful` → design-repository、`@state`/`@delegate`/共通 → design-coding-rules）。
 
 ### Workspace
 
 ルート `pubspec.yaml` の `workspace:`・アプリ入口・子 package の `resolution: workspace` を読む。
 
-* `flutter-layered-architecture-workspace`
+* `flutter-layered-architecture-design-workspace`
 
 ### Coding rules
 
 言語・ファイル・コメント・定番パターン。`@state` / `@delegate` 付与と annotation 共通ルールも含む。
 
-* `flutter-layered-architecture-coding-rules`
+* `flutter-layered-architecture-design-coding-rules`
 
 ### Dependencies
 
 外部 pub の追加・版上げ・揃え。ルートに実効版、worktree は `any`。
 選定一覧（どのライブラリを推奨するか）は README「推奨ライブラリ」と各 design SKILL の「推奨ライブラリ」。
 
-* `flutter-layered-architecture-dependencies`
+* `flutter-layered-architecture-design-dependencies`
 
 ### Design
 
@@ -139,7 +139,7 @@ package の所属レイヤーを `layered_architecture.yaml` から機械的に�
 
 * 新規ルール / アノテーション → `docs/linter-rules/` または `docs/annotations/` にリファレンスを追加し、ルート `README` の表へリンクする
 * 新規ルール向け SKILL 追記 → `flutter-layered-architecture-linter-rule` の一覧と `references/<rule_id>.md` を追加し、本ファイルのルール表も更新する
-* 新規アノテーション向け SKILL 追記 → 用途に合う design / coding-rules の対応表と `references/annotation-*.md` を更新する
+* 新規アノテーション向け SKILL 追記 → 用途に合う design / design-coding-rules の対応表と `references/annotation-*.md` を更新する
 * `layered_architecture.yaml` のスキーマ・意味の変更 → `docs/layered_architecture_yaml.ja.md` / `.md` を更新する
 * 振る舞い・診断メッセージ・設定キーの変更 → 既存ドキュメントの Details / Enable / 例も実装に合わせて直す
 * 日本語（`.ja.md`）と英語（`.md`）の両方がある場合は両方を更新する（`README.ja.md` を正とし、`README.md` は英訳）

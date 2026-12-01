@@ -212,9 +212,9 @@ apm install ./path/to/flutter_layered_architecture
 
 | 種別 | SKILL |
 | --- | --- |
-| Workspace | `flutter-layered-architecture-workspace` |
-| Coding rules | `flutter-layered-architecture-coding-rules` |
-| Dependencies | `flutter-layered-architecture-dependencies` |
+| Workspace | `flutter-layered-architecture-design-workspace` |
+| Coding rules | `flutter-layered-architecture-design-coding-rules` |
+| Dependencies | `flutter-layered-architecture-design-dependencies` |
 | Design | `flutter-layered-architecture-design-usecase` / `flutter-layered-architecture-design-repository` / `flutter-layered-architecture-design-dependency-injection` / `flutter-layered-architecture-design-mvvm` / `flutter-layered-architecture-design-screen-navigation` / `flutter-layered-architecture-design-test`（各 `references/annotation-*.md` に付与ガイド） |
 | Architecture layer | `flutter-layered-architecture-resolve-package-layer` |
 | Linter rules | `flutter-layered-architecture-linter-rule`（詳細は `references/<rule_id>.md`） |
@@ -223,7 +223,7 @@ linter rule のカテゴリとルール一覧は [AGENTS.md](AGENTS.md) を参�
 
 ## 推奨ライブラリ
 
-SKILL が設計で前提とする外部 pub。版の置き場所は `flutter-layered-architecture-dependencies`。
+SKILL が設計で前提とする外部 pub。版の置き場所は `flutter-layered-architecture-design-dependencies`。
 
 | カテゴリ | 推奨ライブラリ | 正本 SKILL |
 | --- | --- | --- |
@@ -232,7 +232,7 @@ SKILL が設計で前提とする外部 pub。版の置き場所は `flutter-lay
 | 状態ストリーム | [state_stream](https://pub.dev/packages/state_stream) / [state_stream_riverpod](https://pub.dev/packages/state_stream_riverpod) | `design-mvvm` / `design-repository` |
 | 深い比較 watch | [flutter_riverpod_watch_plus](https://pub.dev/packages/flutter_riverpod_watch_plus) | `design-mvvm` |
 | 非同期初期化 | [riverpod_container_async](https://pub.dev/packages/riverpod_container_async) | `design-repository` / `design-dependency-injection` |
-| 不変データ | [freezed](https://pub.dev/packages/freezed) | `coding-rules` / `design-mvvm` |
+| 不変データ | [freezed](https://pub.dev/packages/freezed) | `design-coding-rules` / `design-mvvm` |
 | ナビゲーション | [go_router](https://pub.dev/packages/go_router)（`screen_navigation_impl` に閉じる） | `design-screen-navigation` |
 | Golden Test | [alchemist](https://pub.dev/packages/alchemist) | `design-mvvm` |
 | Mock | [mocktail](https://pub.dev/packages/mocktail)（故障注入・境界のみ） | `design-test` |

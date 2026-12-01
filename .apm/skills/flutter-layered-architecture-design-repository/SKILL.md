@@ -9,7 +9,7 @@ description: >-
   「Repository を追加」「watch / Stream」「データ窓口の IF 設計」「onInitialize」でも必ず使う。
   `@stateful` 付与、Repository の `@state`・`@delegate` annotation でもこの SKILL を使う。
   Usecase 側は flutter-layered-architecture-design-usecase、
-  `@state` / `@delegate` の共通付与は coding-rules、
+  `@state` / `@delegate` の共通付与は design-coding-rules、
   `_impl` / `_injection` 命名は flutter-layered-architecture-design-dependency-injection、
   Provider / injection / Container 結線は flutter-layered-architecture-design-dependency-injection、
   依存方向は flutter-layered-architecture-linter-rule（references/architecture_layer_dependency.md）、
@@ -33,15 +33,15 @@ Datasource・DB・外部 API の差異を隠し、Usecase / 上位から同一�
 | 関心 | 正本 |
 | --- | --- |
 | Usecase の切り出し・結線 | `flutter-layered-architecture-design-usecase` |
-| `@state` / `@delegate` の共通付与 | `coding-rules`（`annotation-state.md` / `annotation-delegate.md` / `annotation-common.md`） |
+| `@state` / `@delegate` の共通付与 | `design-coding-rules`（`annotation-state.md` / `annotation-delegate.md` / `annotation-common.md`） |
 | Provider / injection / Container | `flutter-layered-architecture-design-dependency-injection` |
 | レイヤー依存方向 | `flutter-layered-architecture-linter-rule`（`references/architecture_layer_dependency.md`） |
 | 実装 package への依存制限 | `flutter-layered-architecture-linter-rule`（`references/architecture_implementation_dependency.md`） |
 | package 所属 | `flutter-layered-architecture-resolve-package-layer` |
 | Stateful / Delegate 診断の深い修正 | 対応する `flutter-layered-architecture-linter-rule` |
 | 画面 MVVM | `flutter-layered-architecture-design-mvvm` |
-| Dart コーディング規約 | `flutter-layered-architecture-coding-rules` |
-| workspace | `flutter-layered-architecture-workspace` |
+| Dart コーディング規約 | `flutter-layered-architecture-design-coding-rules` |
+| workspace | `flutter-layered-architecture-design-workspace` |
 
 ## いつ使うか
 
@@ -69,8 +69,8 @@ Datasource・DB・外部 API の差異を隠し、Usecase / 上位から同一�
 | --- | --- | --- |
 | Repository IF | （なし） | 公開窓口そのものに FLA 型 annotation は付けない |
 | 状態を持つ実装型 | `@stateful` | [annotation-stateful.md](./references/annotation-stateful.md)（画面 VM は `@viewModel`） |
-| 状態モデル（`MutableStateStream<T>` の `T`） | `@state` + `@internal` + `@freezed` | `coding-rules` [annotation-state.md](../flutter-layered-architecture-coding-rules/references/annotation-state.md) |
-| 実装内の処理切り出し | `@delegate` + `@internal` | `coding-rules` [annotation-delegate.md](../flutter-layered-architecture-coding-rules/references/annotation-delegate.md) |
+| 状態モデル（`MutableStateStream<T>` の `T`） | `@state` + `@internal` + `@freezed` | `design-coding-rules` [annotation-state.md](../flutter-layered-architecture-design-coding-rules/references/annotation-state.md) |
+| 実装内の処理切り出し | `@delegate` + `@internal` | `design-coding-rules` [annotation-delegate.md](../flutter-layered-architecture-design-coding-rules/references/annotation-delegate.md) |
 | package internal Usecase | `@usecase`（+ 必要なら `@internal`） | `design-usecase`（`annotation-usecase.md`） |
 | 実装 package（`*_impl`） | （なし） | pubspec `name` が `_impl` で終わる。バレルは `library;` + export |
 | 結線 package（`data_injection`） | （なし） | pubspec `name` が `_injection` で終わる |
@@ -119,7 +119,7 @@ Usecase の 1 操作原則を Repository に押し付けない。
 | 初期化 Future | `riverpod_container_async`（`registerInitializeTasks`） |
 | 状態モデル | `freezed`（`@state` の `T`） |
 
-* 版の置き場所は `flutter-layered-architecture-dependencies`
+* 版の置き場所は `flutter-layered-architecture-design-dependencies`
 
 詳細は必要時のみ:
 

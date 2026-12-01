@@ -37,7 +37,7 @@ pubspec_overrides.yaml
 .fvm/
 
 # Skill-creator eval workspaces (iteration artifacts under *-workspace)
-# SKILL 本体 `flutter-layered-architecture-workspace/` はコミット対象とする
+# SKILL 本体 `flutter-layered-architecture-design-workspace/` はコミット対象とする
 .apm/skills/*-workspace/iteration-*/
 devtools_options.yaml
 

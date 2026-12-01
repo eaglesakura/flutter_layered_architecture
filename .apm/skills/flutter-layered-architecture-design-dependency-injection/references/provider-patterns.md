@@ -1,7 +1,7 @@
 # Provider パターン（IF / 実装）
 
 本ファイルは `static final provider` の書き方に限定する。
-切り出し単位は各 design SKILL、annotation は対応する `design-*` / `coding-rules` の `annotation-*.md` が正本。
+切り出し単位は各 design SKILL、annotation は対応する `design-*` / `design-coding-rules` の `annotation-*.md` が正本。
 
 ## IF 側（stub）
 

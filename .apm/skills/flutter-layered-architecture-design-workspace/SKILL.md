@@ -1,5 +1,5 @@
 ---
-name: flutter-layered-architecture-workspace
+name: flutter-layered-architecture-design-workspace
 description: >-
   Flutter Layered Architecture の dart workspace 構造を把握する SKILL。
   ルート `pubspec.yaml` の `workspace:`・子 package の `resolution: workspace`・
@@ -7,9 +7,9 @@ description: >-
   「workspace 構成」「package 一覧の見方」「どこで build する？」「モノレポの地図」
   では必ず使う。 package の所属レイヤー判定は
   flutter-layered-architecture-resolve-package-layer、アノテーション付与は
-  対応する design-* / coding-rules、個別 lint 修正は
+  対応する design-* / design-coding-rules、個別 lint 修正は
   flutter-layered-architecture-linter-rule、pub 依存の更新手順は
-  flutter-layered-architecture-dependencies、Usecase / Repository / Screen 設計は
+  flutter-layered-architecture-design-dependencies、Usecase / Repository / Screen 設計は
   flutter-layered-architecture-design-usecase /
   flutter-layered-architecture-design-repository /
   flutter-layered-architecture-design-mvvm /
@@ -29,14 +29,14 @@ dart / Flutter の **workspace モノレポ**として、どの package があ�
 | 関心 | 正本 |
 | --- | --- |
 | package の所属レイヤー（`path_prefix`） | `flutter-layered-architecture-resolve-package-layer` |
-| アノテーション付与 | 対応する `design-usecase` / `design-mvvm` / `design-repository` / `coding-rules` |
+| アノテーション付与 | 対応する `design-usecase` / `design-mvvm` / `design-repository` / `design-coding-rules` |
 | 個別診断コードの修正 | `flutter-layered-architecture-linter-rule` |
 | Usecase の切り出し・命名 | `flutter-layered-architecture-design-usecase` |
 | Repository の窓口・状態 | `flutter-layered-architecture-design-repository` |
 | Screen MVVM 設計 | `flutter-layered-architecture-design-mvvm` |
 | 画面遷移設計 | `flutter-layered-architecture-design-screen-navigation` |
-| Dart コーディング規約 | `flutter-layered-architecture-coding-rules` |
-| 外部 pub 依存の追加・版上げ・any 揃え | `flutter-layered-architecture-dependencies` |
+| Dart コーディング規約 | `flutter-layered-architecture-design-coding-rules` |
+| 外部 pub 依存の追加・版上げ・any 揃え | `flutter-layered-architecture-design-dependencies` |
 | Flutter SDK の最新版調査 | `flutter-maintenance-check-latest-version` |
 | `layered_architecture.yaml` スキーマ | `@flutter_layered_architecture/docs/layered_architecture_yaml.ja.md` |
 | Markdown 見出し TOC だけの docs 探索 | `markdown-search` |
@@ -56,7 +56,7 @@ dart / Flutter の **workspace モノレポ**として、どの package があ�
 3. 必要なら `environment`（sdk / flutter）を確認する
 4. ビルド対象が app レイヤー配下のどのアプリかを確認する（複数アプリがありうる）
 5. 所属レイヤーが必要なら `flutter-layered-architecture-resolve-package-layer` へ引き継ぐ
-6. 依存の **更新作業**に入るなら `flutter-layered-architecture-dependencies` へ引き継ぐ
+6. 依存の **更新作業**に入るなら `flutter-layered-architecture-design-dependencies` へ引き継ぐ
 7. 機能の所在調査なら、`workspace:` で候補 package を絞ったうえで検索し、**確認できたパスだけ**を報告する（想像のディレクトリをツリーに足さない）。1 クラス 1 ファイル前提ならファイル名から責務を推測してよい
 
 ## 原則（要約）
@@ -81,7 +81,7 @@ workspace:
 
 * 子は多く `publish_to: "none"` と `resolution: workspace`
 * **workspace 内ローカル package** は `^x.y.z` 等で書き、workspace 解決に任せる
-* **外部 pub** は子では `any`、実効版はルートに集約する（正本は `flutter-layered-architecture-dependencies`）
+* **外部 pub** は子では `any`、実効版はルートに集約する（正本は `flutter-layered-architecture-design-dependencies`）
 
 ```yaml
 # 子 package の pubspec.yaml（例）
@@ -125,7 +125,7 @@ flutter build ...
 ### DO: 構造の説明と依存更新・レイヤー判定を混ぜない
 
 * 「どの package があるか／機能の所在の入口／app レイヤーのどれをビルドするか」は本 SKILL
-* 「外部依存の追加・版上げ・any 揃え」は `dependencies`
+* 「外部依存の追加・版上げ・any 揃え」は `design-dependencies`
 * 「どのレイヤーか」は `resolve-package-layer`
 
 ### DO: レイヤー名が分かる package 名にする
@@ -135,4 +135,4 @@ flutter build ...
 
 ### DO NOT: Annotation / Linter の規約を本 SKILL に再掲する
 
-* 付与判断は対応する `design-*` / `coding-rules`、診断修正は `linter-rule` が正本である
+* 付与判断は対応する `design-*` / `design-coding-rules`、診断修正は `linter-rule` が正本である

@@ -48,7 +48,7 @@ import 'package:flutter_layered_architecture_annotations/flutter_layered_archite
 ## Annotation を増やすとき（メンテ）
 
 1. `packages/annotations` に定数と型を追加する
-2. 用途に合う design / coding-rules の対応表へ 1 行追加する
+2. 用途に合う design / design-coding-rules の対応表へ 1 行追加する
 3. 該当 SKILL の `references/annotation-<name>.md` を追加する
 4. 連動診断があれば「連動 Lint」に rule_id を列挙し、詳細は `flutter-layered-architecture-linter-rule` の `references/` を指す
 

@@ -23,7 +23,7 @@
 
 ## 構築規約
 
-`@state` と同じ（全引数 `required`、named factory 禁止）。詳細は [annotation-state.md](../../flutter-layered-architecture-coding-rules/references/annotation-state.md) の構築規約を参照。
+`@state` と同じ（全引数 `required`、named factory 禁止）。詳細は [annotation-state.md](../../flutter-layered-architecture-design-coding-rules/references/annotation-state.md) の構築規約を参照。
 
 ## 付与後に効く Lint
 

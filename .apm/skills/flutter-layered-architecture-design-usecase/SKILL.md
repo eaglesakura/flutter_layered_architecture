@@ -26,7 +26,7 @@ description: >-
 
 | 関心 | 正本 |
 | --- | --- |
-| `@usecase` 付与の詳細 | 本 SKILL（[annotation-usecase.md](./references/annotation-usecase.md)）。共通ルールは `coding-rules`（`annotation-common.md`） |
+| `@usecase` 付与の詳細 | 本 SKILL（[annotation-usecase.md](./references/annotation-usecase.md)）。共通ルールは `design-coding-rules`（`annotation-common.md`） |
 | public メソッド 1 つ | `flutter-layered-architecture-linter-rule`（`references/usecase_single_method.md`） |
 | 引数あり・非 void | `flutter-layered-architecture-linter-rule`（`references/usecase_method_signature.md`） |
 | フィールド final / const コンストラクタ | `flutter-layered-architecture-linter-rule`（`references/usecase_immutable.md`） |
@@ -35,8 +35,8 @@ description: >-
 | Repository パターン | `flutter-layered-architecture-design-repository` |
 | Provider / injection / Container | `flutter-layered-architecture-design-dependency-injection` |
 | 画面 MVVM | `flutter-layered-architecture-design-mvvm` |
-| Dart コーディング規約 | `flutter-layered-architecture-coding-rules` |
-| workspace / app レイヤー | `flutter-layered-architecture-workspace` |
+| Dart コーディング規約 | `flutter-layered-architecture-design-coding-rules` |
+| workspace / app レイヤー | `flutter-layered-architecture-design-workspace` |
 
 ## いつ使うか
 
@@ -57,7 +57,7 @@ description: >-
 
 ## 推奨 Annotation
 
-付与位置・併記・連動 lint の正本は [annotation-usecase.md](./references/annotation-usecase.md)（共通は `coding-rules` の `annotation-common.md`）。
+付与位置・併記・連動 lint の正本は [annotation-usecase.md](./references/annotation-usecase.md)（共通は `design-coding-rules` の `annotation-common.md`）。
 ここでは Usecase 設計時に **付けるもの** を示す。
 
 | 対象 | Annotation | 備考 |
@@ -126,10 +126,10 @@ flowchart TB
 | 用途 | パッケージ |
 | --- | --- |
 | Provider | `flutter_riverpod` |
-| Request / Result | `freezed`（一般 DTO 規約は `coding-rules`） |
+| Request / Result | `freezed`（一般 DTO 規約は `design-coding-rules`） |
 
 * Provider 結線の詳細は `design-dependency-injection`
-* 版の置き場所は `flutter-layered-architecture-dependencies`
+* 版の置き場所は `flutter-layered-architecture-design-dependencies`
 
 詳細は必要になったときだけ読む:
 

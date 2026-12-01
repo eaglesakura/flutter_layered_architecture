@@ -17,7 +17,7 @@
 ## 必須併記
 
 * なし（公開境界は file_layout / `@internal` 側）
-* `MutableStateStream<T>` の **ルート** `T` には [`@state`](../../flutter-layered-architecture-coding-rules/references/annotation-state.md) を付けた Freezed モデルを使う
+* `MutableStateStream<T>` の **ルート** `T` には [`@state`](../../flutter-layered-architecture-design-coding-rules/references/annotation-state.md) を付けた Freezed モデルを使う
 
 ## 付与後に効く Lint
 

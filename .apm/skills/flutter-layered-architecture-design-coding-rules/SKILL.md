@@ -1,5 +1,5 @@
 ---
-name: flutter-layered-architecture-coding-rules
+name: flutter-layered-architecture-design-coding-rules
 description: >-
   Flutter Layered Architecture 向け Dart / Flutter コーディング規約 SKILL。
   `*.dart` の実装・修正・リファクタ、ドキュメントコメント、enum、try-catch、
@@ -35,7 +35,7 @@ Linter が保証する構造の深い修正は本 SKILL に再掲しない。該
 | State / Entity の Freezed 構築診断 | `flutter-layered-architecture-linter-rule`（`references/state_entity_*.md`） |
 | Screen MVVM / Usecase / Repository 設計 | `design-mvvm` / `design-usecase` / `design-repository` |
 | package 所属レイヤー | `resolve-package-layer` |
-| workspace 構造 | `flutter-layered-architecture-workspace` |
+| workspace 構造 | `flutter-layered-architecture-design-workspace` |
 | アプリ起動・DTD | `flutter-app-debug` |
 
 ## いつ使うか
@@ -72,7 +72,7 @@ Linter が保証する構造の深い修正は本 SKILL に再掲しない。該
 | --- | --- |
 | 一般 DTO / 値オブジェクト | `freezed`（Screen State/Entity は `design-mvvm`） |
 
-* 版の置き場所は `flutter-layered-architecture-dependencies`
+* 版の置き場所は `flutter-layered-architecture-design-dependencies`
 
 ## 文脈に応じたドキュメントのロード
 

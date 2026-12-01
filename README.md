@@ -212,9 +212,9 @@ Commit `apm.yml`, `apm.lock.yaml`, and `.gitignore` (plus any authored `.apm/`).
 
 | Kind | SKILL |
 | --- | --- |
-| Workspace | `flutter-layered-architecture-workspace` |
-| Coding rules | `flutter-layered-architecture-coding-rules` |
-| Dependencies | `flutter-layered-architecture-dependencies` |
+| Workspace | `flutter-layered-architecture-design-workspace` |
+| Coding rules | `flutter-layered-architecture-design-coding-rules` |
+| Dependencies | `flutter-layered-architecture-design-dependencies` |
 | Design | `flutter-layered-architecture-design-usecase` / `flutter-layered-architecture-design-repository` / `flutter-layered-architecture-design-dependency-injection` / `flutter-layered-architecture-design-mvvm` / `flutter-layered-architecture-design-screen-navigation` / `flutter-layered-architecture-design-test` (annotation guides in each `references/annotation-*.md`) |
 | Architecture layer | `flutter-layered-architecture-resolve-package-layer` |
 | Linter rules | `flutter-layered-architecture-linter-rule` (details in `references/<rule_id>.md`) |
@@ -223,7 +223,7 @@ For linter-rule categories and the full rule list, see [AGENTS.md](AGENTS.md).
 
 ## Recommended libraries
 
-External pubs assumed by the SKILLs. Version placement is owned by `flutter-layered-architecture-dependencies`.
+External pubs assumed by the SKILLs. Version placement is owned by `flutter-layered-architecture-design-dependencies`.
 
 | Category | Recommended libraries | Canonical SKILL |
 | --- | --- | --- |
@@ -232,7 +232,7 @@ External pubs assumed by the SKILLs. Version placement is owned by `flutter-laye
 | State streams | [state_stream](https://pub.dev/packages/state_stream) / [state_stream_riverpod](https://pub.dev/packages/state_stream_riverpod) | `design-mvvm` / `design-repository` |
 | Deep equality watch | [flutter_riverpod_watch_plus](https://pub.dev/packages/flutter_riverpod_watch_plus) | `design-mvvm` |
 | Async initialization | [riverpod_container_async](https://pub.dev/packages/riverpod_container_async) | `design-repository` / `design-dependency-injection` |
-| Immutable data | [freezed](https://pub.dev/packages/freezed) | `coding-rules` / `design-mvvm` |
+| Immutable data | [freezed](https://pub.dev/packages/freezed) | `design-coding-rules` / `design-mvvm` |
 | Navigation | [go_router](https://pub.dev/packages/go_router) (keep inside `screen_navigation_impl`) | `design-screen-navigation` |
 | Golden Test | [alchemist](https://pub.dev/packages/alchemist) | `design-mvvm` |
 | Mock | [mocktail](https://pub.dev/packages/mocktail) (fault injection / hard boundaries only) | `design-test` |

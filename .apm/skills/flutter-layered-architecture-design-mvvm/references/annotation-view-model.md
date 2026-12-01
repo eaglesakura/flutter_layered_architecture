@@ -17,7 +17,7 @@
 ## 必須併記
 
 * `@internal`（`package:meta`）を併記する
-* `MutableStateStream<T>` の **ルート** `T` には [`@state`](../../flutter-layered-architecture-coding-rules/references/annotation-state.md)
+* `MutableStateStream<T>` の **ルート** `T` には [`@state`](../../flutter-layered-architecture-design-coding-rules/references/annotation-state.md)
 * `entity` の **ルート** `T` には [`@entity`](./annotation-entity.md)
 
 ## 付与後に効く Lint

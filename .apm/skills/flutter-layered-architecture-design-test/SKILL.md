@@ -31,7 +31,7 @@ Mock は「Unit Test では再現できない境界」（認証必須の通信�
 | Repository の窓口・状態 | `flutter-layered-architecture-design-repository` |
 | Screen MVVM / Golden（ViewModel 観点・見た目回帰） | `flutter-layered-architecture-design-mvvm` |
 | package 所属レイヤー | `flutter-layered-architecture-resolve-package-layer` |
-| Dart コーディング規約 | `flutter-layered-architecture-coding-rules` |
+| Dart コーディング規約 | `flutter-layered-architecture-design-coding-rules` |
 
 DI の「どう inject するか」は DI 正本。本 SKILL は **テスト入口でいつ・どこに・何を結線するか** に限定する。
 
@@ -109,7 +109,7 @@ flowchart LR
 | テスト補助 | `riverpod_container_async_test`（`testReady` 等） |
 | Golden / 見た目 | `alchemist`（手順の正本は `design-mvvm`） |
 
-* 版の置き場所は `flutter-layered-architecture-dependencies`
+* 版の置き場所は `flutter-layered-architecture-design-dependencies`
 
 ## 参考実装（assets）
 
