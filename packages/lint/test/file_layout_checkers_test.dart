@@ -518,7 +518,8 @@ rules:
       final tempDir = Directory.systemTemp.createTempSync('file_layout_dir_');
       try {
         final packageRoot = p.join(tempDir.path, 'my_pkg');
-        Directory(p.join(packageRoot, 'lib', 'src')).createSync(recursive: true);
+        Directory(p.join(packageRoot, 'lib', 'src'))
+            .createSync(recursive: true);
         Directory(p.join(packageRoot, 'test')).createSync(recursive: true);
         File(p.join(packageRoot, 'pubspec.yaml'))
             .writeAsStringSync('name: my_pkg\n');
