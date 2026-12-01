@@ -74,7 +74,7 @@ Flutter では入口（`main` / テストハーネス）が Container を持つ�
 1. Infra（初期化を含むものがあれば先）
 2. Data
 3. Usecase
-4. Screen（release → 必要なら debug）
+4. Screen(release) → 必要なら Screen(debug)
 
 ## Provider の形（要約）
 
@@ -104,16 +104,24 @@ static final provider = Provider<AddTodoUsecaseImpl>(
 
 ## `{レイヤー名}_injection` と app
 
-* package 名の目安: `data_injection` / `usecase_injection` / `infra_*_injection` など（所属は `resolve-package-layer`）
+* package 命名:
+  * 既定: `{layer}_injection`（例: `data_injection` / `usecase_injection` / `screen_injection`）
+  * 構成差があるとき: `{layer}_{構成名}_injection`（例: `infra_mobile_injection` / `infra_testing_injection`）
+  * 所属は `resolve-package-layer`
 * injection package の pubspec `name` は `_injection` で終わる。バレルは `library;` + export
-* bind の核:
+* 入口 API は **`static Future<void> inject(DependencyBuilder)`**（同期なら `static void inject`）を推奨。インスタンスの `bind` は推奨しない
+* 単純な結線:
 
 ```dart
 builder.inject(TodoRepository.provider, InMemoryTodoRepository.provider);
 builder.inject(AddTodoUsecase.provider, AddTodoUsecaseImpl.provider);
 ```
 
-* app はレイヤー bindings を順に呼び、`builder.build()` する（example の `ExampleDependencyInjection` + `main.dart`）
+* inject 時にロジック（非同期初期化・`addOverrides`・組み立て等）が必要な場合、**private / `@internal` な Provider** を同クラスに置いてよい。外部からは公開 IF の `provider` だけを watch する
+* Release / Debug で結線が異なる場合は package を分けず **export バレルを分ける**（例: `screen_injection_release.dart` / `screen_injection_debug.dart`）
+  * **理由:** リリースビルド時に debug 等の不要 import をコンパイラの import ツリーに含めず、不要な class 群の混入を防ぐ
+  * 単一クラスの `bindRelease` / `bindDebug` メソッド分割はしない
+* app はレイヤー injection を順に呼び、`builder.build()` する
 
 詳細: [injection-packages.md](./references/injection-packages.md)
 
@@ -169,6 +177,11 @@ Usecase / Repository スキル側の package・Provider 案内は、本 SKILL �
 ### DO: レイヤー結線は `{layer}_injection`、最終呼び出しは app
 
 * Flutter の入口制約を守りつつ、実装依存を injection に閉じる
+* 構成差は `{layer}_{構成名}_injection`。Release / Debug 差はバレル分離
+
+### DO: inject 入口は static `inject` を使う
+
+* `static Future<void> inject(DependencyBuilder)`（または sync）。必要なら private Provider を同クラスに置いてよい
 
 ### DO NOT: app や IF package から `_impl` package を直接 dependencies に足す
 
@@ -177,3 +190,7 @@ Usecase / Repository スキル側の package・Provider 案内は、本 SKILL �
 ### DO NOT: 呼び出し側で実装を `new` する
 
 * 差し替えと循環回避のため、常に Provider 経由
+
+### DO NOT: Release / Debug 結線を同一 library に同居させる
+
+* import ツリー汚染で不要 class がリリースビルドに混入しうる。バレルを分ける
