@@ -59,30 +59,103 @@ bool hasPartOfDirective(CompilationUnit unit) {
 @internal
 bool isPrivateIdentifier(String name) => name.startsWith('_');
 
-/// [path] が `test/` ディレクトリ配下かを判定する.
+/// [packageRoot] から見た [filePath] の POSIX 相対パスを返す.
+///
+/// 両方を [normalizePathForCompare] で `/` 正規化し、[filePath] が
+/// [packageRoot] 配下なら相対パス、外なら `null` を返す.
+/// `package:path` の `relative` は使わない（Windows パス文字列を
+/// macOS / Linux 上でも検証できるようにするため）.
 ///
 /// Example:
 /// ```dart
+/// packageRelativePosixPath(
+///   packageRoot: '/pkg',
+///   filePath: '/pkg/lib/src/foo.dart',
+/// ); // 'lib/src/foo.dart'
+/// ```
+@internal
+String? packageRelativePosixPath({
+  required String packageRoot,
+  required String filePath,
+}) {
+  final root = normalizePathForCompare(packageRoot);
+  final file = normalizePathForCompare(filePath);
+  if (file == root) {
+    return '';
+  }
+  final prefix = root.endsWith('/') ? root : '$root/';
+  if (!file.startsWith(prefix)) {
+    return null;
+  }
+  return file.substring(prefix.length);
+}
+
+/// [filePath] が [packageRoot] 基準で [topDir]（例: `lib` / `test`）配下かを判定する.
+///
+/// Example:
+/// ```dart
+/// isPackageRelativeUnderTopDir(
+///   packageRoot: r'C:\pkg',
+///   filePath: r'C:\pkg\lib\src\foo.dart',
+///   topDir: 'lib',
+/// ); // true
+/// ```
+@internal
+bool isPackageRelativeUnderTopDir({
+  required String packageRoot,
+  required String filePath,
+  required String topDir,
+}) {
+  final relative = packageRelativePosixPath(
+    packageRoot: packageRoot,
+    filePath: filePath,
+  );
+  if (relative == null || relative.isEmpty) {
+    return false;
+  }
+  return relative == topDir || relative.startsWith('$topDir/');
+}
+
+/// [path] が所属 package（`pubspec.yaml` 基準）の `test/` 配下かを判定する.
+///
+/// Example:
+/// ```dart
+/// // package root に pubspec.yaml がある前提
 /// isUnderTestDirectory('/pkg/lib/src/foo.dart'); // false
 /// isUnderTestDirectory('/pkg/test/foo.dart'); // true
 /// ```
 @internal
 bool isUnderTestDirectory(String path) {
-  final normalized = path.replaceAll(r'\', '/');
-  return normalized.contains('/test/');
+  final packageRoot = findPackageRoot(path);
+  if (packageRoot == null) {
+    return false;
+  }
+  return isPackageRelativeUnderTopDir(
+    packageRoot: packageRoot,
+    filePath: path,
+    topDir: 'test',
+  );
 }
 
-/// [path] が `lib/` ディレクトリ配下かを判定する.
+/// [path] が所属 package（`pubspec.yaml` 基準）の `lib/` 配下かを判定する.
 ///
 /// Example:
 /// ```dart
+/// // package root に pubspec.yaml がある前提
 /// isUnderLibDirectory('/pkg/lib/src/foo.dart'); // true
 /// isUnderLibDirectory('/pkg/test/foo.dart'); // false
 /// ```
 @internal
 bool isUnderLibDirectory(String path) {
-  final normalized = path.replaceAll(r'\', '/');
-  return normalized.contains('/lib/');
+  final packageRoot = findPackageRoot(path);
+  if (packageRoot == null) {
+    return false;
+  }
+  return isPackageRelativeUnderTopDir(
+    packageRoot: packageRoot,
+    filePath: path,
+    topDir: 'lib',
+  );
 }
 
 /// PascalCase 境界（`pascalToSnakeCase` と同一）.

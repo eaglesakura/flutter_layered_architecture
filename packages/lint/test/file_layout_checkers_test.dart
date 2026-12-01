@@ -302,33 +302,251 @@ rules:
     });
   });
 
-  group('isUnderTestDirectory', () {
-    test('returns false for lib path', () {
+  group('packageRelativePosixPath', () {
+    test('returns relative path under package root', () {
       expect(
-        isUnderTestDirectory('/pkg/lib/src/add_todo_usecase.dart'),
-        isFalse,
+        packageRelativePosixPath(
+          packageRoot: '/Users/me/work/app_packages/usecase/todo',
+          filePath: '/Users/me/work/app_packages/usecase/todo/lib/src/foo.dart',
+        ),
+        'lib/src/foo.dart',
       );
     });
-    test('returns true for test path', () {
-      expect(isUnderTestDirectory('/pkg/test/usecase_lint_probe.dart'), isTrue);
+
+    test('returns empty string for package root itself', () {
+      expect(
+        packageRelativePosixPath(
+          packageRoot: '/pkg',
+          filePath: '/pkg',
+        ),
+        '',
+      );
     });
-    test('handles Windows separators', () {
-      expect(isUnderTestDirectory(r'C:\pkg\test\probe.dart'), isTrue);
+
+    test('returns null for path outside package root', () {
+      expect(
+        packageRelativePosixPath(
+          packageRoot: '/pkg',
+          filePath: '/other/lib/src/foo.dart',
+        ),
+        isNull,
+      );
+    });
+
+    test('normalizes Windows separators', () {
+      expect(
+        packageRelativePosixPath(
+          packageRoot: r'C:\Users\me\repo\packages\pkg',
+          filePath: r'C:\Users\me\repo\packages\pkg\lib\src\foo.dart',
+        ),
+        'lib/src/foo.dart',
+      );
     });
   });
 
-  group('isUnderLibDirectory', () {
-    test('returns true for lib path', () {
+  group('isPackageRelativeUnderTopDir OS examples', () {
+    const macRoot = '/Users/me/work/app_packages/usecase/todo';
+    const linuxRoot = '/home/runner/work/repo/packages/pkg';
+    const linuxCiRoot =
+        '/var/lib/selfhosted-runners/godzenon/pocket_kosodate-4/'
+        '_work/pocket_kosodate/pocket_kosodate/app_packages/data/'
+        'repository/authentication/_impl';
+    const windowsRoot = r'C:\Users\me\repo\packages\pkg';
+
+    test('macOS lib and test paths', () {
       expect(
-        isUnderLibDirectory('/pkg/lib/src/add_todo_usecase.dart'),
+        isPackageRelativeUnderTopDir(
+          packageRoot: macRoot,
+          filePath: '$macRoot/lib/src/foo.dart',
+          topDir: 'lib',
+        ),
+        isTrue,
+      );
+      expect(
+        isPackageRelativeUnderTopDir(
+          packageRoot: macRoot,
+          filePath: '$macRoot/lib/src/foo.dart',
+          topDir: 'test',
+        ),
+        isFalse,
+      );
+      expect(
+        isPackageRelativeUnderTopDir(
+          packageRoot: macRoot,
+          filePath: '$macRoot/test/foo_test.dart',
+          topDir: 'lib',
+        ),
+        isFalse,
+      );
+      expect(
+        isPackageRelativeUnderTopDir(
+          packageRoot: macRoot,
+          filePath: '$macRoot/test/foo_test.dart',
+          topDir: 'test',
+        ),
         isTrue,
       );
     });
-    test('returns false for test path', () {
-      expect(isUnderLibDirectory('/pkg/test/usecase_lint_probe.dart'), isFalse);
+
+    test('Linux lib and test paths', () {
+      expect(
+        isPackageRelativeUnderTopDir(
+          packageRoot: linuxRoot,
+          filePath: '$linuxRoot/lib/src/foo.dart',
+          topDir: 'lib',
+        ),
+        isTrue,
+      );
+      expect(
+        isPackageRelativeUnderTopDir(
+          packageRoot: linuxRoot,
+          filePath: '$linuxRoot/test/foo_test.dart',
+          topDir: 'lib',
+        ),
+        isFalse,
+      );
+      expect(
+        isPackageRelativeUnderTopDir(
+          packageRoot: linuxRoot,
+          filePath: '$linuxRoot/test/foo_test.dart',
+          topDir: 'test',
+        ),
+        isTrue,
+      );
     });
-    test('handles Windows separators', () {
-      expect(isUnderLibDirectory(r'C:\pkg\lib\src\foo.dart'), isTrue);
+
+    test('Linux CI /var/lib does not treat test as lib', () {
+      expect(
+        isPackageRelativeUnderTopDir(
+          packageRoot: linuxCiRoot,
+          filePath: '$linuxCiRoot/test/sign_out_delegate_test.dart',
+          topDir: 'lib',
+        ),
+        isFalse,
+      );
+      expect(
+        isPackageRelativeUnderTopDir(
+          packageRoot: linuxCiRoot,
+          filePath: '$linuxCiRoot/test/sign_out_delegate_test.dart',
+          topDir: 'test',
+        ),
+        isTrue,
+      );
+      expect(
+        isPackageRelativeUnderTopDir(
+          packageRoot: linuxCiRoot,
+          filePath: '$linuxCiRoot/lib/src/sign_out_delegate.dart',
+          topDir: 'lib',
+        ),
+        isTrue,
+      );
+      expect(
+        isPackageRelativeUnderTopDir(
+          packageRoot: linuxCiRoot,
+          filePath: '$linuxCiRoot/lib/src/sign_out_delegate.dart',
+          topDir: 'test',
+        ),
+        isFalse,
+      );
+    });
+
+    test('Windows lib and test paths with backslash separators', () {
+      expect(
+        isPackageRelativeUnderTopDir(
+          packageRoot: windowsRoot,
+          filePath: r'C:\Users\me\repo\packages\pkg\lib\src\foo.dart',
+          topDir: 'lib',
+        ),
+        isTrue,
+      );
+      expect(
+        isPackageRelativeUnderTopDir(
+          packageRoot: windowsRoot,
+          filePath: r'C:\Users\me\repo\packages\pkg\test\foo_test.dart',
+          topDir: 'lib',
+        ),
+        isFalse,
+      );
+      expect(
+        isPackageRelativeUnderTopDir(
+          packageRoot: windowsRoot,
+          filePath: r'C:\Users\me\repo\packages\pkg\test\foo_test.dart',
+          topDir: 'test',
+        ),
+        isTrue,
+      );
+    });
+
+    test('boundary cases', () {
+      expect(
+        isPackageRelativeUnderTopDir(
+          packageRoot: macRoot,
+          filePath: '/Users/me/work/other/lib/src/foo.dart',
+          topDir: 'lib',
+        ),
+        isFalse,
+      );
+      expect(
+        isPackageRelativeUnderTopDir(
+          packageRoot: macRoot,
+          filePath: '$macRoot/lib/foo.dart',
+          topDir: 'lib',
+        ),
+        isTrue,
+      );
+      expect(
+        isPackageRelativeUnderTopDir(
+          packageRoot: macRoot,
+          filePath: '$macRoot/library/src/foo.dart',
+          topDir: 'lib',
+        ),
+        isFalse,
+      );
+      expect(
+        isPackageRelativeUnderTopDir(
+          packageRoot: macRoot,
+          filePath: macRoot,
+          topDir: 'lib',
+        ),
+        isFalse,
+      );
+    });
+  });
+
+  group('isUnderTestDirectory / isUnderLibDirectory with pubspec', () {
+    test('classifies lib and test under real package root', () {
+      final tempDir = Directory.systemTemp.createTempSync('file_layout_dir_');
+      try {
+        final packageRoot = p.join(tempDir.path, 'my_pkg');
+        Directory(p.join(packageRoot, 'lib', 'src')).createSync(recursive: true);
+        Directory(p.join(packageRoot, 'test')).createSync(recursive: true);
+        File(p.join(packageRoot, 'pubspec.yaml'))
+            .writeAsStringSync('name: my_pkg\n');
+        final libFile = p.join(packageRoot, 'lib', 'src', 'foo.dart');
+        final testFile = p.join(packageRoot, 'test', 'foo_test.dart');
+        File(libFile).writeAsStringSync('void main() {}');
+        File(testFile).writeAsStringSync('void main() {}');
+
+        expect(isUnderLibDirectory(libFile), isTrue);
+        expect(isUnderTestDirectory(libFile), isFalse);
+        expect(isUnderLibDirectory(testFile), isFalse);
+        expect(isUnderTestDirectory(testFile), isTrue);
+      } finally {
+        tempDir.deleteSync(recursive: true);
+      }
+    });
+
+    test('returns false when pubspec.yaml is missing', () {
+      final tempDir = Directory.systemTemp.createTempSync('file_layout_nopub_');
+      try {
+        final orphanLib = p.join(tempDir.path, 'lib', 'src', 'foo.dart');
+        Directory(p.dirname(orphanLib)).createSync(recursive: true);
+        File(orphanLib).writeAsStringSync('void main() {}');
+        expect(isUnderLibDirectory(orphanLib), isFalse);
+        expect(isUnderTestDirectory(orphanLib), isFalse);
+      } finally {
+        tempDir.deleteSync(recursive: true);
+      }
     });
   });
 

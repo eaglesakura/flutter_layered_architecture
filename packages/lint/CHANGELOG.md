@@ -1,3 +1,7 @@
+## 0.1.2
+
+- `lib/` / `test/` path checks (`isUnderLibDirectory` / `isUnderTestDirectory`) use package-relative paths from the nearest `pubspec.yaml`, so workspaces under `/var/lib/...` no longer treat `test/` files as `lib/`.
+
 ## 0.1.1
 
 - `delegate_execute_method` counts only **public** instance methods: private (`_`-prefixed) helpers are allowed alongside `execute`, in addition to `@visibleForTesting` methods.
