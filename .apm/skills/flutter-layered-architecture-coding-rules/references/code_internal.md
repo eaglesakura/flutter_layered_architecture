@@ -3,7 +3,7 @@
 バレルに export されていない公開トップレベルへの `@internal` 必須は
 **`flutter-layered-architecture-linter-rule`（`references/unexported_public_must_be_internal.md`）** が正本である。
 `@delegate` / `@viewModel` / `@state` / `@entity` の必須 `@internal` 併記は
-**`flutter-layered-architecture-annotations`** の各 references を正とする。
+対応する `design-*` / `coding-rules` の **`annotation-*.md`** を正とする。
 
 本ドキュメントは lint が扱わない **可視性の使い分け** を扱う。
 

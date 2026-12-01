@@ -1,7 +1,7 @@
 # Delegate パターン（切り出し判断）
 
 `@delegate` 付与・`execute` 1 つ・不変性・`@internal`・入れ子禁止・Usecase 生成禁止は
-**`flutter-layered-architecture-annotations`（`references/delegate.md`）と `flutter-layered-architecture-linter-rule`（`references/delegate_*.md`）** が正本である。
+**[annotation-delegate.md](./annotation-delegate.md) と `flutter-layered-architecture-linter-rule`（`references/delegate_*.md`）** が正本である。
 画面 ViewModel の `onXXXX`・使い捨て方針は **`design-mvvm`（`action-and-delegate.md`）** を正とする。
 ViewModel 結合テストの Stream 監視などは **`design-mvvm`（`testing.md`）**、
 Repository 差し替えの優先順位は **`design-repository`（`testing.md`）** を正とする。

@@ -6,8 +6,8 @@ description: >-
   `{動詞}{カテゴリ}Usecase` 命名、Request/入出力、interface/_impl 分離、
   Provider 結線、Usecase 間依存、package internal Usecase、Fake を扱う。
   Usecase の新規追加・責務分割・「この処理は Usecase？」でも必ず使う。
-  `@usecase` 付与は flutter-layered-architecture-annotations、
-  1 メソッド / シグネチャ / 不変性は flutter-layered-architecture-linter-rule（usecase_*）、
+  `@usecase` 付与・Usecase annotation でもこの SKILL を使う（`references/annotation-usecase.md`）。
+  1 メソッド / シグネチャ / 不変性の深い修正は flutter-layered-architecture-linter-rule（usecase_*）、
   依存方向は flutter-layered-architecture-linter-rule（references/architecture_layer_dependency.md）、
   package 所属は flutter-layered-architecture-resolve-package-layer、
   Repository 実装パターンは flutter-layered-architecture-design-repository、
@@ -26,7 +26,7 @@ description: >-
 
 | 関心 | 正本 |
 | --- | --- |
-| Annotation 付与の詳細・連動 lint | `flutter-layered-architecture-annotations`（推奨一覧は本 SKILL「推奨 Annotation」） |
+| `@usecase` 付与の詳細 | 本 SKILL（[annotation-usecase.md](./references/annotation-usecase.md)）。共通ルールは `coding-rules`（`annotation-common.md`） |
 | public メソッド 1 つ | `flutter-layered-architecture-linter-rule`（`references/usecase_single_method.md`） |
 | 引数あり・非 void | `flutter-layered-architecture-linter-rule`（`references/usecase_method_signature.md`） |
 | フィールド final / const コンストラクタ | `flutter-layered-architecture-linter-rule`（`references/usecase_immutable.md`） |
@@ -53,9 +53,11 @@ description: >-
 4. `{動詞}{カテゴリ}Usecase` と package 配置を決める
 5. 下表の Annotation を付け、Request／戻り値・IF／`_impl`・injection を整える（詳細は `references/`）
 
+必要な annotation reference は **1 本だけ**読む。
+
 ## 推奨 Annotation
 
-付与位置・併記・連動 lint の正本は `flutter-layered-architecture-annotations`（各 `references/`）。
+付与位置・併記・連動 lint の正本は [annotation-usecase.md](./references/annotation-usecase.md)（共通は `coding-rules` の `annotation-common.md`）。
 ここでは Usecase 設計時に **付けるもの** を示す。
 
 | 対象 | Annotation | 備考 |
@@ -67,7 +69,6 @@ description: >-
 | 結線 package（`usecase_injection` 等） | pubspec `name` が `_injection` で終わる | バレルは `library;` + export |
 
 * Request / Result 型そのものに FLA annotation は不要
-* `@usecase` の付与形は annotations の `usecase.md` を正とする
 * 実装 / 結線 package の役割は pubspec `name` の `_impl` / `_injection` サフィックス（`design-dependency-injection`）
 
 ## 考え方: アプリの処理は Usecase
@@ -134,6 +135,7 @@ flowchart TB
 
 | 参照 | 使うとき |
 | --- | --- |
+| [annotation-usecase.md](./references/annotation-usecase.md) | `@usecase` 付与・連動 lint |
 | [request-and-return.md](./references/request-and-return.md) | Request / sealed / 戻り値 |
 | [package-provider-injection.md](./references/package-provider-injection.md) | IF/_impl の置き場地図（DI 詳細は DI 正本へ） |
 | [dependencies-internal-fake.md](./references/dependencies-internal-fake.md) | 依存・循環回避・internal・Fake |

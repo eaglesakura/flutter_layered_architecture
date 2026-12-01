@@ -215,8 +215,7 @@ apm install ./path/to/flutter_layered_architecture
 | Workspace | `flutter-layered-architecture-workspace` |
 | Coding rules | `flutter-layered-architecture-coding-rules` |
 | Dependencies | `flutter-layered-architecture-dependencies` |
-| Design | `flutter-layered-architecture-design-usecase` / `flutter-layered-architecture-design-repository` / `flutter-layered-architecture-design-dependency-injection` / `flutter-layered-architecture-design-mvvm` / `flutter-layered-architecture-design-screen-navigation` / `flutter-layered-architecture-design-test` |
-| Annotations | `flutter-layered-architecture-annotations` |
+| Design | `flutter-layered-architecture-design-usecase` / `flutter-layered-architecture-design-repository` / `flutter-layered-architecture-design-dependency-injection` / `flutter-layered-architecture-design-mvvm` / `flutter-layered-architecture-design-screen-navigation` / `flutter-layered-architecture-design-test`（各 `references/annotation-*.md` に付与ガイド） |
 | Architecture layer | `flutter-layered-architecture-resolve-package-layer` |
 | Linter rules | `flutter-layered-architecture-linter-rule`（詳細は `references/<rule_id>.md`） |
 

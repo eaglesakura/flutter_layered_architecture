@@ -29,7 +29,7 @@ Screen 層の画面間を **疎結合**にする。
 | Screen MVVM（ViewModel / Entity / `onXXXX`） | `flutter-layered-architecture-design-mvvm` |
 | Provider の stub / inject / Container 構築 | `flutter-layered-architecture-design-dependency-injection` |
 | Dart コーディング規約・一般 freezed DTO | `flutter-layered-architecture-coding-rules` |
-| `@delegate`（Redirect 等の切り出し） | `flutter-layered-architecture-annotations` |
+| `@delegate`（Redirect 等の切り出し） | `coding-rules`（`annotation-delegate.md`） |
 | package 所属レイヤー | `flutter-layered-architecture-resolve-package-layer` |
 | workspace / 機能の所在の入口 | `flutter-layered-architecture-workspace` |
 

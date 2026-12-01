@@ -12,7 +12,7 @@
 一般の freezed DTO とは別規約である。
 
 * 付与: `@state` / `@entity` + `@internal` + `@freezed`
-* 構築: 全引数 `required`、named factory 禁止 など → `flutter-layered-architecture-annotations`（`state.md` / `entity.md`）と `flutter-layered-architecture-linter-rule`（`references/state_entity_*.md`）
+* 構築: 全引数 `required`、named factory 禁止 など → [annotation-state.md](./annotation-state.md) / `design-mvvm`（`annotation-entity.md`）と `flutter-layered-architecture-linter-rule`（`references/state_entity_*.md`）
 * 役割分担 → `design-mvvm`
 
 本ドキュメントの freezed 例は **Request / Domain / 一般 DTO** 向け。State/Entity に安易に流用しない。

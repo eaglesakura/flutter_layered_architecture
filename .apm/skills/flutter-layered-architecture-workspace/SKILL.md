@@ -7,8 +7,8 @@ description: >-
   「workspace 構成」「package 一覧の見方」「どこで build する？」「モノレポの地図」
   では必ず使う。 package の所属レイヤー判定は
   flutter-layered-architecture-resolve-package-layer、アノテーション付与は
-  flutter-layered-architecture-annotations、個別 lint 修正は
-  flutter-layered-architecture-linter-rule-*、pub 依存の更新手順は
+  対応する design-* / coding-rules、個別 lint 修正は
+  flutter-layered-architecture-linter-rule、pub 依存の更新手順は
   flutter-layered-architecture-dependencies、Usecase / Repository / Screen 設計は
   flutter-layered-architecture-design-usecase /
   flutter-layered-architecture-design-repository /
@@ -29,8 +29,8 @@ dart / Flutter の **workspace モノレポ**として、どの package があ�
 | 関心 | 正本 |
 | --- | --- |
 | package の所属レイヤー（`path_prefix`） | `flutter-layered-architecture-resolve-package-layer` |
-| アノテーション付与 | `flutter-layered-architecture-annotations` |
-| 個別診断コードの修正 | `flutter-layered-architecture-linter-rule-*` |
+| アノテーション付与 | 対応する `design-usecase` / `design-mvvm` / `design-repository` / `coding-rules` |
+| 個別診断コードの修正 | `flutter-layered-architecture-linter-rule` |
 | Usecase の切り出し・命名 | `flutter-layered-architecture-design-usecase` |
 | Repository の窓口・状態 | `flutter-layered-architecture-design-repository` |
 | Screen MVVM 設計 | `flutter-layered-architecture-design-mvvm` |
@@ -135,4 +135,4 @@ flutter build ...
 
 ### DO NOT: Annotation / Linter の規約を本 SKILL に再掲する
 
-* 付与判断は `annotations`、診断修正は各 `linter-rule-*` が正本である
+* 付与判断は対応する `design-*` / `coding-rules`、診断修正は `linter-rule` が正本である

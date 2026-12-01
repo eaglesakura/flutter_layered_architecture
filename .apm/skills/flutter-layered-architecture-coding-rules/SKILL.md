@@ -7,28 +7,32 @@ description: >-
   Delegate の切り出し判断、データオブジェクト（extension type / freezed / DTO）、
   `dart fix --apply` → analyze → format では必ずロードし、該当 `references/` だけ読む。
   「値オブジェクト作って」「コメント規約」「型付き catch」「ファイル分割」でも使う。
-  `@delegate` / `@state` / `@entity` 等の付与と構造保証は
-  flutter-layered-architecture-annotations、
-  file_layout / delegate_* 診断は`flutter-layered-architecture-linter-rule`、
+  `@delegate` / `@state` 付与の共通ルール、annotation import でもこの SKILL を使う。
+  `@viewModel` / `@entity` は design-mvvm、`@stateful` は design-repository、
+  `@usecase` は design-usecase、
+  file_layout / delegate_* 診断の深い修正は flutter-layered-architecture-linter-rule、
   画面 MVVM・Usecase / Repository 設計は design-* を使う。
   アプリ起動・DTD は flutter-app-debug、Maestro UI、Markdown 整形のみでは使わない。
 ---
 # Flutter Layered Architecture / コーディング規約
 
 `*.dart` を書く・直すときの **言語・ファイル・コメント・定番パターン** の土台である。
-レイヤー設計・Annotation 付与・診断コードの深い修正は別 SKILL が正本。
+`@state` / `@delegate` の付与共通と annotation import も本 SKILL が正本。
+レイヤー設計・画面固有 annotation・診断コードの深い修正は別 SKILL へ。
 
-Annotation / Linter が保証する構造は本 SKILL に再掲しない。該当箇所は案内表へ進む。
+Linter が保証する構造の深い修正は本 SKILL に再掲しない。該当箇所は案内表へ進む。
 
 ## スコープ外（別正本）
 
 | 関心 | 正本 |
 | --- | --- |
-| `@usecase` / `@delegate` / `@state` / `@entity` / `@stateful` / `@viewModel` の付与 | `flutter-layered-architecture-annotations` |
+| `@viewModel` / `@entity` 付与 | `design-mvvm`（`annotation-view-model.md` / `annotation-entity.md`） |
+| `@stateful` 付与 | `design-repository`（`annotation-stateful.md`） |
+| `@usecase` 付与 | `design-usecase`（`annotation-usecase.md`） |
 | `_injection` / `_impl` package 命名・結線 | `flutter-layered-architecture-design-dependency-injection` |
-| Delegate の構造（`execute`・不変・`@internal`・入れ子禁止等） | annotations（`delegate.md`）+ `flutter-layered-architecture-linter-rule`（`references/delegate_*.md`） |
+| Delegate の構造診断の深い修正 | `flutter-layered-architecture-linter-rule`（`references/delegate_*.md`） |
 | 1 ファイル 1 public 型・ファイル名一致・未 export は `@internal` | `flutter-layered-architecture-linter-rule`（`one_public_type_per_file` / `public_type_file_name` / `unexported_public_must_be_internal`） |
-| Screen State / Entity の Freezed 構築規約 | annotations（`state.md` / `entity.md`）+ `flutter-layered-architecture-linter-rule`（`references/state_entity_*.md`） |
+| State / Entity の Freezed 構築診断 | `flutter-layered-architecture-linter-rule`（`references/state_entity_*.md`） |
 | Screen MVVM / Usecase / Repository 設計 | `design-mvvm` / `design-usecase` / `design-repository` |
 | package 所属レイヤー | `resolve-package-layer` |
 | workspace 構造 | `flutter-layered-architecture-workspace` |
@@ -52,9 +56,11 @@ Annotation / Linter が保証する構造は本 SKILL に再掲しない。該�
 
 | やりたいこと | 案内先 |
 | --- | --- |
-| `@delegate` を付ける・構造を満たす | `flutter-layered-architecture-annotations`（`references/delegate.md`） |
-| `@state` / `@entity`（画面・Stateful のモデル） | 同 annotations（`state.md` / `entity.md`） |
-| ViewModel / Stateful / Usecase の型 annotation | 同 annotations + 対応 `design-*` |
+| annotation 共通（import / 継承 / WARNING） | [annotation-common.md](./references/annotation-common.md) |
+| `@delegate` を付ける・構造を満たす | [annotation-delegate.md](./references/annotation-delegate.md) + linter-rule `delegate_*` |
+| `@state`（状態モデル） | [annotation-state.md](./references/annotation-state.md) |
+| `@entity`（画面表示モデル） | `design-mvvm`（`annotation-entity.md`） |
+| `@viewModel` / `@stateful` / `@usecase` | 対応する `design-mvvm` / `design-repository` / `design-usecase` |
 | 1 public 型 / ファイル名・未 export `@internal` | 対応する `flutter-layered-architecture-linter-rule` |
 | 画面の `onXXXX`・使い捨て Delegate | `design-mvvm`（`action-and-delegate.md`） |
 
@@ -73,8 +79,11 @@ Annotation / Linter が保証する構造は本 SKILL に再掲しない。該�
 | 参照 | 使うとき |
 | --- | --- |
 | [クラス作成テンプレート](./assets/architecture_data_object.code-snippets) | データオブジェクト等のひな形 |
+| [annotation-common](./references/annotation-common.md) | annotation import・共通ルール |
+| [annotation-state](./references/annotation-state.md) | `@state` 付与 |
+| [annotation-delegate](./references/annotation-delegate.md) | `@delegate` 付与・連動 lint |
 | [data_object](./references/data_object.md) | DTO / 値オブジェクト / 一般 freezed（State/Entity 以外） |
-| [delegate-pattern](./references/delegate-pattern.md) | Delegate の **切り出し判断・配置・命名・寿命・単体テスト**（構造は annotations） |
+| [delegate-pattern](./references/delegate-pattern.md) | Delegate の **切り出し判断・配置・命名・寿命・単体テスト**（付与は annotation-delegate） |
 | [code_comment](./references/code_comment.md) | ドキュメントコメント・Example |
 | [code_internal](./references/code_internal.md) | `@visibleForTesting` / `@protected` 等（未 export `@internal` は lint） |
 | [dart_file_layout](./references/dart_file_layout.md) | library 名・配置の慣習（件数・ファイル名一致は lint） |
@@ -87,10 +96,10 @@ Annotation / Linter が保証する構造は本 SKILL に再掲しない。該�
 
 ## 他 SKILL との境界
 
-* 画面 MVVM: `flutter-layered-architecture-design-mvvm`
+* 画面 MVVM / `@viewModel` / `@entity`: `flutter-layered-architecture-design-mvvm`
 * 画面遷移: `flutter-layered-architecture-design-screen-navigation`
-* Usecase / Repository: `design-usecase` / `design-repository`
-* Annotation 付与: `flutter-layered-architecture-annotations`
+* Usecase / `@usecase`: `design-usecase`
+* Repository / `@stateful`: `design-repository`
 * アプリ起動・DTD: `flutter-app-debug`
 
 ## ナレッジベース

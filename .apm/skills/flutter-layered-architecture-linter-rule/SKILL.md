@@ -5,7 +5,7 @@ description: >-
   診断コード（例: `delegate_execute_method` / `architecture_layer_dependency`）が
   ログや Problems に出たとき、抑制コメントを判断するとき、必ずこの SKILL を使い、
   該当する `references/<rule_id>.md` だけを読む。
-  annotation 付与判断は `flutter-layered-architecture-annotations`、
+  annotation 付与判断は対応する `design-*` / `coding-rules`（`annotation-*.md`）、
   設計パターンは `design-*`、一般 Dart 規約は `coding-rules` を使う。
   プラグイン名や `flutter_layered_architecture_lint/` 付き診断が出たらこの SKILL を優先する。
 ---
@@ -26,7 +26,7 @@ analyzer プラグイン `flutter_layered_architecture_lint` が出す診断の�
 
 ## いつ使わないか
 
-* アノテーション付与判断 → `flutter-layered-architecture-annotations`
+* アノテーション付与判断 → 対応する `design-usecase` / `design-mvvm` / `design-repository` / `coding-rules`
 * Usecase / Repository / Screen MVVM / DI などの設計 → 対応する `design-*`
 * 一般 Dart 規約・コメント・DTO → `flutter-layered-architecture-coding-rules`
 * package のレイヤー所属解決のみ → `flutter-layered-architecture-resolve-package-layer`
@@ -119,7 +119,7 @@ analyzer プラグイン `flutter_layered_architecture_lint` が出す診断の�
 
 | 関心 | 正本 |
 | --- | --- |
-| `@usecase` / `@delegate` / `@state` 等の付与 | `flutter-layered-architecture-annotations` |
+| `@usecase` / `@delegate` / `@state` 等の付与 | 対応する `design-*` / `coding-rules`（`annotation-*.md`） |
 | 言語・コメント・DTO・切り出し判断 | `flutter-layered-architecture-coding-rules` |
 | Usecase / Repository / DI / Screen 設計 | 対応する `flutter-layered-architecture-design-*` |
 | package → レイヤー所属 | `flutter-layered-architecture-resolve-package-layer` |

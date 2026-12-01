@@ -1,6 +1,6 @@
 # State / Entity / Event の設計判断
 
-Freezed・`@internal`・`@state`/`@entity` 排他・required 構築・entity getter は lint / annotations が保証する。
+Freezed・`@internal`・`@state`/`@entity` 排他・required 構築・entity getter は lint / annotation references が保証する。
 ここでは **何を載せるか** の判断を書く。
 
 ## ScreenState

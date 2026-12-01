@@ -29,7 +29,7 @@
 │   ├── usecase/todo/         # usecase_todo (+ _impl)
 │   ├── usecase/injection/    # usecase_injection
 │   └── screen/feature/todo_list/ # screen_feature_todo_list
-└── .apm/skills/              # Agent 向け SKILL（workspace / coding-rules / design-* / annotations / resolve / linter rule）
+└── .apm/skills/              # Agent 向け SKILL（workspace / coding-rules / design-* / resolve / linter rule）
 ```
 
 ## APM SKILL
@@ -69,15 +69,15 @@ dart workspace 把握、コーディング規約、外部依存管理、Usecase 
 │   ├── SKILL.md             # Unit Test ハーネス（testing_core / testing_injection / _test）
 │   ├── assets/              # testing_core / testing_injection / _test 参考実装
 │   └── references/          # ファイルレイアウト / Mock 方針
-├── flutter-layered-architecture-annotations/
-│   ├── SKILL.md
-│   └── references/          # アノテーション別（拡張時もこの形式）
 ├── flutter-layered-architecture-resolve-package-layer/
 │   └── SKILL.md             # package → レイヤー所属の解決
 └── flutter-layered-architecture-linter-rule/
     ├── SKILL.md             # Analyzer 診断の入口（rule 一覧）
     └── references/          # 診断コード別（<rule_id>.md）
 ```
+
+Annotation 付与ガイドは各 design / coding-rules の `references/annotation-*.md` に分散している
+（`@usecase` → design-usecase、`@viewModel`/`@entity` → design-mvvm、`@stateful` → design-repository、`@state`/`@delegate`/共通 → coding-rules）。
 
 ### Workspace
 
@@ -87,7 +87,7 @@ dart workspace 把握、コーディング規約、外部依存管理、Usecase 
 
 ### Coding rules
 
-言語・ファイル・コメント・定番パターン。Annotation / lint が保証する構造は案内のみ。
+言語・ファイル・コメント・定番パターン。`@state` / `@delegate` 付与と annotation 共通ルールも含む。
 
 * `flutter-layered-architecture-coding-rules`
 
@@ -100,20 +100,14 @@ dart workspace 把握、コーディング規約、外部依存管理、Usecase 
 
 ### Design
 
-Linter が保証しない設計と実装パターン。
+Linter が保証しない設計と実装パターン。型 annotation 付与も各 design SKILL が正本。
 
-* `flutter-layered-architecture-design-usecase` — Usecase の切り出し・Request
-* `flutter-layered-architecture-design-repository` — Repository の窓口・状態
+* `flutter-layered-architecture-design-usecase` — Usecase の切り出し・Request・`@usecase`
+* `flutter-layered-architecture-design-repository` — Repository の窓口・状態・`@stateful`
 * `flutter-layered-architecture-design-dependency-injection` — Provider / `{layer}_injection` / Container
-* `flutter-layered-architecture-design-mvvm` — Screen MVVM + Golden（Alchemist / ScreenImpl / State→Entity。MVVM では必須）
+* `flutter-layered-architecture-design-mvvm` — Screen MVVM + Golden・`@viewModel` / `@entity`
 * `flutter-layered-architecture-design-screen-navigation` — 画面遷移（`launch`/`push`・Factory / Launcher / Input DI / Proxy）
 * `flutter-layered-architecture-design-test` — Unit Test ハーネス（`testing_core` / `testing_injection` / `_test`）と命名三区分・leaf・ブラックボックス
-
-### Annotations
-
-付与判断・必須併記・連動 lint の入口。
-
-* `flutter-layered-architecture-annotations`
 
 ### Architecture layer
 
@@ -145,7 +139,7 @@ package の所属レイヤーを `layered_architecture.yaml` から機械的に�
 
 * 新規ルール / アノテーション → `docs/linter-rules/` または `docs/annotations/` にリファレンスを追加し、ルート `README` の表へリンクする
 * 新規ルール向け SKILL 追記 → `flutter-layered-architecture-linter-rule` の一覧と `references/<rule_id>.md` を追加し、本ファイルのルール表も更新する
-* 新規アノテーション向け SKILL 追記 → `flutter-layered-architecture-annotations` の対応表と `references/` を更新する
+* 新規アノテーション向け SKILL 追記 → 用途に合う design / coding-rules の対応表と `references/annotation-*.md` を更新する
 * `layered_architecture.yaml` のスキーマ・意味の変更 → `docs/layered_architecture_yaml.ja.md` / `.md` を更新する
 * 振る舞い・診断メッセージ・設定キーの変更 → 既存ドキュメントの Details / Enable / 例も実装に合わせて直す
 * 日本語（`.ja.md`）と英語（`.md`）の両方がある場合は両方を更新する（`README.ja.md` を正とし、`README.md` は英訳）

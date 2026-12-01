@@ -11,7 +11,7 @@ description: >-
   Unit Test ハーネス（testing_core / testing_injection / _test）は
   flutter-layered-architecture-design-test、
   Usecase / Repository / Screen の切り出し自体は各 design-*、
-  package 命名の詳細は本 SKILL の references、型 annotation は flutter-layered-architecture-annotations、
+  package 命名の詳細は本 SKILL の references、型 annotation は対応する design-* / coding-rules、
   実装 package 依存制限は flutter-layered-architecture-linter-rule（references/architecture_implementation_dependency.md）、
   package 所属は flutter-layered-architecture-resolve-package-layer を使う。
 ---
@@ -32,7 +32,7 @@ Usecase / Repository / Navigation など「何を切るか」は各 design SKILL
 | Repository の窓口・状態 | `flutter-layered-architecture-design-repository` |
 | Screen MVVM | `flutter-layered-architecture-design-mvvm` |
 | 画面遷移 Factory / Launcher | `flutter-layered-architecture-design-screen-navigation` |
-| 型への `@usecase` 等の付与 | `flutter-layered-architecture-annotations` |
+| 型への `@usecase` 等の付与 | 対応する `design-usecase` / `design-mvvm` / `design-repository` / `coding-rules` |
 | 実装 package への依存制限 | `flutter-layered-architecture-linter-rule`（`references/architecture_implementation_dependency.md`） |
 | レイヤー依存方向 | `flutter-layered-architecture-linter-rule`（`references/architecture_layer_dependency.md`） |
 | package 所属 | `flutter-layered-architecture-resolve-package-layer` |
@@ -152,7 +152,7 @@ builder.inject(AddTodoUsecase.provider, AddTodoUsecaseImpl.provider);
 | Usecase 追加 | `design-usecase` | 本 SKILL（Provider・usecase_injection・app） |
 | Repository 追加 | `design-repository` | 本 SKILL（Provider・data_injection・app） |
 | 画面遷移 IF / Factory | `design-screen-navigation` | 本 SKILL（Factory 等の Provider 結線） |
-| Annotation の付け方だけ | `annotations` | 本 SKILLは「いつ・どこで結線するか」 |
+| Annotation の付け方だけ | 対応する `design-*` / `coding-rules` | 本 SKILLは「いつ・どこで結線するか」 |
 
 Usecase / Repository スキル側の package・Provider 案内は、本 SKILL への誘導に留めている。
 

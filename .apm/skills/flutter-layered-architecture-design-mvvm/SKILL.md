@@ -8,10 +8,11 @@ description: >-
   Alchemist・ScreenImpl Golden・State→Entity・testing_golden・goldens/CI で必ず使う。
   「画面を作る」「画面実装」「Widget実装」「Screen層」「ScreenImpl」
   「Golden」「alchemist」「見た目回帰」でもこの SKILL を優先する。
+  `@viewModel` / `@entity` 付与、画面の `@state`・`@delegate` annotation でも使う。
   MVVM 画面では Golden は必須。
-  Annotation 付与だけは flutter-layered-architecture-annotations、
   Analyzer の viewmodel_* / stateful_* / state_entity_* / delegate_* 診断修正だけは
   flutter-layered-architecture-linter-rule、
+  `@state` / `@delegate` の共通付与は coding-rules、
   Usecase / Repository だけの設計は design-usecase / design-repository、
   画面遷移（Factory/Launcher）だけは flutter-layered-architecture-design-screen-navigation、
   testing_core / injectForTesting だけの Unit ハーネスは flutter-layered-architecture-design-test、
@@ -22,8 +23,8 @@ description: >-
 Screen 層は **Model–View–ViewModel** で組む。可変状態は ViewModel の State、表示は Entity、操作は `onXXXX()`、見た目は Widget。
 Golden Test は **表示状態ごとの見た目回帰**と、MVVM では **State→Entity 変換と UI マッピングの整合**を同時に担保する（MVVM 画面では必須）。
 
-構造の機械的保証（`@viewModel` / `@state` / `@entity` / `@delegate` と連動 lint）は Annotations / Linter が担う。
-本 SKILL は lint が見ない設計判断と、Golden の設計・ハーネス参考実装に限定する。
+構造の機械的保証は本 SKILL の annotation references と `flutter-layered-architecture-linter-rule` が担う。
+本 SKILL は lint が見ない設計判断と、Golden の設計・ハーネス参考実装も含む。
 
 正本の例: `@flutter_layered_architecture/example/screen/feature/todo_list/`。
 
@@ -31,8 +32,8 @@ Golden Test は **表示状態ごとの見た目回帰**と、MVVM では **Stat
 
 | 関心 | 正本 |
 | --- | --- |
-| Annotation 付与の詳細・連動 lint | `flutter-layered-architecture-annotations` |
-| `viewmodel_*` / `stateful_*` / `state_entity_*` / `delegate_*` | `flutter-layered-architecture-linter-rule` |
+| `@state` / `@delegate` の共通付与 | `coding-rules`（`annotation-state.md` / `annotation-delegate.md` / `annotation-common.md`） |
+| `viewmodel_*` / `stateful_*` / `state_entity_*` / `delegate_*` の深い修正 | `flutter-layered-architecture-linter-rule` |
 | Usecase / Repository | `design-usecase` / `design-repository` |
 | 画面遷移・Factory / Launcher | `flutter-layered-architecture-design-screen-navigation` |
 | `testing_core` / Mock / injectForTesting | `flutter-layered-architecture-design-test` |
@@ -54,25 +55,25 @@ Golden Test は **表示状態ごとの見た目回帰**と、MVVM では **Stat
 
 1. 1 画面の ViewModel 境界を決める（タブ親子などスコープが互いに素なら複数可）
 2. State（可変）・Entity（表示）・Event（ワンショット）の役割を分ける
-3. 推奨 Annotation を付け、lint を満たす骨格を置く（annotations / linter-rule）
+3. 推奨 Annotation を付け、lint を満たす骨格を置く（下表の annotation references / linter-rule）
 4. Screen / ScreenImpl・`onXXXX`・必要なら画面固有 Usecase を整える（下表の MVVM references）
 5. 遷移が必要なら `design-screen-navigation` へ
 6. **MVVM では Golden を必須** — ハーネス・状態網羅・ScreenImpl 撮影（下表の Golden references / `assets/`）
 
-必要な reference だけ読む。無関係な章はロードしない。
+必要な reference だけ読む。無関係な章はロードしない。annotation は **対象ごと 1 本**。
 
 ## 推奨 Annotation
 
-付与位置・併記・連動 lint の正本は `flutter-layered-architecture-annotations`。
+付与位置・併記・連動 lint の正本は下表の annotation references。
 
-| 対象 | Annotation | 備考 |
+| 対象 | Annotation | 詳細 |
 | --- | --- | --- |
-| ViewModel | `@viewModel` + `@internal` | `@stateful` は二重に書かない |
-| ScreenState（`MutableStateStream<T>` の `T`） | `@state` + `@internal` + `@freezed` | ルート `T` に必須。`@entity` と同一型にしない |
-| ScreenEntity（`entity` の `T`） | `@entity` + `@internal` + `@freezed` | ルート `T` に必須。State と型を分ける |
+| ViewModel | `@viewModel` + `@internal` | [annotation-view-model.md](./references/annotation-view-model.md)（`@stateful` は二重に書かない） |
+| ScreenState（`MutableStateStream<T>` の `T`） | `@state` + `@internal` + `@freezed` | `coding-rules` [annotation-state.md](../flutter-layered-architecture-coding-rules/references/annotation-state.md) |
+| ScreenEntity（`entity` の `T`） | `@entity` + `@internal` + `@freezed` | [annotation-entity.md](./references/annotation-entity.md) |
 | ScreenEvent | （FLA 型 annotation なし） | `@state` / `@entity` は付けない |
-| `onXXXX` 本体・State→Entity 変換 | `@delegate` + `@internal` | 使い捨て。フィールド保持しない |
-| 画面固有 Usecase | `@usecase` | 切り出し判断は `design-usecase` |
+| `onXXXX` 本体・State→Entity 変換 | `@delegate` + `@internal` | `coding-rules` [annotation-delegate.md](../flutter-layered-architecture-coding-rules/references/annotation-delegate.md) |
+| 画面固有 Usecase | `@usecase` | `design-usecase`（`annotation-usecase.md`） |
 | Widget / Screen / ScreenImpl | （なし） | FLA 型 annotation は付けない |
 
 ## 役割分担（lint が見ない判断）
@@ -128,6 +129,14 @@ ScreenState → StateToEntityDelegate.execute() → ScreenEntity
 * [screen_golden_example](./assets/screen_golden_example/) — helpers + `goldenTest` 骨格
 
 ## 追加ドキュメント
+
+### Annotation
+
+| 参照 | 使うとき |
+| --- | --- |
+| [annotation-view-model.md](./references/annotation-view-model.md) | `@viewModel` 付与・連動 lint |
+| [annotation-entity.md](./references/annotation-entity.md) | `@entity` 付与 |
+| `coding-rules` の `annotation-state.md` / `annotation-delegate.md` / `annotation-common.md` | `@state` / `@delegate` / 共通 import |
 
 ### MVVM（画面骨格）
 
@@ -191,9 +200,9 @@ final class TodoListScreen extends HookConsumerWidget {
 
 * 本番と同じ変換を通し、見た目とマッピングの両方を回帰検知する
 
-### DO NOT: Linter / Annotations が見る構造を本 SKILL に再掲する
+### DO NOT: Linter / annotation references が見る構造を本文に再掲する
 
-* `@internal`・`entity` getter・`on` 接頭辞・Delegate 委譲は各正本へ
+* `@internal`・`entity` getter・`on` 接頭辞・Delegate 委譲は各 `annotation-*.md` / linter-rule へ
 
 ### DO NOT: 初期化や購読開始をコンストラクタ / Provider から行う
 
