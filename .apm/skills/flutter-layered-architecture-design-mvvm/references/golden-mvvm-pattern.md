@@ -2,7 +2,7 @@
 
 ## 前提となる View 分割
 
-本番の Screen 層は **完全分離**する（正本: `design-screen-mvvm` の view-and-widget）。
+本番の Screen 層は **完全分離**する（正本: 本 SKILL の [view-and-widget.md](./view-and-widget.md)）。
 
 | 型 | 役割 | Golden |
 | --- | --- | --- |
@@ -41,9 +41,9 @@ Golden の目的は見た目と（MVVM では）State→Entity マッピング�
 
 * ViewModel を Mock / Fake して「描画だけ」にする必要はない
 * Screen と ScreenImpl の分離と Entity Provider の override で、ViewModel から切り離す
-* ViewModel の挙動・非同期・故障注入は Unit Test（`design-test` / `design-screen-mvvm` testing）へ
+* ViewModel の挙動・非同期・故障注入は Unit Test（`design-test` / 本 SKILL の [testing.md](./testing.md)）へ
 
-## 見た目を固定注入できる形にする（旧 design-screen-mvvm testing）
+## 見た目を固定注入できる形にする
 
 * 見た目は **Entity を固定注入できる形**にする
 * 操作経路の検証で ViewModel を `build` 中に `watch` しすぎない（本番と同じ watch/read 規律）

@@ -35,7 +35,7 @@
 ## APM SKILL
 
 `flutter_layered_architecture_lint` / `flutter_layered_architecture_annotations`、
-dart workspace 把握、コーディング規約、外部依存管理、Usecase / Repository / Screen MVVM / 画面遷移 / Unit Test / Golden Test 設計向け SKILL 集。
+dart workspace 把握、コーディング規約、外部依存管理、Usecase / Repository / Screen MVVM+Golden / 画面遷移 / Unit Test 設計向け SKILL 集。
 リポジトリルートの `apm.yml` が APM パッケージ定義である。
 
 ```text
@@ -58,9 +58,10 @@ dart workspace 把握、コーディング規約、外部依存管理、Usecase 
 ├── flutter-layered-architecture-design-dependency-injection/
 │   ├── SKILL.md             # Provider / injection / Container 結線
 │   └── references/          # provider・injection package・container・testing
-├── flutter-layered-architecture-design-screen-mvvm/
-│   ├── SKILL.md             # Screen 層 MVVM 設計判断
-│   └── references/          # View / Action / State・Entity・Event / テスト
+├── flutter-layered-architecture-design-mvvm/
+│   ├── SKILL.md             # Screen 層 MVVM + Golden Test（見た目回帰）
+│   ├── assets/              # testing_golden / screen_golden_example 参考実装
+│   └── references/          # View / Action / State・Entity / Golden 手順
 ├── flutter-layered-architecture-design-screen-navigation/
 │   ├── SKILL.md             # 画面遷移・Factory / Launcher 設計
 │   └── references/          # IF 役割 / Request・Result / Proxy・impl
@@ -68,10 +69,6 @@ dart workspace 把握、コーディング規約、外部依存管理、Usecase 
 │   ├── SKILL.md             # Unit Test ハーネス（testing_core / testing_injection / _test）
 │   ├── assets/              # testing_core / testing_injection / _test 参考実装
 │   └── references/          # ファイルレイアウト / Mock 方針
-├── flutter-layered-architecture-design-golden-test/
-│   ├── SKILL.md             # Golden Test（Alchemist / ScreenImpl / State→Entity）
-│   ├── assets/              # testing_golden / screen_golden_example 参考実装
-│   └── references/          # MVVM パターン / レイアウト / CI・platform
 ├── flutter-layered-architecture-annotations/
 │   ├── SKILL.md
 │   └── references/          # アノテーション別（拡張時もこの形式）
@@ -107,10 +104,9 @@ Linter が保証しない設計と実装パターン。
 * `flutter-layered-architecture-design-usecase` — Usecase の切り出し・Request
 * `flutter-layered-architecture-design-repository` — Repository の窓口・状態
 * `flutter-layered-architecture-design-dependency-injection` — Provider / `{layer}_injection` / Container
-* `flutter-layered-architecture-design-screen-mvvm` — Screen MVVM（lint が見ない設計判断）
+* `flutter-layered-architecture-design-mvvm` — Screen MVVM + Golden（Alchemist / ScreenImpl / State→Entity。MVVM では必須）
 * `flutter-layered-architecture-design-screen-navigation` — 画面遷移（`launch`/`push`・Factory / Launcher / Input DI / Proxy）
 * `flutter-layered-architecture-design-test` — Unit Test ハーネス（`testing_core` / `testing_injection` / `_test`）と命名三区分・leaf・ブラックボックス
-* `flutter-layered-architecture-design-golden-test` — Golden Test（Alchemist / ScreenImpl / State→Entity。MVVM では必須）
 
 ### Annotations
 

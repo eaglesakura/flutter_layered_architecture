@@ -15,7 +15,7 @@ description: >-
   実装依存は flutter-layered-architecture-linter-rule（references/architecture_implementation_dependency.md）、
   package 所属は flutter-layered-architecture-resolve-package-layer、
   Stateful / Delegate の構造は`flutter-layered-architecture-linter-rule`、
-  画面 MVVM は flutter-layered-architecture-design-screen-mvvm を使う。
+  画面 MVVM は flutter-layered-architecture-design-mvvm を使う。
 ---
 # Flutter Layered Architecture / Repository 設計
 
@@ -38,7 +38,7 @@ Datasource・DB・外部 API の差異を隠し、Usecase / 上位から同一�
 | 実装 package への依存制限 | `flutter-layered-architecture-linter-rule`（`references/architecture_implementation_dependency.md`） |
 | package 所属 | `flutter-layered-architecture-resolve-package-layer` |
 | Stateful / Delegate 診断 | 対応する `flutter-layered-architecture-linter-rule` |
-| 画面 MVVM | `flutter-layered-architecture-design-screen-mvvm` |
+| 画面 MVVM | `flutter-layered-architecture-design-mvvm` |
 | Dart コーディング規約 | `flutter-layered-architecture-coding-rules` |
 | workspace | `flutter-layered-architecture-workspace` |
 

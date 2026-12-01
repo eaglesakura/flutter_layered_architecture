@@ -12,7 +12,7 @@ description: >-
   package 所属は flutter-layered-architecture-resolve-package-layer、
   Repository 実装パターンは flutter-layered-architecture-design-repository、
   Provider / injection / Container 結線は flutter-layered-architecture-design-dependency-injection、
-  画面 MVVM は flutter-layered-architecture-design-screen-mvvm を使う。
+  画面 MVVM は flutter-layered-architecture-design-mvvm を使う。
 ---
 # Flutter Layered Architecture / Usecase 設計
 
@@ -34,7 +34,7 @@ description: >-
 | package 所属レイヤー | `flutter-layered-architecture-resolve-package-layer` |
 | Repository パターン | `flutter-layered-architecture-design-repository` |
 | Provider / injection / Container | `flutter-layered-architecture-design-dependency-injection` |
-| 画面 MVVM | `flutter-layered-architecture-design-screen-mvvm` |
+| 画面 MVVM | `flutter-layered-architecture-design-mvvm` |
 | Dart コーディング規約 | `flutter-layered-architecture-coding-rules` |
 | workspace / app レイヤー | `flutter-layered-architecture-workspace` |
 

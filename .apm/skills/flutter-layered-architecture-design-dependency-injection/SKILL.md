@@ -30,7 +30,7 @@ Usecase / Repository / Navigation など「何を切るか」は各 design SKILL
 | --- | --- |
 | Usecase の切り出し・命名・Request | `flutter-layered-architecture-design-usecase` |
 | Repository の窓口・状態 | `flutter-layered-architecture-design-repository` |
-| Screen MVVM | `flutter-layered-architecture-design-screen-mvvm` |
+| Screen MVVM | `flutter-layered-architecture-design-mvvm` |
 | 画面遷移 Factory / Launcher | `flutter-layered-architecture-design-screen-navigation` |
 | 型への `@usecase` 等の付与 | `flutter-layered-architecture-annotations` |
 | 実装 package への依存制限 | `flutter-layered-architecture-linter-rule`（`references/architecture_implementation_dependency.md`） |

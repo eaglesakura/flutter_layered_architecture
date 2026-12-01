@@ -8,7 +8,7 @@ description: >-
   「testing_core / testing_injection」「injectForTesting」「TestContext」
   「実体 DI でロジック検証」「Mock / mocktail でシナリオテスト」では必ず使う。
   Golden / スクリーンショット比較の設計・実装は
-  flutter-layered-architecture-design-golden-test を使う（本 SKILL は DI 併用時のみ）。
+  flutter-layered-architecture-design-mvvm を使う（本 SKILL は DI 併用時のみ）。
   testing_injection を新設しない Mock 前提のテストサンプルでも本 SKILL を優先。
   本番 Provider bind・app inject 順は design-dependency-injection、Usecase Request/IF
   切り出し・命名のみ、Screen 遷移 / MVVM entity 設計のみ、lint 修正のみ、package
@@ -29,8 +29,7 @@ Mock は「Unit Test では再現できない境界」（認証必須の通信�
 | Provider / `{layer}_injection` / Container の結線形 | `flutter-layered-architecture-design-dependency-injection` |
 | Usecase の切り出し・Request | `flutter-layered-architecture-design-usecase` |
 | Repository の窓口・状態 | `flutter-layered-architecture-design-repository` |
-| Screen MVVM（ViewModel 内の検証観点） | `flutter-layered-architecture-design-screen-mvvm` |
-| Golden の詳細手順・アセット実装 | `flutter-layered-architecture-design-golden-test` |
+| Screen MVVM / Golden（ViewModel 観点・見た目回帰） | `flutter-layered-architecture-design-mvvm` |
 | package 所属レイヤー | `flutter-layered-architecture-resolve-package-layer` |
 | Dart コーディング規約 | `flutter-layered-architecture-coding-rules` |
 
@@ -42,7 +41,7 @@ DI の「どう inject するか」は DI 正本。本 SKILL は **テスト入�
 * `_test` package の置き場・依存・入口を設計する
 * Usecase / Repository 等のロジックを **実体 DI** で Unit Test する
 * 「Mock するか実体か」の判断が必要なとき（mocktail シナリオ、testing_injection を新設しない場合含む）
-* Golden で `injectForTesting` が必要なとき（見た目設計自体は `design-golden-test`）
+* Golden で `injectForTesting` が必要なとき（見た目設計自体は `design-mvvm`）
 * 既存の薄い testing 記述（各 design SKILL の testing.md）より、ハーネス全体を揃えるとき
 
 ## 作業手順
@@ -115,8 +114,8 @@ flowchart LR
 | Provider / layer injection の書き方 | `design-dependency-injection` | テスト入口の集約と `_test` 配置 |
 | Usecase 追加後の Unit Test | `design-usecase` | 実体 DI で検証するハーネス |
 | Repository の Mock / Fake / `_testing` | `design-repository` の testing | いつ実体を残し、いつ Mock にするか |
-| ViewModel テストの観点 | `design-screen-mvvm` | `injectForTesting` 後の Container 取得 |
-| Golden | `flutter-layered-architecture-design-golden-test` | DI 併用時のみ入口を案内 |
+| ViewModel テストの観点 | `design-mvvm` | `injectForTesting` 後の Container 取得 |
+| Golden | `flutter-layered-architecture-design-mvvm` | DI 併用時のみ入口を案内 |
 
 ## ナレッジベース
 

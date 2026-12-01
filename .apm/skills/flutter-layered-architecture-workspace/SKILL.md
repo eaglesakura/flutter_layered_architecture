@@ -12,7 +12,7 @@ description: >-
   flutter-layered-architecture-dependencies、Usecase / Repository / Screen 設計は
   flutter-layered-architecture-design-usecase /
   flutter-layered-architecture-design-repository /
-  flutter-layered-architecture-design-screen-mvvm /
+  flutter-layered-architecture-design-mvvm /
   flutter-layered-architecture-design-screen-navigation を使う。
   「〇〇機能のコードどこ？」も、まず本 SKILL の workspace 地図から候補を絞る。
 ---
@@ -33,7 +33,7 @@ dart / Flutter の **workspace モノレポ**として、どの package があ�
 | 個別診断コードの修正 | `flutter-layered-architecture-linter-rule-*` |
 | Usecase の切り出し・命名 | `flutter-layered-architecture-design-usecase` |
 | Repository の窓口・状態 | `flutter-layered-architecture-design-repository` |
-| Screen MVVM 設計 | `flutter-layered-architecture-design-screen-mvvm` |
+| Screen MVVM 設計 | `flutter-layered-architecture-design-mvvm` |
 | 画面遷移設計 | `flutter-layered-architecture-design-screen-navigation` |
 | Dart コーディング規約 | `flutter-layered-architecture-coding-rules` |
 | 外部 pub 依存の追加・版上げ・any 揃え | `flutter-layered-architecture-dependencies` |

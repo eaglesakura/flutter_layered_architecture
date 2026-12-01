@@ -26,4 +26,4 @@
 ## Golden / Widget
 
 見た目回帰・Entity 固定注入・ScreenImpl 撮影は
-`flutter-layered-architecture-design-golden-test` を正本とする（MVVM 画面では必須）。
+本 SKILL の `references/golden-*.md` を正本とする（MVVM 画面では必須）。

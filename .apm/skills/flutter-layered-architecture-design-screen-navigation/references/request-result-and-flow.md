@@ -2,7 +2,7 @@
 
 遷移の入出力型は **`screen_navigation`（IF 側）** に置く。画面 package の内部 State / Entity を遷移契約に載せない。
 
-一般の freezed / DTO 規約は `coding-rules`（`data_object.md`）。Screen State/Entity は `design-screen-mvvm`。
+一般の freezed / DTO 規約は `coding-rules`（`data_object.md`）。Screen State/Entity は `design-mvvm`。
 画面 Widget への引数渡し（`*Input`）は [input-via-di.md](./input-via-di.md)。
 
 ## フローの選び方（最重要）

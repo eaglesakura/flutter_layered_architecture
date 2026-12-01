@@ -8,7 +8,7 @@ description: >-
   画面間の引き継ぎは `*Input.provider` の DI override、ダイアログも同じ Launcher 規約。
   「画面遷移を足す」「Launcher」「launch と push」「タブ遷移」「go_router の置き場所」
   「画面 package の循環を避けたい」「遷移引数を DI で渡す」では必ず使う。
-  Screen 内 MVVM は flutter-layered-architecture-design-screen-mvvm、
+  Screen 内 MVVM は flutter-layered-architecture-design-mvvm、
   Provider 結線は flutter-layered-architecture-design-dependency-injection、
   Dart 規約は coding-rules、package 所属は resolve-package-layer を使う。
 ---
@@ -18,7 +18,7 @@ Screen 層の画面間を **疎結合**にする。
 ルーティング実装（推奨: `go_router`）は impl に閉じ込め、各画面は `{画面名}Launcher` 等の IF 経由で遷移する。
 
 本 SKILL は遷移契約・package 分割・IF 役割・`launch` / `push` の使い分け・画面間データの DI 引き継ぎを扱う。
-画面内部の MVVM は `design-screen-mvvm`、Provider の bind 形は `design-dependency-injection`、言語規約は `coding-rules` が正本。
+画面内部の MVVM は `design-mvvm`、Provider の bind 形は `design-dependency-injection`、言語規約は `coding-rules` が正本。
 
 正本の参考実装: `@app/app_packages/screen/navigation/` および各 `screen_feature_*`（やさしい漢字 / Grand Tube）。
 
@@ -26,7 +26,7 @@ Screen 層の画面間を **疎結合**にする。
 
 | 関心 | 正本 |
 | --- | --- |
-| Screen MVVM（ViewModel / Entity / `onXXXX`） | `flutter-layered-architecture-design-screen-mvvm` |
+| Screen MVVM（ViewModel / Entity / `onXXXX`） | `flutter-layered-architecture-design-mvvm` |
 | Provider の stub / inject / Container 構築 | `flutter-layered-architecture-design-dependency-injection` |
 | Dart コーディング規約・一般 freezed DTO | `flutter-layered-architecture-coding-rules` |
 | `@delegate`（Redirect 等の切り出し） | `flutter-layered-architecture-annotations` |
@@ -128,4 +128,4 @@ Screen 層の画面間を **疎結合**にする。
 
 ### DO NOT: MVVM の State/Entity 設計を本 SKILL だけで済ませようとする
 
-* 画面の中身は `design-screen-mvvm` へ
+* 画面の中身は `design-mvvm` へ

@@ -11,7 +11,7 @@ Impl が ViewModel の `watch` や `onInitialize` を担わない。Screen が�
 | `{画面名}ScreenImpl` | 見た目のルート | Entity（の一部）を `watch` / `select` / `watchBy`、子 Widget への分岐 | ViewModel の `watch`、初期化、DI override の親役 |
 
 * Screen に `@internal` を付けない（公開入口）。Impl は `@internal` でよい
-* Golden は ScreenImpl を撮る（正本: `design-golden-test`）
+* Golden は ScreenImpl を撮る（正本: 本 SKILL の `golden-mvvm-pattern.md`）
 
 ```dart
 final class TodoListScreen extends HookConsumerWidget {

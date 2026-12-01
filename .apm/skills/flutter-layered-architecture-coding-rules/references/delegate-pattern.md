@@ -2,8 +2,8 @@
 
 `@delegate` 付与・`execute` 1 つ・不変性・`@internal`・入れ子禁止・Usecase 生成禁止は
 **`flutter-layered-architecture-annotations`（`references/delegate.md`）と `flutter-layered-architecture-linter-rule`（`references/delegate_*.md`）** が正本である。
-画面 ViewModel の `onXXXX`・使い捨て方針は **`design-screen-mvvm`（`action-and-delegate.md`）** を正とする。
-ViewModel 結合テストの Stream 監視などは **`design-screen-mvvm`（`testing.md`）**、
+画面 ViewModel の `onXXXX`・使い捨て方針は **`design-mvvm`（`action-and-delegate.md`）** を正とする。
+ViewModel 結合テストの Stream 監視などは **`design-mvvm`（`testing.md`）**、
 Repository 差し替えの優先順位は **`design-repository`（`testing.md`）** を正とする。
 
 本ドキュメントは lint が見ない **いつ切るか・どこに置くか・どう名付けるか・寿命・単体テスト** を扱う。
@@ -54,7 +54,7 @@ Future<void> edit(PreferenceEditRequest request) {
 
 | パターン | いつ使うか |
 | --- | --- |
-| **呼び出しごとに生成（推奨・既定）** | 通常はすべてこちら。ViewModel の action Delegate は常にこちら（`design-screen-mvvm`）。Repository / Stateful も同様 |
+| **呼び出しごとに生成（推奨・既定）** | 通常はすべてこちら。ViewModel の action Delegate は常にこちら（`design-mvvm`）。Repository / Stateful も同様 |
 | フィールドとして保持 | 例外的に、同一インスタンスを共有する強い理由があるときのみ。原則は避ける |
 
 フィールド保持する場合でも、Delegate 自身はステートレス（呼び出し間で内部状態を持たない）。状態は注入した `MutableStateStream` / Repository 側に置く。
@@ -83,7 +83,7 @@ Delegate は ViewModel / Stateful 結合だけに頼らず、**単体で `execut
 
 * 「XXXX の状態のとき、通信が失敗したら YYYY の状態になる」のように、開始状態と失敗結果を明示する
 * 成功系だけでなく失敗系を足すことで、分岐・復帰・Event 発火のカバレッジが上がる
-* 最終 `state` に加え、必要なら `event` の発火（Stream 監視）も assert する（詳細は `design-screen-mvvm` の `testing.md`）
+* 最終 `state` に加え、必要なら `event` の発火（Stream 監視）も assert する（詳細は `design-mvvm` の `testing.md`）
 
 ### 単体テストの実装例
 
@@ -129,7 +129,7 @@ test('idle のとき通信失敗したら loading が解け ready 相当へ戻�
 ### DO: 利用時に `new` し、使い捨てる（フィールド保持しない）
 
 * ViewModel / Repository / Stateful いずれも、呼び出しごとに Delegate を生成する
-* 画面側の寿命規約は `design-screen-mvvm` と矛盾させない
+* 画面側の寿命規約は `design-mvvm` と矛盾させない
 
 ### DO: Delegate 名は親メソッド名に揃える
 
