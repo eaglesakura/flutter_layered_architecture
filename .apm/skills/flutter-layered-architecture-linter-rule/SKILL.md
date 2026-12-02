@@ -57,6 +57,12 @@ analyzer プラグイン `flutter_layered_architecture_lint` が出す診断の�
 | `public_type_file_name` | [references/public_type_file_name.md](./references/public_type_file_name.md) |
 | `unexported_public_must_be_internal` | [references/unexported_public_must_be_internal.md](./references/unexported_public_must_be_internal.md) |
 
+### switch
+
+| rule_id | 詳細 |
+| --- | --- |
+| `switch_type_match` | [references/switch_type_match.md](./references/switch_type_match.md) |
+
 ### provider
 
 | rule_id | 詳細 |
