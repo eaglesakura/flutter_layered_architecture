@@ -60,13 +60,19 @@ bool isImplementationDependencyAllowed({
   required PackageRole dependencyRole,
   required String dependencyLayerName,
 }) {
-  final dependencyIsImplementation =
-      dependencyRole == PackageRole.implementation;
-  if (!dependencyIsImplementation) {
-    return true;
+  switch (dependencyRole) {
+    case PackageRole.implementation:
+      break;
+    case PackageRole.none:
+    case PackageRole.injection:
+      return true;
   }
-  if (selfRole != PackageRole.injection) {
-    return false;
+  switch (selfRole) {
+    case PackageRole.injection:
+      break;
+    case PackageRole.none:
+    case PackageRole.implementation:
+      return false;
   }
   return selfLayerName == dependencyLayerName;
 }

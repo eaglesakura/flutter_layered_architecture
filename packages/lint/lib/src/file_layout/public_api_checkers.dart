@@ -238,7 +238,7 @@ Set<String> collectPublicNamesFromLibraryFile({
 /// ```
 @internal
 bool hasLibraryDirective(CompilationUnit unit) {
-  return unit.directives.any((directive) => directive is LibraryDirective);
+  return unit.directives.whereType<LibraryDirective>().isNotEmpty;
 }
 
 /// [name] が [snapshot] のバレル公開名集合に含まれるかを判定する.

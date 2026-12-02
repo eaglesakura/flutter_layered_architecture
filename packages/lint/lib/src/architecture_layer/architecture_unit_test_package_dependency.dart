@@ -86,11 +86,13 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (definitionYamlText == null) {
       return;
     }
-    final parseResult = parseLayerArchitectureYaml(definitionYamlText);
-    if (parseResult is LayerArchitectureParseFailure) {
+    final definition = switch (parseLayerArchitectureYaml(definitionYamlText)) {
+      LayerArchitectureParseFailure() => null,
+      final LayerArchitectureDefinition parsed => parsed,
+    };
+    if (definition == null) {
       return;
     }
-    final definition = parseResult as LayerArchitectureDefinition;
     final definitionDir = normalizePathForCompare(p.dirname(definitionPath));
 
     final selfLayers = layersForPackagePath(

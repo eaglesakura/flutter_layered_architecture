@@ -15,10 +15,13 @@ bool isVoidReturnType(TypeAnnotation? returnType) {
   if (returnType == null) {
     return true;
   }
-  if (returnType is NamedType) {
-    return returnType.name.lexeme == 'void';
+  switch (returnType) {
+    case NamedType():
+      return returnType.name.lexeme == 'void';
+    case GenericFunctionType():
+    case RecordTypeAnnotation():
+      return returnType.toSource() == 'void';
   }
-  return returnType.toSource() == 'void';
 }
 
 /// `@usecase` の唯一の public インスタンスメソッドが引数と非 void 戻り値を持つことを検証する Lint.

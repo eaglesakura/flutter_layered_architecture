@@ -46,7 +46,7 @@ String fileBasename(String path) {
 /// ```
 @internal
 bool hasPartOfDirective(CompilationUnit unit) {
-  return unit.directives.any((directive) => directive is PartOfDirective);
+  return unit.directives.whereType<PartOfDirective>().isNotEmpty;
 }
 
 /// [name] が private（`_` 始まり）かを判定する.
