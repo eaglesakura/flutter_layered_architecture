@@ -194,10 +194,9 @@ bool parameterHasDefaultAnnotation(FormalParameter parameter) {
 /// ```
 @internal
 ConstructorDeclaration? primaryDataFactoryOf(ClassDeclaration node) {
-  for (final member in classDeclarationMembers(node)) {
-    if (member is! ConstructorDeclaration) {
-      continue;
-    }
+  for (final member in classDeclarationMembers(
+    node,
+  ).whereType<ConstructorDeclaration>()) {
     if (member.factoryKeyword != null && member.name == null) {
       return member;
     }

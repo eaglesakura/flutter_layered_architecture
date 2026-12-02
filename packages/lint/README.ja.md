@@ -113,6 +113,12 @@ cd packages/lint && dart run test/file_layout_checkers_test.dart
 cd packages/lint && dart run test/public_api_checkers_test.dart
 ```
 
+### Switch type match
+
+| Lint code | Check |
+| --- | --- |
+| `switch_type_match` | `enum` / `sealed` 値の `switch` の `default` / catch-all パターン、および `==` / `!=` / `is` / `is!` / `if-case` を警告する（網羅的な `switch` の型マッチを使う） |
+
 ### Riverpod Provider
 
 | Lint code | Check |

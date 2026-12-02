@@ -93,6 +93,12 @@ DI / 実装 package の役割は pubspec `name` の `_injection` / `_impl` サ�
 | `public_type_file_name` | [public_type_file_name.ja.md](docs/linter-rules/public_type_file_name.ja.md) |
 | `unexported_public_must_be_internal` | [unexported_public_must_be_internal.ja.md](docs/linter-rules/unexported_public_must_be_internal.ja.md) |
 
+### Switch type match
+
+| ルール | ドキュメント |
+| --- | --- |
+| `switch_type_match` | [switch_type_match.ja.md](docs/linter-rules/switch_type_match.ja.md) |
+
 ### Riverpod Provider
 
 | ルール | ドキュメント |

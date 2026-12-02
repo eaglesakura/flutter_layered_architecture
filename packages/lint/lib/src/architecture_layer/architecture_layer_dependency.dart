@@ -93,18 +93,20 @@ final class _Visitor extends SimpleAstVisitor<void> {
     }
 
     final parseResult = parseLayerArchitectureYaml(definitionYamlText);
-    if (parseResult is LayerArchitectureParseFailure) {
-      if (!_reportedDefinitionPaths.contains(definitionPath)) {
-        _reportedDefinitionPaths.add(definitionPath);
-        _report(
-          node,
-          'Invalid layered_architecture.yaml: ${parseResult.message}',
-        );
-      }
-      return;
+    final LayerArchitectureDefinition definition;
+    switch (parseResult) {
+      case LayerArchitectureParseFailure():
+        if (!_reportedDefinitionPaths.contains(definitionPath)) {
+          _reportedDefinitionPaths.add(definitionPath);
+          _report(
+            node,
+            'Invalid layered_architecture.yaml: ${parseResult.message}',
+          );
+        }
+        return;
+      case LayerArchitectureDefinition():
+        definition = parseResult;
     }
-
-    final definition = parseResult as LayerArchitectureDefinition;
     final definitionDir = normalizePathForCompare(p.dirname(definitionPath));
 
     final selfLayers = layersForPackagePath(
@@ -162,17 +164,17 @@ final class _Visitor extends SimpleAstVisitor<void> {
     );
     var ignoreValid = false;
     var ignoreEntries = <String>[];
-    if (ignoreParse is ArchitectureLayerIgnoreParseFailure) {
-      _reportIgnoreConfigOnce(
-        node,
-        definitionPath,
-        'Invalid rules.architecture_layer_dependency.ignore: '
-        '${ignoreParse.message}',
-      );
-    } else {
-      ignoreEntries =
-          (ignoreParse as ArchitectureLayerIgnoreParseSuccess).entries;
-      ignoreValid = true;
+    switch (ignoreParse) {
+      case ArchitectureLayerIgnoreParseFailure():
+        _reportIgnoreConfigOnce(
+          node,
+          definitionPath,
+          'Invalid rules.architecture_layer_dependency.ignore: '
+          '${ignoreParse.message}',
+        );
+      case ArchitectureLayerIgnoreParseSuccess():
+        ignoreEntries = ignoreParse.entries;
+        ignoreValid = true;
     }
 
     final packageRoots = packageRootsFromPackageConfig(

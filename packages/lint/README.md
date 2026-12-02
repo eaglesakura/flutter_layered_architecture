@@ -113,6 +113,12 @@ cd packages/lint && dart run test/file_layout_checkers_test.dart
 cd packages/lint && dart run test/public_api_checkers_test.dart
 ```
 
+### Switch type match
+
+| Lint code | Check |
+| --- | --- |
+| `switch_type_match` | Warns on `default` / catch-all patterns in `switch`, and on `==` / `!=` / `is` / `is!` / `if-case` for `enum` / `sealed` values (use an exhaustive `switch` type match) |
+
 ### Riverpod Provider
 
 | Lint code | Check |

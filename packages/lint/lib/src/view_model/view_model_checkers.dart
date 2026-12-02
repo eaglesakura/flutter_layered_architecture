@@ -121,8 +121,10 @@ bool hasEntityStateStreamGetter(ClassDeclaration node) {
   if (resolved != null && stateStreamChecker.isAssignableFromType(resolved)) {
     return true;
   }
-  final returnType = getter.returnType;
-  return returnType is NamedType && returnType.name.lexeme == 'StateStream';
+  return switch (getter.returnType) {
+    NamedType(:final name) => name.lexeme == 'StateStream',
+    null || GenericFunctionType() || RecordTypeAnnotation() => false,
+  };
 }
 
 /// 2つの型が同じ interface 要素かを判定する.

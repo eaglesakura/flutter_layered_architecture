@@ -6,6 +6,7 @@
 
 * enum や static メンバーを利用する際は、**Dart 3.10 の dot-shorthands 記法**（`.foo`）を可能な限り利用する。
 * enum や sealed class を switch で分岐する際は、**`_` や `default` によるデフォルト分岐を禁止**し、すべてのケースを明示的に列挙する。これにより拡張時のコンパイラによる型安全性を確保する。
+* enum や sealed class の分岐は **`switch` の型マッチのみ**とし、`==` / `!=` / `is` / `is!` / `if-case` を使わない。これらは linter ルール `switch_type_match` が WARNING として報告する（詳細は `flutter-layered-architecture-linter-rule` の `references/switch_type_match.md`）。
 * ワークスペースの SDK は `>=3.11.0` であり、dot-shorthands および網羅的 switch はいずれも利用可能である。
 
 ## dot-shorthands 記法（enum 利用規約）
@@ -94,11 +95,12 @@ String s = .fromCharCode(42);   // String.fromCharCode(42)
 int value = .parse(input);      // int.parse(input)
 ```
 
-#### 比較演算子での使用
+#### 比較演算子での使用（enum / sealed 以外）
+
+`enum` / `sealed class` の値への `==` / `!=` は `switch_type_match` で禁止である（後述）。`enum` / `sealed` 以外の型の static 定数との比較でのみ使える。
 
 ```dart
-if (color == .blue) { }   // Color.blue と比較
-if (endian != .little) { } // Endian.little と比較
+if (value == .zero) { }   // BigInt.zero と比較（enum / sealed ではない型）
 ```
 
 ### dot-shorthands のアンチパターン
@@ -112,7 +114,7 @@ if (endian != .little) { } // Endian.little と比較
 
 * **コンテキスト型が必要**: dot-shorthands はコンテキスト型が明確な場合にのみ使用できる。型推論ができない場合は明示的に型を指定する。
 * **式文として使用不可**: 式文として `.foo` で始まる式は使用できない。
-* **== と != のみ特別扱い**: 比較演算子では `==` と `!=` のみが特別扱いされる。`<`, `>`, `<=`, `>=` などでは使用できない。
+* **== と != のみ特別扱い**: 比較演算子では `==` と `!=` のみが特別扱いされる。`<`, `>`, `<=`, `>=` などでは使用できない。ただし `enum` / `sealed class` の値に対する `==` / `!=` は `switch_type_match` により禁止であり、`switch` を使う。
 * **型引数の推論**: コンストラクタや static 関数で型引数が必要な場合、コンテキスト型から推論される。明示的に型引数を指定する場合は完全修飾名が必要な場合がある。
 
 ## switch のコーディング規約（網羅性）
@@ -197,6 +199,39 @@ String result = switch (exampleEnum) {
 };
 ```
 
+### 比較・型判定の禁止（`switch_type_match`）
+
+`enum` / `sealed class`（SDK・外部の型を含む）の値は、`==` / `!=` / `is` / `is!` / `if-case` で分岐しない。「特定の 1 ケースか」を知りたいときも `switch` で全ケースを列挙する。
+
+```dart
+// NG
+bool isBlue(Color color) => color == .blue;
+
+// OK
+bool isBlue(Color color) => switch (color) {
+  .blue => true,
+  .red || .green => false,
+};
+```
+
+* `Iterable` の型フィルタは `is` ではなく `whereType<T>()` を使う。
+* `null` との比較、`enum` / `sealed` 以外の型の `switch`、`when` ガード付きパターン、ネストした `_` は対象外である。
+
+### やむを得ず ignore する場合
+
+行・箇所ごとの ignore を許容する。`switch()` や比較文の冒頭に、理由を `NOTE: {ignoreの理由}` として残すことを推奨する（Lint は検査しない）。
+
+```dart
+// NOTE: 外部 SDK の enum で今後も値が増える。未知の値は無視して良い。
+// ignore: flutter_layered_architecture_lint/switch_type_match
+switch (sdkEnum) {
+  case .a:
+    handleA();
+  default:
+    break;
+}
+```
+
 ## ワークスペースとの関係
 
 * ワークスペースの Dart SDK は **`>=3.11.0 <4.0.0`** である。dot-shorthands（Dart 3.10 導入）および網羅的 switch はいずれも利用可能である。
@@ -243,6 +278,11 @@ String result = switch (exampleEnum) {
   _ => 'other',  // NG
 };
 ```
+
+### DO NOT: enum / sealed を `==` / `!=` / `is` / `is!` / `if-case` で分岐する
+
+* 理由: バリアント追加時にコンパイラが未処理を検出できなくなる（`switch_type_match`）。
+* ignore する場合は、`switch()` や比較文の冒頭に `NOTE: {ignoreの理由}` を残す。
 
 ### DO NOT: コンテキスト型がない箇所で dot-shorthands を使う
 

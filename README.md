@@ -93,6 +93,12 @@ DI and implementation package roles use pubspec `name` suffixes `_injection` and
 | `public_type_file_name` | [public_type_file_name.md](docs/linter-rules/public_type_file_name.md) |
 | `unexported_public_must_be_internal` | [unexported_public_must_be_internal.md](docs/linter-rules/unexported_public_must_be_internal.md) |
 
+### Switch type match
+
+| Rule | Docs |
+| --- | --- |
+| `switch_type_match` | [switch_type_match.md](docs/linter-rules/switch_type_match.md) |
+
 ### Riverpod Provider
 
 | Rule | Docs |

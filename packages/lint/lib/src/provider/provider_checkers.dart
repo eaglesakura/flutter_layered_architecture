@@ -121,13 +121,9 @@ FunctionExpression? createCallbackOfProviderLike(Expression? expression) {
   if (argumentList == null) {
     return null;
   }
-  for (final argument in argumentList.arguments) {
-    if (argument is NamedArgument) {
-      continue;
-    }
-    final value = argument.argumentExpression;
-    if (value is FunctionExpression) {
-      return value;
+  for (final argument in argumentList.arguments.whereType<Expression>()) {
+    if (argument is FunctionExpression) {
+      return argument;
     }
   }
   return null;
@@ -149,10 +145,7 @@ List<String> dependenciesLiteralsOf(Expression? expression) {
   if (argumentList == null) {
     return const [];
   }
-  for (final argument in argumentList.arguments) {
-    if (argument is! NamedArgument) {
-      continue;
-    }
+  for (final argument in argumentList.arguments.whereType<NamedArgument>()) {
     if (argument.name.lexeme != 'dependencies') {
       continue;
     }
@@ -161,10 +154,8 @@ List<String> dependenciesLiteralsOf(Expression? expression) {
       return const [];
     }
     final result = <String>[];
-    for (final element in list.elements) {
-      if (element is Expression) {
-        result.add(element.toSource().trim());
-      }
+    for (final element in list.elements.whereType<Expression>()) {
+      result.add(element.toSource().trim());
     }
     return result;
   }

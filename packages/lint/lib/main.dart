@@ -25,6 +25,7 @@ import 'package:flutter_layered_architecture_lint/src/stateful/stateful_has_muta
 import 'package:flutter_layered_architecture_lint/src/stateful/stateful_immutable.dart';
 import 'package:flutter_layered_architecture_lint/src/stateful/stateful_methods_use_delegate.dart';
 import 'package:flutter_layered_architecture_lint/src/stateful/stateful_mutable_state_stream_state.dart';
+import 'package:flutter_layered_architecture_lint/src/switch_type_match/switch_type_match.dart';
 import 'package:flutter_layered_architecture_lint/src/usecase/usecase_immutable.dart';
 import 'package:flutter_layered_architecture_lint/src/usecase/usecase_method_signature.dart';
 import 'package:flutter_layered_architecture_lint/src/usecase/usecase_single_method.dart';
@@ -76,5 +77,6 @@ final class FlutterLayeredArchitecturePlugin extends Plugin {
     registry.registerWarningRule(ArchitectureLayerDependency());
     registry.registerWarningRule(ArchitectureImplementationDependency());
     registry.registerWarningRule(ArchitectureUnitTestPackageDependency());
+    registry.registerWarningRule(SwitchTypeMatch());
   }
 }
