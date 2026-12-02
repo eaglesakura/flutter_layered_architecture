@@ -1,4 +1,4 @@
-## Unreleased
+## 0.2.0
 
 - Add `switch_type_match`: `enum` / `sealed class` values must be branched with an exhaustive `switch` type match. Warns on `default:` / top-level catch-all patterns (`_` etc.) and on `==` / `!=` / `is` / `is!` / `if-case` for such values. Enabled by default; ignore per place with `// ignore: flutter_layered_architecture_lint/switch_type_match` (leaving `NOTE: {reason}` at the head of the `switch` is recommended).
 
