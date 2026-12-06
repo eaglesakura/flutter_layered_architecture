@@ -3,10 +3,12 @@ name: flutter-layered-architecture-design-coding-rules
 description: >-
   Flutter Layered Architecture 向け Dart / Flutter コーディング規約 SKILL。
   `*.dart` の実装・修正・リファクタ、ドキュメントコメント、enum、try-catch、
-  `@internal` / `@visibleForTesting` 等の可視性、ファイルレイアウト、
-  Delegate の切り出し判断、データオブジェクト（extension type / freezed / DTO）、
+  早期 return・関数化／メソッド化、`@internal` / `@visibleForTesting` 等の可視性、
+  ファイルレイアウト、Delegate の切り出し判断、
+  データオブジェクト（extension type / freezed / DTO）、
   `dart fix --apply` → analyze → format では必ずロードし、該当 `references/` だけ読む。
-  「値オブジェクト作って」「コメント規約」「型付き catch」「ファイル分割」でも使う。
+  「値オブジェクト作って」「コメント規約」「型付き catch」「ファイル分割」
+  「早期 return」「private メソッドに切り出して」でも使う。
   `@delegate` / `@state` 付与の共通ルール、annotation import でもこの SKILL を使う。
   `@viewModel` / `@entity` は design-mvvm、`@stateful` は design-repository、
   `@usecase` は design-usecase、
@@ -42,6 +44,7 @@ Linter が保証する構造の深い修正は本 SKILL に再掲しない。該
 
 * Dart の新規実装・修正・レビュー指摘の反映
 * データオブジェクト / Delegate の切り出し判断 / enum / 例外 / 可視性 / ファイル配置 / コメント
+* 早期 return・関数化／メソッド化（class private メソッド vs トップレベル）
 * Analyzer 警告の直し方に迷ったとき
 
 ## 作業手順
@@ -76,23 +79,25 @@ Linter が保証する構造の深い修正は本 SKILL に再掲しない。該
 
 ## 文脈に応じたドキュメントのロード
 
-| 参照 | 使うとき |
-| --- | --- |
-| [クラス作成テンプレート](./assets/architecture_data_object.code-snippets) | データオブジェクト等のひな形 |
-| [annotation-common](./references/annotation-common.md) | annotation import・共通ルール |
-| [annotation-state](./references/annotation-state.md) | `@state` 付与 |
-| [annotation-delegate](./references/annotation-delegate.md) | `@delegate` 付与・連動 lint |
-| [data_object](./references/data_object.md) | DTO / 値オブジェクト / 一般 freezed（State/Entity 以外） |
-| [delegate-pattern](./references/delegate-pattern.md) | Delegate の **切り出し判断・配置・命名・寿命・単体テスト**（付与は annotation-delegate） |
-| [code_comment](./references/code_comment.md) | ドキュメントコメント・Example |
-| [code_internal](./references/code_internal.md) | `@visibleForTesting` / `@protected` 等（未 export `@internal` は lint） |
-| [dart_file_layout](./references/dart_file_layout.md) | library 名・配置の慣習（件数・ファイル名一致は lint） |
-| [enum](./references/enum.md) | enum・dot-shorthands・switch 網羅 |
-| [try-catch](./references/try-catch.md) | 例外処理・Error/Exception の catch |
-| [exception-definition](./references/exception-definition.md) | 独自 Exception / Error の定義 |
-| [fix-error](./references/fix-error.md) | `dart fix` / analyze / format |
+各行の「使うとき」は **その参照をロードするトリガー** である（SKILL 本体の description と同粒度）。
+ユーザー表現・作業文脈が一致したら該当行だけ読む。全部を一度にロードしない。
 
-必要な参照だけ読む。全部を一度にロードしない。
+| 参照 | 使うとき（ロード・トリガー） |
+| --- | --- |
+| [クラス作成テンプレート](./assets/architecture_data_object.code-snippets) | freezed / extension type / DTO の **ひな形・スニペット**が欲しいとき。「値オブジェクトの雛形」「data object のテンプレ」でも読む |
+| [annotation-common](./references/annotation-common.md) | `@usecase` / `@delegate` / `@state` 等の **import パス・共通ルール・WARNING**。「annotation の付け方共通」「annotations パッケージの import」でも読む |
+| [annotation-state](./references/annotation-state.md) | **`@state` を付ける・直す**とき。`MutableStateStream<T>` の `T`、状態モデル定義。「state アノテーション」でも読む（Screen Entity は `design-mvvm`） |
+| [annotation-delegate](./references/annotation-delegate.md) | **`@delegate` を付ける・構造を満たす**とき。付与条件・連動 lint の入口。「delegate アノテーション」「execute 1 つ」でも読む（切り出し判断は delegate-pattern） |
+| [data_object](./references/data_object.md) | **一般 DTO / 値オブジェクト / freezed / extension type** を書く・直すとき。「値オブジェクト作って」「DTO 規約」「Union Type」でも読む（Screen State/Entity は `design-mvvm`） |
+| [delegate-pattern](./references/delegate-pattern.md) | Delegate を **切るか迷う・配置・命名・寿命・単体テスト**のとき。「メソッドが肥大化」「処理を切り出したい」でも読む（`@delegate` 付与自体は annotation-delegate） |
+| [code_comment](./references/code_comment.md) | **ドキュメントコメント / Example / 日本語コメント**を書く・直すとき。「コメント規約」「dartdoc」「Example を付けて」でも読む |
+| [code_internal](./references/code_internal.md) | **`@visibleForTesting` / `@protected` / private との使い分け**に迷うとき。「テスト用に公開」「可視性」「@internal 以外の meta」でも読む（未 export `@internal` 必須は linter-rule） |
+| [dart_file_layout](./references/dart_file_layout.md) | **library / バレル名・`lib/src` 配置**の慣習。「ファイル分割」「どこに置く」「library 名」でも読む（1 public 型・ファイル名一致は linter-rule） |
+| [enum](./references/enum.md) | **enum / sealed / switch 網羅 / dot-shorthands**。「`.foo` で書いて」「default 禁止」「switch_type_match」でも読む |
+| [function-method](./references/function-method.md) | **早期 return・ガード句・関数化／メソッド化**。「ネストを減らして」「private メソッドに切り出して」「トップレベル関数に逃がさない」「スコープを小さく」でも読む |
+| [try-catch](./references/try-catch.md) | **try-catch / Error と Exception の区別・握りつぶし**。「型付き catch」「Error を catch してよいか」「catch に理由コメント」でも読む |
+| [exception-definition](./references/exception-definition.md) | **独自 Exception / Error を定義**するとき。「message / cause / stackTrace」「toString に PII を出さない」でも読む（catch 側は try-catch） |
+| [fix-error](./references/fix-error.md) | **Analyzer 警告・解析エラーの直し方**に迷うとき。`dart fix --apply` → analyze → format。「警告を消して」「静的解析エラー」でも読む |
 
 ## 他 SKILL との境界
 
