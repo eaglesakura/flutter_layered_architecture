@@ -7,7 +7,7 @@ Normally this is a literal match on the first argument's source (`toSource().tri
 
 DO include `P` in `dependencies` for `ref.watch(P)`. For `ref.watch(P.select(...))` (single `.select`, identifier-chain receiver), include `P`.
 
-DO NOT for in-scope `ref.watch`: omit `dependencies`, use only `[]`, miss the base provider, or list only the full `.select` expression literal. Chains of two or more `.select`, and `.select` with a non-identifier receiver, are **out of scope** for this rule (no diagnostic even if `dependencies` is missing or empty). Declarations with no `ref.watch` (IF stubs, `stateBy`-only, etc.) are skipped. Extra dependency entries are allowed. Severity is WARNING. Each missing in-scope `ref.watch` reports one diagnostic at that location.
+DO NOT for in-scope `ref.watch`: omit `dependencies`, use only `[]`, miss the base provider, or list only the full `.select` expression literal. Chains of two or more `.select`, and `.select` with a non-identifier receiver, are **out of scope** for this rule (no diagnostic even if `dependencies` is missing or empty). Declarations with no `ref.watch` (IF stubs, `stateBy`-only, etc.) are skipped. Extra dependency entries are allowed. Providers with `.autoDispose` / `.family` (and combinations) are also in scope. Severity is WARNING. Each missing in-scope `ref.watch` reports one diagnostic at that location.
 
 BAD:
 

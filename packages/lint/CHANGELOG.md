@@ -1,3 +1,7 @@
+## 0.2.3
+
+- Provider helpers recognize resolved `.autoDispose` / `.family` (and combinations) as `FunctionExpressionInvocation`, so `provider_static_final`, `provider_ref_watch`, and `provider_dependencies` inspect them the same as plain `Provider(...)`.
+
 ## 0.2.2
 
 - `provider_dependencies`: for a single `.select(...)` with an identifier-chain receiver, require the base provider in `dependencies` (not the full `.select` expression). Chains of two or more `.select` and non-identifier receivers remain out of scope.

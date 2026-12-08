@@ -16,93 +16,6 @@ const Set<String> kProviderLikeRootNames = {
   'StateStreamProvider',
 };
 
-/// [expression] が provider-like 呼び出しか（ルート名が [kProviderLikeRootNames]）.
-///
-/// [MethodInvocation] と [InstanceCreationExpression] の両方を対象とする.
-///
-/// Example:
-/// ```dart
-/// isProviderLikeExpression(parseInit('Provider<int>((ref) => 1)')); // true
-/// isProviderLikeExpression(parseInit('const Provider((ref) => 1)')); // true
-/// ```
-@internal
-bool isProviderLikeExpression(Expression? expression) {
-  final root = providerRootNameFromExpression(expression);
-  return root != null && kProviderLikeRootNames.contains(root);
-}
-
-/// provider-like 呼び出しからルート単純名を取る.
-///
-/// [MethodInvocation] / [InstanceCreationExpression] を扱う.
-/// 非対応形は null.
-///
-/// Example:
-/// ```dart
-/// providerRootNameFromExpression(parseInit('Provider<T>((ref) => 1)')); // 'Provider'
-/// providerRootNameFromExpression(parseInit('const Provider((ref) => 1)')); // 'Provider'
-/// ```
-@internal
-String? providerRootNameFromExpression(Expression? expression) {
-  final unwrapped = _unwrapParentheses(expression);
-  if (unwrapped is MethodInvocation) {
-    return providerRootName(unwrapped);
-  }
-  if (unwrapped is InstanceCreationExpression) {
-    return unwrapped.constructorName.type.name.lexeme;
-  }
-  return null;
-}
-
-/// [MethodInvocation] チェーンのルート単純名.
-///
-/// target が [PropertyAccess] / 括弧付きの場合も左端まで辿る.
-///
-/// Example:
-/// ```dart
-/// providerRootName(invocation); // 'Provider' / 'StateStreamProvider'
-/// ```
-@internal
-String? providerRootName(MethodInvocation invocation) {
-  final target = invocation.target;
-  if (target == null) {
-    return invocation.methodName.name;
-  }
-  return _rootNameFromTargetExpression(target);
-}
-
-/// 呼び出しが `.stateBy(...)` で終わるか（create コールバック無し扱い）.
-///
-/// [InstanceCreationExpression] は常に false.
-///
-/// Example:
-/// ```dart
-/// endsWithStateBy(parseInit('StateStreamProvider.autoDispose.stateBy(a, f)')); // true
-/// ```
-@internal
-bool endsWithStateBy(Expression? expression) {
-  final unwrapped = _unwrapParentheses(expression);
-  return unwrapped is MethodInvocation &&
-      unwrapped.methodName.name == 'stateBy';
-}
-
-/// provider-like 呼び出しの [ArgumentList]. 非対応なら null.
-///
-/// Example:
-/// ```dart
-/// providerArgumentList(parseInit('Provider((ref) => 1)'));
-/// ```
-@internal
-ArgumentList? providerArgumentList(Expression? expression) {
-  final unwrapped = _unwrapParentheses(expression);
-  if (unwrapped is MethodInvocation) {
-    return unwrapped.argumentList;
-  }
-  if (unwrapped is InstanceCreationExpression) {
-    return unwrapped.argumentList;
-  }
-  return null;
-}
-
 /// provider-like 呼び出しから create コールバック（最初の位置 FunctionExpression）を取る.
 ///
 /// `.stateBy` 終わり、または該当引数が無ければ null（ルール B/C スキップ）.
@@ -194,6 +107,224 @@ Iterable<MethodInvocation> directRefInvocations(
   }
 }
 
+/// 呼び出しが `.stateBy(...)` で終わるか（create コールバック無し扱い）.
+///
+/// [InstanceCreationExpression] は常に false.
+///
+/// Example:
+/// ```dart
+/// endsWithStateBy(parseInit('StateStreamProvider.autoDispose.stateBy(a, f)')); // true
+/// ```
+@internal
+bool endsWithStateBy(Expression? expression) {
+  final unwrapped = _unwrapParentheses(expression);
+  return unwrapped is MethodInvocation &&
+      unwrapped.methodName.name == 'stateBy';
+}
+
+/// FieldDeclaration の宿主型ノード（`field.parent?.parent`）.
+///
+/// analyzer 14 では Field は ClassBody 等の子、その親が ClassDeclaration 等.
+///
+/// Example:
+/// ```dart
+/// fieldHostDeclaration(field); // ClassDeclaration / MixinDeclaration / ...
+/// ```
+@internal
+AstNode? fieldHostDeclaration(FieldDeclaration field) {
+  return field.parent?.parent;
+}
+
+/// [expression] が SimpleIdentifier / PrefixedIdentifier / 識別子のみの PropertyAccess か.
+///
+/// Example:
+/// ```dart
+/// isIdentifierChainExpression(parseExpr('Other.provider')); // true
+/// isIdentifierChainExpression(parseExpr('foo()')); // false
+/// ```
+@internal
+bool isIdentifierChainExpression(Expression? expression) {
+  final unwrapped = _unwrapParentheses(expression);
+  if (unwrapped == null) {
+    return false;
+  }
+  if (unwrapped is SimpleIdentifier) {
+    return true;
+  }
+  if (unwrapped is PrefixedIdentifier) {
+    return true;
+  }
+  if (unwrapped is PropertyAccess) {
+    return isIdentifierChainExpression(unwrapped.target);
+  }
+  return false;
+}
+
+/// ルール A の適合宿主か（[ClassDeclaration] のみ. mixin class 含む）.
+///
+/// Example:
+/// ```dart
+/// isProviderHostCompatible(classNode); // true
+/// isProviderHostCompatible(mixinNode); // false
+/// ```
+@internal
+bool isProviderHostCompatible(AstNode? host) => host is ClassDeclaration;
+
+/// [expression] が provider-like 呼び出しか（ルート名が [kProviderLikeRootNames]）.
+///
+/// [MethodInvocation] / [InstanceCreationExpression] /
+/// [FunctionExpressionInvocation]（`.autoDispose` / `.family`）を対象とする.
+///
+/// Example:
+/// ```dart
+/// isProviderLikeExpression(parseInit('Provider<int>((ref) => 1)')); // true
+/// isProviderLikeExpression(parseInit('const Provider((ref) => 1)')); // true
+/// ```
+@internal
+bool isProviderLikeExpression(Expression? expression) {
+  final root = providerRootNameFromExpression(expression);
+  return root != null && kProviderLikeRootNames.contains(root);
+}
+
+/// class 系上の `static final` フィールドか.
+///
+/// Example:
+/// ```dart
+/// isStaticFinalField(field); // static final provider = ...
+/// ```
+@internal
+bool isStaticFinalField(FieldDeclaration field) {
+  return field.isStatic && field.fields.isFinal;
+}
+
+/// ルール C: [watchInvocation] が [dependenciesLiterals] に字面一致で含まれるか.
+///
+/// 照合字面は [watchDependencyLiteralForDependencies] の結果.
+/// null（引数無し・検査スキップ）のときは true.
+///
+/// Example:
+/// ```dart
+/// // ref.watch(Other.provider.select((v) => v.x)), deps: [Other.provider]
+/// isWatchListedInDependencies(watch, ['Other.provider']); // true
+/// ```
+@internal
+bool isWatchListedInDependencies(
+  MethodInvocation watchInvocation,
+  List<String> dependenciesLiterals,
+) {
+  final literal = watchDependencyLiteralForDependencies(watchInvocation);
+  if (literal == null) {
+    return true;
+  }
+  return dependenciesLiterals.contains(literal);
+}
+
+/// provider-like 呼び出しの [ArgumentList]. 非対応なら null.
+///
+/// Example:
+/// ```dart
+/// providerArgumentList(parseInit('Provider((ref) => 1)'));
+/// // Resolved: Provider.autoDispose((ref) => 1) → FunctionExpressionInvocation
+/// ```
+@internal
+ArgumentList? providerArgumentList(Expression? expression) {
+  final unwrapped = _unwrapParentheses(expression);
+  if (unwrapped is MethodInvocation) {
+    return unwrapped.argumentList;
+  }
+  if (unwrapped is InstanceCreationExpression) {
+    return unwrapped.argumentList;
+  }
+  if (unwrapped is FunctionExpressionInvocation) {
+    return unwrapped.argumentList;
+  }
+  return null;
+}
+
+/// ルール A: トップレベル変数が provider-like なら違反（報告対象の VariableDeclaration を返す）.
+///
+/// Example:
+/// ```dart
+/// providerLikeVariablesInTopLevel(topLevelDecl);
+/// ```
+@internal
+Iterable<VariableDeclaration> providerLikeVariablesInTopLevel(
+  TopLevelVariableDeclaration declaration,
+) sync* {
+  for (final variable in declaration.variables.variables) {
+    if (isProviderLikeExpression(variable.initializer)) {
+      yield variable;
+    }
+  }
+}
+
+/// ルール A: フィールドが provider-like かつ（宿主非適合 or 非 static final）なら違反変数を返す.
+///
+/// Example:
+/// ```dart
+/// providerLikeViolatingFieldVariables(field);
+/// ```
+@internal
+Iterable<VariableDeclaration> providerLikeViolatingFieldVariables(
+  FieldDeclaration field,
+) sync* {
+  final host = fieldHostDeclaration(field);
+  final hostOk = isProviderHostCompatible(host);
+  final staticFinalOk = isStaticFinalField(field);
+  for (final variable in field.fields.variables) {
+    if (!isProviderLikeExpression(variable.initializer)) {
+      continue;
+    }
+    if (!hostOk || !staticFinalOk) {
+      yield variable;
+    }
+  }
+}
+
+/// [MethodInvocation] チェーンのルート単純名.
+///
+/// target が [PropertyAccess] / 括弧付きの場合も左端まで辿る.
+///
+/// Example:
+/// ```dart
+/// providerRootName(invocation); // 'Provider' / 'StateStreamProvider'
+/// ```
+@internal
+String? providerRootName(MethodInvocation invocation) {
+  final target = invocation.target;
+  if (target == null) {
+    return invocation.methodName.name;
+  }
+  return _rootNameFromTargetExpression(target);
+}
+
+/// provider-like 呼び出しからルート単純名を取る.
+///
+/// [MethodInvocation] / [InstanceCreationExpression] /
+/// [FunctionExpressionInvocation]（`.autoDispose` / `.family` の `call`）を扱う.
+/// 非対応形は null.
+///
+/// Example:
+/// ```dart
+/// providerRootNameFromExpression(parseInit('Provider<T>((ref) => 1)')); // 'Provider'
+/// providerRootNameFromExpression(parseInit('const Provider((ref) => 1)')); // 'Provider'
+/// // Resolved: Provider.autoDispose((ref) => 1) → FunctionExpressionInvocation → 'Provider'
+/// ```
+@internal
+String? providerRootNameFromExpression(Expression? expression) {
+  final unwrapped = _unwrapParentheses(expression);
+  if (unwrapped is MethodInvocation) {
+    return providerRootName(unwrapped);
+  }
+  if (unwrapped is InstanceCreationExpression) {
+    return unwrapped.constructorName.type.name.lexeme;
+  }
+  if (unwrapped is FunctionExpressionInvocation) {
+    return _rootNameFromTargetExpression(unwrapped.function);
+  }
+  return null;
+}
+
 /// [watchInvocation]（`ref.watch(X)`）の第1位置引数の字面. 無ければ null.
 ///
 /// `.select` の有無にかかわらず、引数全体のソース字面を返す（生字面）.
@@ -247,136 +378,32 @@ String? watchDependencyLiteralForDependencies(
   return arg.toSource().trim();
 }
 
-/// [expression] が SimpleIdentifier / PrefixedIdentifier / 識別子のみの PropertyAccess か.
-///
-/// Example:
-/// ```dart
-/// isIdentifierChainExpression(parseExpr('Other.provider')); // true
-/// isIdentifierChainExpression(parseExpr('foo()')); // false
-/// ```
-@internal
-bool isIdentifierChainExpression(Expression? expression) {
-  final unwrapped = _unwrapParentheses(expression);
-  if (unwrapped == null) {
-    return false;
+/// [root] 配下の全 AST 子孫を深さ優先で列挙する.
+Iterable<AstNode> _descendants(AstNode root) sync* {
+  for (final child in root.childEntities) {
+    if (child is AstNode) {
+      yield child;
+      yield* _descendants(child);
+    }
   }
-  if (unwrapped is SimpleIdentifier) {
-    return true;
-  }
-  if (unwrapped is PrefixedIdentifier) {
-    return true;
-  }
-  if (unwrapped is PropertyAccess) {
-    return isIdentifierChainExpression(unwrapped.target);
+}
+
+/// [node] が [create] 配下にあり、途中の別 FunctionExpression に入っていないか.
+bool _isUnderCreateNotNestedFunction(
+  AstNode node,
+  FunctionExpression create,
+) {
+  AstNode? current = node.parent;
+  while (current != null) {
+    if (identical(current, create)) {
+      return true;
+    }
+    if (current is FunctionExpression && !identical(current, create)) {
+      return false;
+    }
+    current = current.parent;
   }
   return false;
-}
-
-/// ルール C: [watchInvocation] が [dependenciesLiterals] に字面一致で含まれるか.
-///
-/// 照合字面は [watchDependencyLiteralForDependencies] の結果.
-/// null（引数無し・検査スキップ）のときは true.
-///
-/// Example:
-/// ```dart
-/// // ref.watch(Other.provider.select((v) => v.x)), deps: [Other.provider]
-/// isWatchListedInDependencies(watch, ['Other.provider']); // true
-/// ```
-@internal
-bool isWatchListedInDependencies(
-  MethodInvocation watchInvocation,
-  List<String> dependenciesLiterals,
-) {
-  final literal = watchDependencyLiteralForDependencies(watchInvocation);
-  if (literal == null) {
-    return true;
-  }
-  return dependenciesLiterals.contains(literal);
-}
-
-/// FieldDeclaration の宿主型ノード（`field.parent?.parent`）.
-///
-/// analyzer 14 では Field は ClassBody 等の子、その親が ClassDeclaration 等.
-///
-/// Example:
-/// ```dart
-/// fieldHostDeclaration(field); // ClassDeclaration / MixinDeclaration / ...
-/// ```
-@internal
-AstNode? fieldHostDeclaration(FieldDeclaration field) {
-  return field.parent?.parent;
-}
-
-/// ルール A の適合宿主か（[ClassDeclaration] のみ. mixin class 含む）.
-///
-/// Example:
-/// ```dart
-/// isProviderHostCompatible(classNode); // true
-/// isProviderHostCompatible(mixinNode); // false
-/// ```
-@internal
-bool isProviderHostCompatible(AstNode? host) => host is ClassDeclaration;
-
-/// class 系上の `static final` フィールドか.
-///
-/// Example:
-/// ```dart
-/// isStaticFinalField(field); // static final provider = ...
-/// ```
-@internal
-bool isStaticFinalField(FieldDeclaration field) {
-  return field.isStatic && field.fields.isFinal;
-}
-
-/// ルール A: トップレベル変数が provider-like なら違反（報告対象の VariableDeclaration を返す）.
-///
-/// Example:
-/// ```dart
-/// providerLikeVariablesInTopLevel(topLevelDecl);
-/// ```
-@internal
-Iterable<VariableDeclaration> providerLikeVariablesInTopLevel(
-  TopLevelVariableDeclaration declaration,
-) sync* {
-  for (final variable in declaration.variables.variables) {
-    if (isProviderLikeExpression(variable.initializer)) {
-      yield variable;
-    }
-  }
-}
-
-/// ルール A: フィールドが provider-like かつ（宿主非適合 or 非 static final）なら違反変数を返す.
-///
-/// Example:
-/// ```dart
-/// providerLikeViolatingFieldVariables(field);
-/// ```
-@internal
-Iterable<VariableDeclaration> providerLikeViolatingFieldVariables(
-  FieldDeclaration field,
-) sync* {
-  final host = fieldHostDeclaration(field);
-  final hostOk = isProviderHostCompatible(host);
-  final staticFinalOk = isStaticFinalField(field);
-  for (final variable in field.fields.variables) {
-    if (!isProviderLikeExpression(variable.initializer)) {
-      continue;
-    }
-    if (!hostOk || !staticFinalOk) {
-      yield variable;
-    }
-  }
-}
-
-/// 括弧を外した式を返す.
-///
-/// [expression] が null なら null.
-Expression? _unwrapParentheses(Expression? expression) {
-  var current = expression;
-  while (current is ParenthesizedExpression) {
-    current = current.expression;
-  }
-  return current;
 }
 
 /// 呼び出し target 式からルート単純名を辿る.
@@ -407,30 +434,13 @@ String? _rootNameFromTargetExpression(Expression target) {
   return null;
 }
 
-/// [node] が [create] 配下にあり、途中の別 FunctionExpression に入っていないか.
-bool _isUnderCreateNotNestedFunction(
-  AstNode node,
-  FunctionExpression create,
-) {
-  AstNode? current = node.parent;
-  while (current != null) {
-    if (identical(current, create)) {
-      return true;
-    }
-    if (current is FunctionExpression && !identical(current, create)) {
-      return false;
-    }
-    current = current.parent;
+/// 括弧を外した式を返す.
+///
+/// [expression] が null なら null.
+Expression? _unwrapParentheses(Expression? expression) {
+  var current = expression;
+  while (current is ParenthesizedExpression) {
+    current = current.expression;
   }
-  return false;
-}
-
-/// [root] 配下の全 AST 子孫を深さ優先で列挙する.
-Iterable<AstNode> _descendants(AstNode root) sync* {
-  for (final child in root.childEntities) {
-    if (child is AstNode) {
-      yield child;
-      yield* _descendants(child);
-    }
-  }
+  return current;
 }

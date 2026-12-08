@@ -6,7 +6,7 @@ Provider 生成コールバック直下では `ref.read` を使わず `ref.watch
 
 DO 依存取得は create コールバック直下で `ref.watch(...)`。
 
-DO NOT 同直下で `ref.read(...)`。ネスト関数内・Widget 側・Provider 生成外は対象外。`.stateBy` のみの宣言は create 無しのため対象外。Severity は WARNING。
+DO NOT 同直下で `ref.read(...)`。ネスト関数内・Widget 側・Provider 生成外は対象外。`.stateBy` のみの宣言は create 無しのため対象外。`.autoDispose` / `.family`（および複合）付き Provider も検査対象。Severity は WARNING。
 
 BAD:
 

@@ -8,7 +8,6 @@
 
 * 診断 `flutter_layered_architecture_lint/provider_static_final` の修正・抑制判断
 
-
 ## 関連アノテーション
 
 * なし（本ルールは annotation 非依存）
@@ -23,6 +22,7 @@
 
 * トップレベルの provider-like 宣言 → WARNING
 * class 系以外の宿主、または非 `static final` の provider-like フィールド → WARNING
+* `.autoDispose` / `.family`（および複合）付き Provider も対象
 
 ## 良い例
 

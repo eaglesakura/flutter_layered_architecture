@@ -8,7 +8,6 @@ Provider 生成コールバック直下の依存取得は `ref.watch` を使う�
 
 * 診断 `flutter_layered_architecture_lint/provider_ref_watch` の修正・抑制判断
 
-
 ## 関連アノテーション
 
 * なし
@@ -21,6 +20,7 @@ Provider 生成コールバック直下の依存取得は `ref.watch` を使う�
 ## ルールが検証すること
 
 * create コールバック直下の `ref.read(...)` → WARNING
+* `.autoDispose` / `.family`（および複合）付き Provider も対象
 * ネスト関数内・`.stateBy` のみ（create 無し）は対象外
 
 ## 良い例
