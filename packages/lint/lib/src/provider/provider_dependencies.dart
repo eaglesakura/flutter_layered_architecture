@@ -31,7 +31,8 @@ final class ProviderDependencies extends AnalysisRule {
         name: 'provider_dependencies',
         description:
             'Each ref.watch argument in a Provider create callback must appear '
-            'in the dependencies list (literal match).',
+            'in the dependencies list (base provider for a single .select; '
+            'literal match otherwise).',
       );
 
   @override
