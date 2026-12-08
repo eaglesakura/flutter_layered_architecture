@@ -30,10 +30,15 @@ jobs:
           echo "yq version: $(yq --version)"
 
       # workspace と workspace 外 packages/lint の依存を解決する
-      # lint は pubspec_overrides.yaml で未公開 annotations を path 解決する
+      # lint は未公開 annotations を path 解決（pubspec_overrides はローカル専用のため CI で生成）
       - name: pub get
         run: |
           flutter pub get
+          cat > packages/lint/pubspec_overrides.yaml <<'EOF'
+          dependency_overrides:
+            flutter_layered_architecture_annotations:
+              path: ../annotations
+          EOF
           (cd packages/lint && dart pub get)
 
       # formatter チェック（差分があれば fail）
