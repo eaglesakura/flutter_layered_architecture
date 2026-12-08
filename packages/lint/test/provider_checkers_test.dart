@@ -223,6 +223,298 @@ final x = Provider((ref) {
     });
   });
 
+  group('watchDependencyLiteralForDependencies', () {
+    test('1段 select Prefixed → ベース字面', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(Other.provider.select((v) => v.x))),
+  dependencies: [Other.provider],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(watchDependencyLiteralForDependencies(watch), 'Other.provider');
+    });
+
+    test('1段 select SimpleIdentifier → ベース字面', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(exampleProvider.select((v) => v.x))),
+  dependencies: [exampleProvider],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(watchDependencyLiteralForDependencies(watch), 'exampleProvider');
+    });
+
+    test('2段 select → null（スキップ）', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(Other.provider.select((v) => v.a).select((a) => a.b))),
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(watchDependencyLiteralForDependencies(watch), isNull);
+    });
+
+    test('非識別子レシーバ 1段 select → null（スキップ）', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(transform(Other.provider).select((v) => v.x))),
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(watchDependencyLiteralForDependencies(watch), isNull);
+    });
+
+    test('非 select → 全体字面', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(Other.provider)),
+  dependencies: [Other.provider],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(watchDependencyLiteralForDependencies(watch), 'Other.provider');
+    });
+  });
+
+  group('isIdentifierChainExpression（select レシーバ経由）', () {
+    test('PropertyAccess Foo.bar.baz.select のベース字面', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(Foo.bar.baz.select((v) => v.x))),
+  dependencies: [Foo.bar.baz],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(watchDependencyLiteralForDependencies(watch), 'Foo.bar.baz');
+      expect(isWatchListedInDependencies(watch, ['Foo.bar.baz']), isTrue);
+    });
+  });
+
+  group('isWatchListedInDependencies（select）', () {
+    test('select SimpleIdentifier 適合', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(exampleProvider.select((v) => v.x))),
+  dependencies: [exampleProvider],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(
+        isWatchListedInDependencies(watch, dependenciesLiteralsOf(init)),
+        isTrue,
+      );
+    });
+
+    test('select Prefixed 適合', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(Other.provider.select((v) => v.x))),
+  dependencies: [Other.provider],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(
+        isWatchListedInDependencies(watch, dependenciesLiteralsOf(init)),
+        isTrue,
+      );
+    });
+
+    test('select Prefixed 欠落', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(Other.provider.select((v) => v.x))),
+  dependencies: [],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(
+        isWatchListedInDependencies(watch, dependenciesLiteralsOf(init)),
+        isFalse,
+      );
+    });
+
+    test('select 全体字面のみは欠落', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(Other.provider.select((v) => v.x))),
+  dependencies: [Other.provider.select((v) => v.x)],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(
+        isWatchListedInDependencies(watch, dependenciesLiteralsOf(init)),
+        isFalse,
+      );
+    });
+
+    test('select 別 Provider のみは欠落', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(Other.provider.select((v) => v.x))),
+  dependencies: [Unrelated.provider],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(
+        isWatchListedInDependencies(watch, dependenciesLiteralsOf(init)),
+        isFalse,
+      );
+    });
+
+    test('括弧付き select 適合', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch((Other.provider).select((v) => v.x))),
+  dependencies: [Other.provider],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(
+        isWatchListedInDependencies(watch, dependenciesLiteralsOf(init)),
+        isTrue,
+      );
+    });
+
+    test('括弧付き select 欠落', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch((Other.provider).select((v) => v.x))),
+  dependencies: [],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(
+        isWatchListedInDependencies(watch, dependenciesLiteralsOf(init)),
+        isFalse,
+      );
+    });
+
+    test('PropertyAccess select 欠落', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(Foo.bar.baz.select((v) => v.x))),
+  dependencies: [],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(
+        isWatchListedInDependencies(watch, dependenciesLiteralsOf(init)),
+        isFalse,
+      );
+    });
+
+    test('2段 select は deps 空でも true（スキップ）', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(Other.provider.select((v) => v.a).select((a) => a.b))),
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(isWatchListedInDependencies(watch, const []), isTrue);
+    });
+
+    test('複数 watch 混在（通常適合 + select 欠落）', () {
+      final init = topLevelInitializer('''
+final x = Provider((ref) {
+  final a = ref.watch(A.provider);
+  final b = ref.watch(B.provider.select((v) => v.x));
+  return Impl(a, b);
+}, dependencies: [A.provider]);
+''');
+      final deps = dependenciesLiteralsOf(init);
+      final watches = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).toList();
+      expect(watches.length, 2);
+      expect(isWatchListedInDependencies(watches[0], deps), isTrue);
+      expect(isWatchListedInDependencies(watches[1], deps), isFalse);
+    });
+
+    test('余分 deps + select 適合', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(Other.provider.select((v) => v.x))),
+  dependencies: [Other.provider, Extra.provider],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(
+        isWatchListedInDependencies(watch, dependenciesLiteralsOf(init)),
+        isTrue,
+      );
+    });
+  });
+
+  group('refWatchArgumentLiteral（select 回帰）', () {
+    test('select 付きでも全体字面', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(Other.provider.select((v) => v.x))),
+  dependencies: [Other.provider],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(
+        refWatchArgumentLiteral(watch),
+        'Other.provider.select((v) => v.x)',
+      );
+    });
+  });
+
   group('ルール A helpers', () {
     test('トップレベル provider-like', () {
       final unit = parseString(
