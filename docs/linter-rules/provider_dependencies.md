@@ -1,12 +1,13 @@
 # provider_dependencies
 
-List every `ref.watch(X)` argument from the create callback in `dependencies` with a literal source match.
+List every direct `ref.watch` in the create callback in the same Provider's `dependencies`.
+Normally this is a literal match on the first argument's source (`toSource().trim()`). For exactly one `.select(...)` with an identifier-chain receiver, match the **base Provider** literal instead.
 
 ## Details
 
-DO include each watched reference in `dependencies: [...]` (`toSource().trim()` match).
+DO include `P` in `dependencies` for `ref.watch(P)`. For `ref.watch(P.select(...))` (single `.select`, identifier-chain receiver), include `P`.
 
-DO NOT omit `dependencies`, use only `[]`, or drop some entries. Declarations with no `ref.watch` (IF stubs, `stateBy`-only, etc.) are skipped. Extra dependency entries are allowed. Severity is WARNING. Each missing watch reports one diagnostic.
+DO NOT for in-scope `ref.watch`: omit `dependencies`, use only `[]`, miss the base provider, or list only the full `.select` expression literal. Chains of two or more `.select`, and `.select` with a non-identifier receiver, are **out of scope** for this rule (no diagnostic even if `dependencies` is missing or empty). Declarations with no `ref.watch` (IF stubs, `stateBy`-only, etc.) are skipped. Extra dependency entries are allowed. Severity is WARNING. Each missing in-scope `ref.watch` reports one diagnostic at that location.
 
 BAD:
 
@@ -21,6 +22,17 @@ GOOD:
 ```dart
 static final provider = Provider<AddTodoUsecaseImpl>(
   (ref) => AddTodoUsecaseImpl(ref.watch(TodoRepository.provider)),
+  dependencies: [TodoRepository.provider],
+);
+```
+
+GOOD (single `.select`):
+
+```dart
+static final provider = Provider<AddTodoUsecaseImpl>(
+  (ref) => AddTodoUsecaseImpl(
+    ref.watch(TodoRepository.provider.select((r) => r)),
+  ),
   dependencies: [TodoRepository.provider],
 );
 ```
