@@ -73,7 +73,7 @@ $fieldSource
 ''');
     final classDecl = result.unit.declarations
         .whereType<ClassDeclaration>()
-          .singleWhere((d) => d.namePart.typeName.lexeme == 'Sample');
+        .singleWhere((d) => d.namePart.typeName.lexeme == 'Sample');
     final field = classDecl.body.members.whereType<FieldDeclaration>().single;
     return field.fields.variables.single.initializer!;
   }
@@ -155,7 +155,10 @@ $fieldSource
       expect(providerRootNameFromExpression(init), 'Provider');
       expect(createCallbackOfProviderLike(init), isNotNull);
       expect(
-        directRefInvocations(createCallbackOfProviderLike(init)!, 'watch').length,
+        directRefInvocations(
+          createCallbackOfProviderLike(init)!,
+          'watch',
+        ).length,
         1,
       );
     });
