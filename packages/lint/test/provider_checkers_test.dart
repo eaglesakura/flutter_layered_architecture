@@ -49,6 +49,35 @@ void main() {
       expect(providerRootNameFromExpression(init), 'Provider');
     });
 
+    test('Provider.family / autoDispose / 複合', () {
+      const cases = <(String, String)>[
+        ('Provider.autoDispose', 'Provider'),
+        ('Provider.family', 'Provider'),
+        ('Provider.autoDispose.family', 'Provider'),
+        ('Provider.family.autoDispose', 'Provider'),
+        ('FutureProvider.family', 'FutureProvider'),
+        ('Provider.autoDispose<int>', 'Provider'),
+        ('Provider.family<int, String>', 'Provider'),
+        ('Provider.autoDispose.family<int, String>', 'Provider'),
+        ('Provider.family.autoDispose<int, String>', 'Provider'),
+      ];
+      for (final (prefix, root) in cases) {
+        final hasFamily = prefix.contains('family');
+        final create = hasFamily ? '(ref, id) => 1' : '(ref) => 1';
+        final init = topLevelInitializer('final x = $prefix($create);');
+        expect(
+          isProviderLikeExpression(init),
+          isTrue,
+          reason: prefix,
+        );
+        expect(
+          providerRootNameFromExpression(init),
+          root,
+          reason: prefix,
+        );
+      }
+    });
+
     test('StateStreamProvider.autoDispose.stateBy', () {
       final init = topLevelInitializer(
         'final x = StateStreamProvider.autoDispose.stateBy(a, (vm) => vm.e);',
@@ -90,6 +119,27 @@ void main() {
     test('Provider create あり', () {
       final init = topLevelInitializer('final x = Provider((ref) => 1);');
       expect(createCallbackOfProviderLike(init), isNotNull);
+    });
+
+    test('family / autoDispose / 複合でも create あり', () {
+      const prefixes = [
+        'Provider.autoDispose',
+        'Provider.family',
+        'Provider.autoDispose.family',
+        'Provider.family.autoDispose',
+        'Provider.family<int, String>',
+        'Provider.autoDispose.family<int, String>',
+      ];
+      for (final prefix in prefixes) {
+        final hasFamily = prefix.contains('family');
+        final create = hasFamily ? '(ref, id) => 1' : '(ref) => 1';
+        final init = topLevelInitializer('final x = $prefix($create);');
+        expect(
+          createCallbackOfProviderLike(init),
+          isNotNull,
+          reason: prefix,
+        );
+      }
     });
 
     test('stateBy は create 無し', () {
@@ -157,6 +207,46 @@ final x = Provider((ref) {
       final watches = directRefInvocations(create, 'watch').toList();
       expect(watches.length, 1);
       expect(refWatchArgumentLiteral(watches.single), 'Other.provider');
+    });
+
+    test('family / autoDispose / 複合でも create 直下の ref.read を検出', () {
+      const cases = <(String, String)>[
+        (
+          'Provider.autoDispose',
+          'final x = Provider.autoDispose((ref) => Impl(ref.read(Other.provider)));',
+        ),
+        (
+          'Provider.family',
+          'final x = Provider.family((ref, id) => Impl(ref.read(Other.provider)));',
+        ),
+        (
+          'Provider.autoDispose.family',
+          'final x = Provider.autoDispose.family((ref, id) => Impl(ref.read(Other.provider)));',
+        ),
+        (
+          'Provider.family.autoDispose',
+          'final x = Provider.family.autoDispose((ref, id) => Impl(ref.read(Other.provider)));',
+        ),
+        (
+          'Provider.autoDispose.family 型引数付き',
+          'final x = Provider.autoDispose.family<int, String>((ref, id) => Impl(ref.read(Other.provider)));',
+        ),
+        (
+          'FutureProvider.family',
+          'final x = FutureProvider.family((ref, id) async => Impl(ref.read(Other.provider)));',
+        ),
+      ];
+      for (final (label, source) in cases) {
+        final init = topLevelInitializer(source);
+        expect(isProviderLikeExpression(init), isTrue, reason: label);
+        final create = createCallbackOfProviderLike(init);
+        expect(create, isNotNull, reason: label);
+        expect(
+          directRefInvocations(create!, 'read').length,
+          1,
+          reason: label,
+        );
+      }
     });
   });
 
@@ -599,13 +689,6 @@ abstract interface class TodoRepository {
   });
 }
 
-/// トップレベル変数の初期化子式を返す.
-Expression topLevelInitializer(String content) {
-  final unit = parseString(content: content).unit;
-  final top = unit.declarations.whereType<TopLevelVariableDeclaration>().single;
-  return top.variables.variables.single.initializer!;
-}
-
 /// ソース先頭の FieldDeclaration を返す.
 FieldDeclaration fieldOf(String content) {
   final unit = parseString(content: content).unit;
@@ -628,4 +711,11 @@ FieldDeclaration fieldOf(String content) {
     }
   }
   throw StateError('No FieldDeclaration');
+}
+
+/// トップレベル変数の初期化子式を返す.
+Expression topLevelInitializer(String content) {
+  final unit = parseString(content: content).unit;
+  final top = unit.declarations.whereType<TopLevelVariableDeclaration>().single;
+  return top.variables.variables.single.initializer!;
 }
