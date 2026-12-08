@@ -8,6 +8,7 @@ environment:
 
 workspace:
   - packages/annotations
+  - packages/lint
   - example/app
   - example/foundation/dependency_injection
   - example/domain/todo
