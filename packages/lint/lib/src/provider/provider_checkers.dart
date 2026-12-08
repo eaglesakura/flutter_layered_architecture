@@ -196,9 +196,11 @@ Iterable<MethodInvocation> directRefInvocations(
 
 /// [watchInvocation]（`ref.watch(X)`）の第1位置引数の字面. 無ければ null.
 ///
+/// `.select` の有無にかかわらず、引数全体のソース字面を返す（生字面）.
+///
 /// Example:
 /// ```dart
-/// refWatchArgumentLiteral(watchNode); // 'TodoRepository.provider'
+/// refWatchArgumentLiteral(watchNode); // 'Other.provider.select((v) => v.x)'
 /// ```
 @internal
 String? refWatchArgumentLiteral(MethodInvocation watchInvocation) {
@@ -209,18 +211,83 @@ String? refWatchArgumentLiteral(MethodInvocation watchInvocation) {
   return arguments.first.argumentExpression.toSource().trim();
 }
 
-/// ルール C: [watchInvocation] が [dependenciesLiterals] に字面一致で含まれるか.
+/// [watchInvocation] を `dependencies` 照合するときの字面.
+///
+/// ちょうど 1 段の `.select` かつレシーバが識別子連鎖ならレシーバ字面.
+/// 2 段以上の `.select` 連鎖、または非識別子レシーバの `.select` は null（検査スキップ）.
+/// それ以外は第1引数全体の字面.
 ///
 /// Example:
 /// ```dart
-/// isWatchListedInDependencies(watch, ['TodoRepository.provider']); // true
+/// // ref.watch(Other.provider.select((v) => v.x))
+/// watchDependencyLiteralForDependencies(watch); // 'Other.provider'
+/// // ref.watch(Other.provider.select((v) => v.a).select((a) => a.b))
+/// watchDependencyLiteralForDependencies(watch); // null（スキップ）
+/// ```
+@internal
+String? watchDependencyLiteralForDependencies(
+  MethodInvocation watchInvocation,
+) {
+  final arguments = watchInvocation.argumentList.arguments;
+  if (arguments.isEmpty) {
+    return null;
+  }
+  final arg = arguments.first.argumentExpression;
+  final unwrapped = _unwrapParentheses(arg);
+  if (unwrapped is MethodInvocation && unwrapped.methodName.name == 'select') {
+    final receiver = _unwrapParentheses(unwrapped.target);
+    if (receiver is MethodInvocation && receiver.methodName.name == 'select') {
+      return null;
+    }
+    if (isIdentifierChainExpression(receiver)) {
+      return receiver!.toSource().trim();
+    }
+    return null;
+  }
+  return arg.toSource().trim();
+}
+
+/// [expression] が SimpleIdentifier / PrefixedIdentifier / 識別子のみの PropertyAccess か.
+///
+/// Example:
+/// ```dart
+/// isIdentifierChainExpression(parseExpr('Other.provider')); // true
+/// isIdentifierChainExpression(parseExpr('foo()')); // false
+/// ```
+@internal
+bool isIdentifierChainExpression(Expression? expression) {
+  final unwrapped = _unwrapParentheses(expression);
+  if (unwrapped == null) {
+    return false;
+  }
+  if (unwrapped is SimpleIdentifier) {
+    return true;
+  }
+  if (unwrapped is PrefixedIdentifier) {
+    return true;
+  }
+  if (unwrapped is PropertyAccess) {
+    return isIdentifierChainExpression(unwrapped.target);
+  }
+  return false;
+}
+
+/// ルール C: [watchInvocation] が [dependenciesLiterals] に字面一致で含まれるか.
+///
+/// 照合字面は [watchDependencyLiteralForDependencies] の結果.
+/// null（引数無し・検査スキップ）のときは true.
+///
+/// Example:
+/// ```dart
+/// // ref.watch(Other.provider.select((v) => v.x)), deps: [Other.provider]
+/// isWatchListedInDependencies(watch, ['Other.provider']); // true
 /// ```
 @internal
 bool isWatchListedInDependencies(
   MethodInvocation watchInvocation,
   List<String> dependenciesLiterals,
 ) {
-  final literal = refWatchArgumentLiteral(watchInvocation);
+  final literal = watchDependencyLiteralForDependencies(watchInvocation);
   if (literal == null) {
     return true;
   }
