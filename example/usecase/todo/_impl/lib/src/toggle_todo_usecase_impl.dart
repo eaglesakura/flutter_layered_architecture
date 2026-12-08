@@ -7,7 +7,9 @@ import 'package:usecase_todo/usecase_todo.dart';
 final class ToggleTodoUsecaseImpl implements ToggleTodoUsecase {
   /// Provides [ToggleTodoUsecaseImpl].
   static final provider = Provider<ToggleTodoUsecaseImpl>(
-    (ref) => ToggleTodoUsecaseImpl(ref.watch(TodoRepository.provider)),
+    (ref) => ToggleTodoUsecaseImpl(
+      ref.watch(TodoRepository.provider.select((repository) => repository)),
+    ),
     dependencies: [TodoRepository.provider],
   );
 
