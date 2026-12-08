@@ -1,3 +1,7 @@
+## 0.2.2
+
+- `provider_dependencies`: for a single `.select(...)` with an identifier-chain receiver, require the base provider in `dependencies` (not the full `.select` expression). Chains of two or more `.select` and non-identifier receivers remain out of scope.
+
 ## 0.2.1
 
 - Align `test` with Flutter SDK-pinned `test_api` and resolve as a dart workspace package.
