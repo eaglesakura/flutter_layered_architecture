@@ -4,7 +4,7 @@
 
 ## Details
 
-DO Provider / FutureProvider / StreamProvider / StateNotifierProvider / NotifierProvider / AsyncNotifierProvider / StreamNotifierProvider / StateStreamProvider（および `.autoDispose` / `.stateBy`）を、`class` / `final class` / `abstract class` / `abstract interface class` / `mixin class` の `static final` に所属させる。
+DO Provider / FutureProvider / StreamProvider / StateNotifierProvider / NotifierProvider / AsyncNotifierProvider / StreamNotifierProvider / StateStreamProvider（および `.autoDispose` / `.family` / `.stateBy`）を、`class` / `final class` / `abstract class` / `abstract interface class` / `mixin class` の `static final` に所属させる。
 
 DO NOT ライブラリのトップレベルに置く。`mixin` / `enum` / `extension` / `extension type` のメンバにも置かない。メソッド内ローカル変数は対象外。Severity は WARNING。
 

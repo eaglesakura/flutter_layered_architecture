@@ -41,15 +41,18 @@ void main() {
       expect(dependenciesLiteralsOf(init), isEmpty);
     });
 
-    test('Provider.autoDispose 型引数付き', () {
+    // 未解決 parseString では .autoDispose / .family が MethodInvocation になる。
+    // 実 Analyzer（FEI）の回帰は provider_checkers_resolved_test.dart を参照。
+    test('構文パス: Provider.autoDispose 型引数付き（MethodInvocation）', () {
       final init = topLevelInitializer(
         'final x = Provider.autoDispose<int>((ref) => 1);',
       );
+      expect(init, isA<MethodInvocation>());
       expect(isProviderLikeExpression(init), isTrue);
       expect(providerRootNameFromExpression(init), 'Provider');
     });
 
-    test('Provider.family / autoDispose / 複合', () {
+    test('構文パス: Provider.family / autoDispose / 複合（MethodInvocation）', () {
       const cases = <(String, String)>[
         ('Provider.autoDispose', 'Provider'),
         ('Provider.family', 'Provider'),
@@ -65,6 +68,7 @@ void main() {
         final hasFamily = prefix.contains('family');
         final create = hasFamily ? '(ref, id) => 1' : '(ref) => 1';
         final init = topLevelInitializer('final x = $prefix($create);');
+        expect(init, isA<MethodInvocation>(), reason: prefix);
         expect(
           isProviderLikeExpression(init),
           isTrue,
@@ -121,7 +125,7 @@ void main() {
       expect(createCallbackOfProviderLike(init), isNotNull);
     });
 
-    test('family / autoDispose / 複合でも create あり', () {
+    test('構文パス: family / autoDispose / 複合でも create あり', () {
       const prefixes = [
         'Provider.autoDispose',
         'Provider.family',
@@ -209,7 +213,7 @@ final x = Provider((ref) {
       expect(refWatchArgumentLiteral(watches.single), 'Other.provider');
     });
 
-    test('family / autoDispose / 複合でも create 直下の ref.read を検出', () {
+    test('構文パス: family / autoDispose / 複合でも create 直下の ref.read を検出', () {
       const cases = <(String, String)>[
         (
           'Provider.autoDispose',

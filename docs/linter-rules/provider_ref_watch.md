@@ -6,7 +6,7 @@ Prefer `ref.watch` over `ref.read` in Provider create callbacks.
 
 DO obtain dependencies with `ref.watch(...)` at the create callback surface.
 
-DO NOT use `ref.read(...)` at that surface. Nested functions, Widget code, and non-Provider creation sites are out of scope. Declarations that end with `.stateBy` have no create callback and are skipped. Severity is WARNING.
+DO NOT use `ref.read(...)` at that surface. Nested functions, Widget code, and non-Provider creation sites are out of scope. Declarations that end with `.stateBy` have no create callback and are skipped. Providers with `.autoDispose` / `.family` (and combinations) are also in scope. Severity is WARNING.
 
 BAD:
 

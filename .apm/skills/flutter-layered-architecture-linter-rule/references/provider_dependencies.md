@@ -25,6 +25,7 @@ create コールバック直下で `ref.watch` した参照は、同じ Provider
 
 * 直下 `ref.watch(P)` があるのに `dependencies` に `P` 字面が無い → WARNING（各 watch 1 件）
 * 直下 `ref.watch(P.select(...))`（1 段・識別子連鎖レシーバ）があるのにベース `P` が無い → WARNING
+* `.autoDispose` / `.family`（および複合）付き Provider も対象
 * `ref.watch` が 0 件 → 検査しない
 * 2 段以上の `.select` 連鎖、非識別子レシーバの `.select` → 本ルール未検査（deps 欠落でも本診断は出ない）
 

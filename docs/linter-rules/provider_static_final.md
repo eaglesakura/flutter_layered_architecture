@@ -4,7 +4,7 @@ Keep inspected Provider declarations as `static final` members of a class-like t
 
 ## Details
 
-DO place Provider / FutureProvider / StreamProvider / StateNotifierProvider / NotifierProvider / AsyncNotifierProvider / StreamNotifierProvider / StateStreamProvider (including `.autoDispose` / `.stateBy`) on `class` / `final class` / `abstract class` / `abstract interface class` / `mixin class` as `static final`.
+DO place Provider / FutureProvider / StreamProvider / StateNotifierProvider / NotifierProvider / AsyncNotifierProvider / StreamNotifierProvider / StateStreamProvider (including `.autoDispose` / `.family` / `.stateBy`) on `class` / `final class` / `abstract class` / `abstract interface class` / `mixin class` as `static final`.
 
 DO NOT declare them at library top level, or as members of `mixin` / `enum` / `extension` / `extension type`. Local variables inside methods are out of scope. Severity is WARNING.
 

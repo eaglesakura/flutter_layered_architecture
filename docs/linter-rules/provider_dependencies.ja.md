@@ -7,7 +7,7 @@ create コールバック直下で `ref.watch` した参照は、同じ Provider
 
 DO `ref.watch(P)` なら `dependencies` に `P` を含める。`ref.watch(P.select(...))`（1 段・識別子連鎖レシーバ）なら `P` を含める。
 
-DO NOT 検査対象の `ref.watch` について `dependencies` 省略・`[]`・ベース欠落・select 全体字面のみの列挙。2 段以上の `.select` 連鎖、および非識別子レシーバの `.select` は **本ルール未検査**（deps 欠落でも本診断は出ない）。`ref.watch` が無い宣言（IF stub、`stateBy` のみ等）は検査しない。余分なエントリは許容。Severity は WARNING。複数欠落は各検査対象 `ref.watch` 位置に 1 件。
+DO NOT 検査対象の `ref.watch` について `dependencies` 省略・`[]`・ベース欠落・select 全体字面のみの列挙。2 段以上の `.select` 連鎖、および非識別子レシーバの `.select` は **本ルール未検査**（deps 欠落でも本診断は出ない）。`ref.watch` が無い宣言（IF stub、`stateBy` のみ等）は検査しない。余分なエントリは許容。`.autoDispose` / `.family`（および複合）付き Provider も検査対象。Severity は WARNING。複数欠落は各検査対象 `ref.watch` 位置に 1 件。
 
 BAD:
 
