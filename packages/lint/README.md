@@ -125,7 +125,7 @@ cd packages/lint && dart run test/public_api_checkers_test.dart
 | --- | --- |
 | `provider_static_final` | Provider-like declarations must be `static final` on a class-like type (not top-level) |
 | `provider_ref_watch` | Prefer `ref.watch` over `ref.read` inside Provider create callbacks |
-| `provider_dependencies` | Each `ref.watch` argument in create must appear in `dependencies` (literal match; extras allowed; no watches → skip) |
+| `provider_dependencies` | Each `ref.watch` argument in create must appear in `dependencies` (base provider for a single `.select`; family itself for `family(id)` / `family.call(id)`; literal match otherwise; extras allowed; no watches → skip) |
 
 Helper unit test:
 

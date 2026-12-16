@@ -32,6 +32,7 @@ final class ProviderDependencies extends AnalysisRule {
         description:
             'Each ref.watch argument in a Provider create callback must appear '
             'in the dependencies list (base provider for a single .select; '
+            'family itself for family(id) / family.call(id); '
             'literal match otherwise).',
       );
 

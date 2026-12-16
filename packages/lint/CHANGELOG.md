@@ -1,3 +1,7 @@
+## 0.2.4
+
+- `provider_dependencies`: for `ref.watch(family(id))` and `ref.watch(family.call(id))` with an identifier-chain family, require the family itself in `dependencies` (not the invocation literal). `family(id).select(...)` remains out of scope, same as other non-identifier `.select` receivers.
+
 ## 0.2.3
 
 - Provider helpers recognize resolved `.autoDispose` / `.family` (and combinations) as `FunctionExpressionInvocation`, so `provider_static_final`, `provider_ref_watch`, and `provider_dependencies` inspect them the same as plain `Provider(...)`.
