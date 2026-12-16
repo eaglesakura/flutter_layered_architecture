@@ -68,7 +68,8 @@ builder.inject(AddTodoUsecase.provider, AddTodoUsecaseImpl.provider);
 * 生成コールバック直下の依存取得は **`ref.watch`**（lint: `provider_ref_watch`）
 * `ref.watch(P)` した参照は **`dependencies` に `P` を字面どおり列挙**（lint: `provider_dependencies`）
 * `ref.watch(P.select(...))`（ちょうど 1 段・識別子連鎖レシーバ）なら `dependencies` に **ベース `P`** を列挙する
-* 2 段以上の `.select` 連鎖、および非識別子レシーバの `.select` は `provider_dependencies` **未検査**
+* `ref.watch(F(id))` / `ref.watch(F.call(id))`（`F` が識別子連鎖）なら `dependencies` に **family 本体 `F`** を列挙する
+* 2 段以上の `.select` 連鎖、および非識別子レシーバの `.select`（`family(id).select(...)` を含む）は `provider_dependencies` **未検査**
 * `ref.watch` が無い宣言（IF stub、`StateStreamProvider...stateBy` のみ等）では `dependencies` を強制しない
 
 ### DO NOT
@@ -78,4 +79,4 @@ builder.inject(AddTodoUsecase.provider, AddTodoUsecaseImpl.provider);
 * 実装 Provider だけを公開して IF stub を省略する（上位が実装型に縛られる）
 * トップレベルに Provider を置く
 * create 直下で `ref.read` により依存を取る
-* 検査対象の `ref.watch(X)`（1 段 `.select` 時のベースを含む）があるのに `dependencies` からそれを省略する
+* 検査対象の `ref.watch(X)`（1 段 `.select` 時のベース、family 呼び出し時の family 本体を含む）があるのに `dependencies` からそれを省略する

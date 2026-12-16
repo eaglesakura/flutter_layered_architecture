@@ -385,6 +385,89 @@ final x = Provider(
       ).single;
       expect(watchDependencyLiteralForDependencies(watch), 'Other.provider');
     });
+
+    test('family SimpleIdentifier → family 本体字面', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(_family(id))),
+  dependencies: [_family],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(watchDependencyLiteralForDependencies(watch), '_family');
+    });
+
+    test('family Prefixed → family 本体字面', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(Other.family(id))),
+  dependencies: [Other.family],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(watchDependencyLiteralForDependencies(watch), 'Other.family');
+    });
+
+    test('family PropertyAccess → family 本体字面', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(Foo.bar.family(id))),
+  dependencies: [Foo.bar.family],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(watchDependencyLiteralForDependencies(watch), 'Foo.bar.family');
+    });
+
+    test('括弧付き family → family 本体字面', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch((_family)(id))),
+  dependencies: [_family],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(watchDependencyLiteralForDependencies(watch), '_family');
+    });
+
+    test('family.call → family 本体字面', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(_family.call(id))),
+  dependencies: [_family],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(watchDependencyLiteralForDependencies(watch), '_family');
+    });
+
+    test('family + select → null（スキップ）', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(_family(id).select((v) => v.x))),
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(watchDependencyLiteralForDependencies(watch), isNull);
+    });
   });
 
   group('isIdentifierChainExpression（select レシーバ経由）', () {
@@ -587,6 +670,140 @@ final x = Provider(
         isWatchListedInDependencies(watch, dependenciesLiteralsOf(init)),
         isTrue,
       );
+    });
+  });
+
+  group('isWatchListedInDependencies（family）', () {
+    test('family SimpleIdentifier 適合', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(_family(id))),
+  dependencies: [_family],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(
+        isWatchListedInDependencies(watch, dependenciesLiteralsOf(init)),
+        isTrue,
+      );
+    });
+
+    test('family Prefixed 適合', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(Other.family(id))),
+  dependencies: [Other.family],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(
+        isWatchListedInDependencies(watch, dependenciesLiteralsOf(init)),
+        isTrue,
+      );
+    });
+
+    test('family PropertyAccess 適合', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(Foo.bar.family(id))),
+  dependencies: [Foo.bar.family],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(
+        isWatchListedInDependencies(watch, dependenciesLiteralsOf(init)),
+        isTrue,
+      );
+    });
+
+    test('括弧付き family 適合', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch((_family)(id))),
+  dependencies: [_family],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(
+        isWatchListedInDependencies(watch, dependenciesLiteralsOf(init)),
+        isTrue,
+      );
+    });
+
+    test('family.call 適合', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(_family.call(id))),
+  dependencies: [_family],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(
+        isWatchListedInDependencies(watch, dependenciesLiteralsOf(init)),
+        isTrue,
+      );
+    });
+
+    test('family 本体欠落', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(_family(id))),
+  dependencies: [],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(
+        isWatchListedInDependencies(watch, dependenciesLiteralsOf(init)),
+        isFalse,
+      );
+    });
+
+    test('family 呼び出し全体字面のみは欠落', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(_family(id))),
+  dependencies: [_family(id)],
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(
+        isWatchListedInDependencies(watch, dependenciesLiteralsOf(init)),
+        isFalse,
+      );
+    });
+
+    test('family + select は deps 空でも true（スキップ）', () {
+      final init = topLevelInitializer('''
+final x = Provider(
+  (ref) => Impl(ref.watch(_family(id).select((v) => v.x))),
+);
+''');
+      final watch = directRefInvocations(
+        createCallbackOfProviderLike(init)!,
+        'watch',
+      ).single;
+      expect(isWatchListedInDependencies(watch, const []), isTrue);
     });
   });
 

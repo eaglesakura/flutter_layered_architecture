@@ -346,12 +346,15 @@ String? refWatchArgumentLiteral(MethodInvocation watchInvocation) {
 ///
 /// ちょうど 1 段の `.select` かつレシーバが識別子連鎖ならレシーバ字面.
 /// 2 段以上の `.select` 連鎖、または非識別子レシーバの `.select` は null（検査スキップ）.
+/// family 呼び出し（識別子連鎖の `family(id)` / `family.call(id)`）は family 本体字面.
 /// それ以外は第1引数全体の字面.
 ///
 /// Example:
 /// ```dart
 /// // ref.watch(Other.provider.select((v) => v.x))
 /// watchDependencyLiteralForDependencies(watch); // 'Other.provider'
+/// // ref.watch(_family(id))
+/// watchDependencyLiteralForDependencies(watch); // '_family'
 /// // ref.watch(Other.provider.select((v) => v.a).select((a) => a.b))
 /// watchDependencyLiteralForDependencies(watch); // null（スキップ）
 /// ```
@@ -375,7 +378,57 @@ String? watchDependencyLiteralForDependencies(
     }
     return null;
   }
+  final familyLiteral = familyInvocationBaseLiteral(unwrapped);
+  if (familyLiteral != null) {
+    return familyLiteral;
+  }
   return arg.toSource().trim();
+}
+
+/// family 呼び出し（`family(id)` / `family.call(id)`）から family 本体の字面を取る.
+///
+/// 呼び出し先が識別子連鎖のときだけ返す。非対応形は null（呼び出し側は全体字面へ戻す）.
+///
+/// Example:
+/// ```dart
+/// familyInvocationBaseLiteral(parseExpr('_family(id)')); // '_family'
+/// familyInvocationBaseLiteral(parseExpr('Other.family(id)')); // 'Other.family'
+/// familyInvocationBaseLiteral(parseExpr('_family.call(id)')); // '_family'
+/// ```
+@internal
+String? familyInvocationBaseLiteral(Expression? expression) {
+  final unwrapped = _unwrapParentheses(expression);
+  if (unwrapped is MethodInvocation) {
+    if (unwrapped.methodName.name == 'call') {
+      final receiver = _unwrapParentheses(unwrapped.target);
+      if (isIdentifierChainExpression(receiver)) {
+        return receiver!.toSource().trim();
+      }
+      return null;
+    }
+    final target = unwrapped.target;
+    if (target == null) {
+      return unwrapped.methodName.name;
+    }
+    if (isIdentifierChainExpression(target)) {
+      return '${target.toSource().trim()}.${unwrapped.methodName.name}';
+    }
+    return null;
+  }
+  if (unwrapped is FunctionExpressionInvocation) {
+    final function = _unwrapParentheses(unwrapped.function);
+    if (isIdentifierChainExpression(function)) {
+      return function!.toSource().trim();
+    }
+    if (function is PropertyAccess && function.propertyName.name == 'call') {
+      final receiver = _unwrapParentheses(function.target);
+      if (isIdentifierChainExpression(receiver)) {
+        return receiver!.toSource().trim();
+      }
+    }
+    return null;
+  }
+  return null;
 }
 
 /// [root] 配下の全 AST 子孫を深さ優先で列挙する.

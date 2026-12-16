@@ -125,7 +125,7 @@ cd packages/lint && dart run test/public_api_checkers_test.dart
 | --- | --- |
 | `provider_static_final` | Provider 相当の宣言はクラス系型上の `static final` でなければならない（トップレベル不可） |
 | `provider_ref_watch` | Provider の create コールバック内では `ref.read` より `ref.watch` を優先する |
-| `provider_dependencies` | create 内の各 `ref.watch` 引数は `dependencies` に現れなければならない（リテラル一致。余分は許容。watch が無ければスキップ） |
+| `provider_dependencies` | create 内の各 `ref.watch` 引数は `dependencies` に現れなければならない（1 段 `.select` はベース Provider、`family(id)` / `family.call(id)` は family 本体。それ以外はリテラル一致。余分は許容。watch が無ければスキップ） |
 
 ヘルパーユニットテスト:
 

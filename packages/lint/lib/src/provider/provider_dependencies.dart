@@ -32,6 +32,7 @@ final class ProviderDependencies extends AnalysisRule {
         description:
             'Each ref.watch argument in a Provider create callback must appear '
             'in the dependencies list (base provider for a single .select; '
+            'family itself for family(id) / family.call(id); '
             'literal match otherwise).',
       );
 
@@ -51,22 +52,22 @@ final class ProviderDependencies extends AnalysisRule {
 
 /// [ProviderDependencies] 用 Visitor.
 final class _ProviderDependenciesVisitor extends SimpleAstVisitor<void> {
-  /// [rule] へ診断を報告する Visitor を生成する.
-  _ProviderDependenciesVisitor(this.rule);
-
   /// 所属ルール.
   final ProviderDependencies rule;
 
+  /// [rule] へ診断を報告する Visitor を生成する.
+  _ProviderDependenciesVisitor(this.rule);
+
   @override
-  void visitTopLevelVariableDeclaration(TopLevelVariableDeclaration node) {
-    for (final variable in node.variables.variables) {
+  void visitFieldDeclaration(FieldDeclaration node) {
+    for (final variable in node.fields.variables) {
       _checkInitializer(variable.initializer);
     }
   }
 
   @override
-  void visitFieldDeclaration(FieldDeclaration node) {
-    for (final variable in node.fields.variables) {
+  void visitTopLevelVariableDeclaration(TopLevelVariableDeclaration node) {
+    for (final variable in node.variables.variables) {
       _checkInitializer(variable.initializer);
     }
   }
