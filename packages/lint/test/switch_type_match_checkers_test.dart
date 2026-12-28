@@ -107,8 +107,8 @@ int f(S s) => switch (s) { Mid() => 1, A() => 2, B() => 3 };
     _c('ネスト内の `_`', '''
 int f(Box b) => switch (b) { Box(value: _) => 1 };
 '''),
-    _c('List subject の `_`', '''
-int f(List<E> r) => switch (r) { [] => 0, _ => 1 };
+    _c('レコード subject の `_`', '''
+int f((E, E) r) => switch (r) { (.a, _) => 1, (.b, _) => 2 };
 '''),
     _c('int の `_`', '''
 int f(int i) => switch (i) { 1 => 1, _ => 0 };
