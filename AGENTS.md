@@ -164,3 +164,61 @@ package の所属レイヤーは、`layered_architecture.yaml` の定義と pack
 
 * YAML スキーマ: `docs/layered_architecture_yaml.ja.md`
 * 依存方向（`level`）・診断: `flutter-layered-architecture-linter-rule`（`references/architecture_layer_dependency.md`）
+
+## Cloud Agent 環境
+
+Cloud Agent は Ubuntu で `.cursor/Dockerfile` をビルドし、install で `scripts/mise/cloud-agent-install.sh` を実行する。boot ごとの `start` は `scripts/mise/cloud-agent-start.sh` で、user-scope の APM パッケージを `main` 最新へ更新する。
+
+ツールの正本はルート `.mise.toml`。
+
+* `flutter` `3.50.0` / `yq` `4.54.3` は CI と同じ版を維持する
+* `apm` は `0.40.1`
+* Markdown 検査用に Node.js `26.15.1` と `markdownlint-cli2` `0.25.0`
+* SKILL 検証用に Python `3.14.11` と PyYAML `6.0.5`
+
+`mise` で扱えない OS パッケージだけを Dockerfile の `apt` で入れる。
+
+```bash
+mise trust
+mise install
+flutter pub get
+mise run fla:format:check
+mise run fla:analyze
+mise run fla:test
+mise run fla:lint:markdown
+bash scripts/mise/cloud-agent-install.sh
+```
+
+## APM の導入と二重の役割
+
+ルート `apm.yml`（`flutter-layered-architecture` `0.1.0`）と `.apm/skills/` の 11 SKILL は、利用側へ配布する APM パッケージの正本であり、同時にこのリポジトリで開発する対象でもある。
+
+`apm install <package>` をリポジトリルートで実行すると、解決結果がルート `apm.yml` へ書き込まれる。外部パッケージをルート `apm.yml` へ直接足してはいけない。利用側へ意図しない依存が伝播する。
+
+環境用の導入は user-scope の `apm install -g --target cursor` で行う。書き込み先は `~/.apm/` であり、ルート `apm.yml` と `.apm/` は変更しない。
+
+導入するパッケージはすべて `#main` である。
+
+* `eaglesakura/flutter_layered_architecture#main`
+* `eaglesakura/agent-skills/packages/agent-creator#main`
+* `eaglesakura/agent-skills/packages/agentic-workspace#main`
+* `eaglesakura/agent-skills/packages/coding-xm3#main`
+* `eaglesakura/agent-skills/packages/cursor-extensions#main`
+* `eaglesakura/agent-skills/packages/github#main`
+* `eaglesakura/agent-skills/packages/ohitorisama#main`
+* `eaglesakura/agent-skills/packages/flutter#main`
+
+APM 0.40.1 の user-scope では、SKILL は `~/.agents/skills/` へ、command は `~/.cursor/commands/` へ展開される。`~/.cursor/skills/` には展開されない。
+
+再実行:
+
+```bash
+bash scripts/mise/apm-install-env.sh
+mise run fla:apm:install
+```
+
+`apm` 0.30 以降は、credential を含む `url.*.insteadOf` があると GitHub 依存の取得を拒否する。Cloud Agent はその rewrite を git 設定へ書く。`scripts/mise/apm-run.sh` が、`apm` プロセスにだけその rewrite を外した git 設定を渡す。手動でも `apm install` を直接叩かず、上記コマンドを使う。
+
+自身の SKILL を編集するときは、正本の `.apm/skills/` を直す。環境へ入るコピーは GitHub の `main` から取得する。`.apm/.gitignore` の `*-workspace/` 無視と `flutter-layered-architecture-design-workspace/` の追跡はそのまま維持する。
+
+導入後の `git status` で、ルート `apm.yml` と `.apm/` に差分が出てはいけない。`apm_modules/`、`apm.lock.yaml`、`.agents/`、`.cursor/` 配下の生成物はコミットしない。
