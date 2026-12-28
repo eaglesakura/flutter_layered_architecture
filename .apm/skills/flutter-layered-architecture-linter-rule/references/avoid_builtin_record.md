@@ -27,7 +27,8 @@
 * 戻り値・引数・フィールド・ローカル変数など、禁止位置の静的型に具体 `RecordType` が含まれると WARNING
 * 入れ子（`Future` / `List` / `Map` / nullable / 型引数境界など）も診断
 * 型注釈が無くても、推論結果が具体 Record なら診断
-* 抽象 `Record`、typedef 宣言のみ、パターン分解、`as` / `is`、通常の名前付き引数（非 Record 型）は対象外
+* 抽象 `Record`、typedef 宣言のみ、型注釈無しのパターン分解、`as` / `is`、通常の名前付き引数（非 Record 型）は対象外
+* 型注釈付きのパターン束縛は診断する
 * typedef 経由で禁止位置に使うと WARNING
 
 ## 良い例

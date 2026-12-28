@@ -31,7 +31,8 @@ Lint `avoid_builtin_record`（`lib/`・`test/`）が WARNING として報告す�
 * **空 Record の代替** → フィールド無しの private class
 
 通常の名前付き引数（`void example({required int hoge}) {}`）は Record ではないため許可される。
-抽象型 `Record`、typedef 宣言のみ、パターン分解、`as` / `is` は Lint 対象外。
+抽象型 `Record`、typedef 宣言のみ、型注釈無しのパターン分解、`as` / `is` は Lint 対象外。
+型注釈付きのパターン束縛（例: `final ((int, int) a, b) = …`）は診断する。
 
 ## 実装形式の選択基準
 
