@@ -4,6 +4,7 @@ import 'package:analysis_server_plugin/registry.dart';
 import 'package:flutter_layered_architecture_lint/src/architecture_layer/architecture_implementation_dependency.dart';
 import 'package:flutter_layered_architecture_lint/src/architecture_layer/architecture_layer_dependency.dart';
 import 'package:flutter_layered_architecture_lint/src/architecture_layer/architecture_unit_test_package_dependency.dart';
+import 'package:flutter_layered_architecture_lint/src/avoid_builtin_record/avoid_builtin_record.dart';
 import 'package:flutter_layered_architecture_lint/src/delegate/delegate_execute_method.dart';
 import 'package:flutter_layered_architecture_lint/src/delegate/delegate_immutable.dart';
 import 'package:flutter_layered_architecture_lint/src/delegate/delegate_internal.dart';
@@ -78,5 +79,6 @@ final class FlutterLayeredArchitecturePlugin extends Plugin {
     registry.registerWarningRule(ArchitectureImplementationDependency());
     registry.registerWarningRule(ArchitectureUnitTestPackageDependency());
     registry.registerWarningRule(SwitchTypeMatch());
+    registry.registerWarningRule(AvoidBuiltinRecord());
   }
 }
