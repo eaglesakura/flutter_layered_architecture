@@ -22,10 +22,16 @@ final class Box { const Box(this.value); final S value; }
 typedef _Kind = SwitchTypeMatchViolationKind;
 
 /// 1 テストケース（body は [_header] の後ろへ連結する）.
-typedef _Case = ({String name, String body, List<_Kind> expected});
+final class _Case {
+  const _Case(this.name, this.body, [this.expected = const []]);
+
+  final String name;
+  final String body;
+  final List<_Kind> expected;
+}
 
 _Case _c(String name, String body, [List<_Kind> expected = const []]) {
-  return (name: name, body: body, expected: expected);
+  return _Case(name, body, expected);
 }
 
 void main() {
@@ -101,8 +107,8 @@ int f(S s) => switch (s) { Mid() => 1, A() => 2, B() => 3 };
     _c('ネスト内の `_`', '''
 int f(Box b) => switch (b) { Box(value: _) => 1 };
 '''),
-    _c('レコード subject の `_`', '''
-int f((E, E) r) => switch (r) { (.a, _) => 1, (.b, _) => 2 };
+    _c('List subject の `_`', '''
+int f(List<E> r) => switch (r) { [] => 0, _ => 1 };
 '''),
     _c('int の `_`', '''
 int f(int i) => switch (i) { 1 => 1, _ => 0 };

@@ -1,4 +1,3 @@
-// ignore_for_file: flutter_layered_architecture_lint/public_type_file_name
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/syntactic_entity.dart';
 import 'package:analyzer/dart/ast/token.dart';
@@ -7,38 +6,12 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/dart/element/type_system.dart';
 import 'package:flutter_layered_architecture_lint/src/file_layout/file_layout_checkers.dart';
+import 'package:flutter_layered_architecture_lint/src/switch_type_match/switch_type_match_violation.dart';
+import 'package:flutter_layered_architecture_lint/src/switch_type_match/switch_type_match_violation_kind.dart';
 import 'package:meta/meta.dart';
 
-/// `switch_type_match` の違反種別.
-@internal
-enum SwitchTypeMatchViolationKind {
-  /// `switch` の `default:`.
-  defaultClause('do not use `default:`; list every case'),
-
-  /// `switch` のトップレベル catch-all パターン（`_` / 全捕捉 / 変数束縛）.
-  catchAllPattern('do not use a catch-all pattern; list every case'),
-
-  /// `==` / `!=` による比較.
-  equalityComparison('do not compare with `==` / `!=`; use switch'),
-
-  /// `is` / `is!` による型判定.
-  typeTest('do not test with `is` / `is!`; use switch'),
-
-  /// `if-case` による分岐.
-  ifCase('do not branch with if-case; use switch');
-
-  const SwitchTypeMatchViolationKind(this.message);
-
-  /// 診断メッセージの本文.
-  final String message;
-}
-
-/// 違反 1 件（種別と報告位置）.
-@internal
-typedef SwitchTypeMatchViolation = ({
-  SwitchTypeMatchViolationKind kind,
-  SyntacticEntity target,
-});
+export 'package:flutter_layered_architecture_lint/src/switch_type_match/switch_type_match_violation.dart';
+export 'package:flutter_layered_architecture_lint/src/switch_type_match/switch_type_match_violation_kind.dart';
 
 /// `switch_type_match` をスキップすべきファイルかを判定する.
 ///
@@ -189,7 +162,7 @@ final class _Finder extends RecursiveAstVisitor<void> {
   final List<SwitchTypeMatchViolation> violations;
 
   void _add(SwitchTypeMatchViolationKind kind, SyntacticEntity target) {
-    violations.add((kind: kind, target: target));
+    violations.add(SwitchTypeMatchViolation(kind: kind, target: target));
   }
 
   /// [guarded] がガード無しの catch-all なら違反として記録する.

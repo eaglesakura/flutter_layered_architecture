@@ -79,50 +79,50 @@ $fieldSource
   }
 
   group('解決済み AST（FunctionExpressionInvocation / 実 Analyzer 経路）', () {
-    const cases = <(String, String)>[
-      (
-        'Provider.autoDispose',
-        '''
+    const cases = <_LabeledSource>[
+      _LabeledSource(
+        label: 'Provider.autoDispose',
+        value: '''
   static final autoDisposed = Provider.autoDispose(
     (ref) => ref.read(Other.provider),
   );
 ''',
       ),
-      (
-        'Provider.family',
-        '''
+      _LabeledSource(
+        label: 'Provider.family',
+        value: '''
   static final family = Provider.family(
     (ref, id) => ref.read(Other.provider),
   );
 ''',
       ),
-      (
-        'Provider.autoDispose.family',
-        '''
+      _LabeledSource(
+        label: 'Provider.autoDispose.family',
+        value: '''
   static final autoDisposeFamily = Provider.autoDispose.family(
     (ref, id) => ref.read(Other.provider),
   );
 ''',
       ),
-      (
-        'Provider.family.autoDispose',
-        '''
+      _LabeledSource(
+        label: 'Provider.family.autoDispose',
+        value: '''
   static final familyAutoDispose = Provider.family.autoDispose(
     (ref, id) => ref.read(Other.provider),
   );
 ''',
       ),
-      (
-        'Provider.autoDispose 型引数付き',
-        '''
+      _LabeledSource(
+        label: 'Provider.autoDispose 型引数付き',
+        value: '''
   static final autoDisposed = Provider.autoDispose<int>(
     (ref) => ref.watch(Other.provider),
   );
 ''',
       ),
-      (
-        'Provider.autoDispose.family 型引数付き',
-        '''
+      _LabeledSource(
+        label: 'Provider.autoDispose.family 型引数付き',
+        value: '''
   static final autoDisposeFamily = Provider.autoDispose.family<int, String>(
     (ref, id) => ref.watch(Other.provider),
   );
@@ -130,7 +130,9 @@ $fieldSource
       ),
     ];
 
-    for (final (label, fieldSource) in cases) {
+    for (final c in cases) {
+      final label = c.label;
+      final fieldSource = c.value;
       test('$label を provider-like として検出し create 直下の ref 呼び出しを取る', () async {
         final init = await resolvedFieldInitializer(fieldSource);
         expect(init, isA<FunctionExpressionInvocation>(), reason: label);
@@ -163,4 +165,12 @@ $fieldSource
       );
     });
   });
+}
+
+/// テスト用のラベル付きソース断片.
+final class _LabeledSource {
+  const _LabeledSource({required this.label, required this.value});
+
+  final String label;
+  final String value;
 }

@@ -3,11 +3,15 @@ import 'dart:io';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/token.dart';
 import 'package:flutter_layered_architecture_lint/src/ast_compat.dart';
+import 'package:flutter_layered_architecture_lint/src/file_layout/barrel_export_snapshot.dart';
 import 'package:flutter_layered_architecture_lint/src/file_layout/file_layout_checkers.dart';
+import 'package:flutter_layered_architecture_lint/src/file_layout/public_top_level_symbol_info.dart';
 import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
+
+export 'package:flutter_layered_architecture_lint/src/file_layout/barrel_export_snapshot.dart';
+export 'package:flutter_layered_architecture_lint/src/file_layout/public_top_level_symbol_info.dart';
 
 final _barrelSnapshotCache = <String, BarrelExportSnapshot>{};
 
@@ -136,7 +140,10 @@ BarrelExportSnapshot collectBarrelExportSnapshot({
 }) {
   final libDirectory = Directory(libRoot);
   if (!libDirectory.existsSync()) {
-    return (hasBarrels: false, exportedNames: <String>{});
+    return const BarrelExportSnapshot(
+      hasBarrels: false,
+      exportedNames: <String>{},
+    );
   }
 
   final exportedNames = <String>{};
@@ -168,7 +175,10 @@ BarrelExportSnapshot collectBarrelExportSnapshot({
     );
   }
 
-  return (hasBarrels: barrelCount > 0, exportedNames: exportedNames);
+  return BarrelExportSnapshot(
+    hasBarrels: barrelCount > 0,
+    exportedNames: exportedNames,
+  );
 }
 
 /// [path] のライブラリが公開するトップレベル名を収集する（export 連鎖対応）.
@@ -374,26 +384,46 @@ Iterable<PublicTopLevelSymbolInfo> publicTopLevelSymbolsOf(
       case ExtensionDeclaration():
         final name = typeDeclarationNameToken(declaration);
         if (name != null && !isPrivateIdentifier(name.lexeme)) {
-          yield (name: name, node: declaration, annotated: declaration);
+          yield PublicTopLevelSymbolInfo(
+            name: name,
+            node: declaration,
+            annotated: declaration,
+          );
         }
       case FunctionDeclaration(:final name):
         if (!isPrivateIdentifier(name.lexeme)) {
-          yield (name: name, node: declaration, annotated: declaration);
+          yield PublicTopLevelSymbolInfo(
+            name: name,
+            node: declaration,
+            annotated: declaration,
+          );
         }
       case TopLevelVariableDeclaration(:final variables):
         for (final variable in variables.variables) {
           final name = variable.name;
           if (!isPrivateIdentifier(name.lexeme)) {
-            yield (name: name, node: variable, annotated: declaration);
+            yield PublicTopLevelSymbolInfo(
+              name: name,
+              node: variable,
+              annotated: declaration,
+            );
           }
         }
       case GenericTypeAlias(:final name):
         if (!isPrivateIdentifier(name.lexeme)) {
-          yield (name: name, node: declaration, annotated: declaration);
+          yield PublicTopLevelSymbolInfo(
+            name: name,
+            node: declaration,
+            annotated: declaration,
+          );
         }
       case FunctionTypeAlias(:final name):
         if (!isPrivateIdentifier(name.lexeme)) {
-          yield (name: name, node: declaration, annotated: declaration);
+          yield PublicTopLevelSymbolInfo(
+            name: name,
+            node: declaration,
+            annotated: declaration,
+          );
         }
       default:
         break;
@@ -439,21 +469,3 @@ String? resolveExportUri({
 
   return p.normalize(p.join(p.dirname(fromFilePath), uri));
 }
-
-/// バレル公開面のスナップショット.
-///
-/// `hasBarrels` は `library;` 付きバレルが1つ以上あるか.
-/// `exportedNames` は公開 export に現れる名前集合.
-@internal
-typedef BarrelExportSnapshot = ({
-  bool hasBarrels,
-  Set<String> exportedNames,
-});
-
-/// public トップレベルシンボルの宣言情報.
-@internal
-typedef PublicTopLevelSymbolInfo = ({
-  Token name,
-  AstNode node,
-  AnnotatedNode annotated,
-});
