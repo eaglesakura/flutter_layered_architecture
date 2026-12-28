@@ -119,6 +119,18 @@ cd packages/lint && dart run test/public_api_checkers_test.dart
 | --- | --- |
 | `switch_type_match` | `enum` / `sealed` 値の `switch` の `default` / catch-all パターン、および `==` / `!=` / `is` / `is!` / `if-case` を警告する（網羅的な `switch` の型マッチを使う） |
 
+### Record
+
+| Lint code | Check |
+| --- | --- |
+| `avoid_builtin_record` | `lib/`・`test/` 配下で具体の組み込み Record を戻り値・引数・フィールド・ローカル変数などに使うと警告する（名前付きクラス / Freezed / private class を使う。抽象 `Record`、typedef 宣言、パターン分解、通常の名前付き引数は許可） |
+
+ヘルパー単体テスト:
+
+```bash
+cd packages/lint && dart test test/avoid_builtin_record_checkers_test.dart
+```
+
 ### Riverpod Provider
 
 | Lint code | Check |

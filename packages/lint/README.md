@@ -119,6 +119,18 @@ cd packages/lint && dart run test/public_api_checkers_test.dart
 | --- | --- |
 | `switch_type_match` | Warns on `default` / catch-all patterns in `switch`, and on `==` / `!=` / `is` / `is!` / `if-case` for `enum` / `sealed` values (use an exhaustive `switch` type match) |
 
+### Record
+
+| Lint code | Check |
+| --- | --- |
+| `avoid_builtin_record` | Warns on concrete builtin Record types in returns, parameters, fields, and locals under `lib/` and `test/` (use a named class, Freezed, or a private class; abstract `Record`, typedef declarations, pattern destructuring, and ordinary named parameters are allowed) |
+
+Helper unit test:
+
+```bash
+cd packages/lint && dart test test/avoid_builtin_record_checkers_test.dart
+```
+
 ### Riverpod Provider
 
 | Lint code | Check |

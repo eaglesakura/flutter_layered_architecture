@@ -1,3 +1,8 @@
+## 0.3.0
+
+- Add `avoid_builtin_record`: forbid concrete builtin Dart Record types in returns, parameters, fields, and locals under `lib/` and `test/`. Nested forms (`Future<(A, B)>`, etc.) and inferred Record types are included. Abstract `Record`, typedef declarations alone, pattern destructuring, `as` / `is`, and ordinary named parameters are allowed. Enabled by default; ignore with `// ignore: flutter_layered_architecture_lint/avoid_builtin_record`.
+- Migrate existing Record typedefs / literals in this package to private classes so the new rule stays green.
+
 ## 0.2.4
 
 - `provider_dependencies`: for `ref.watch(family(id))` and `ref.watch(family.call(id))` with an identifier-chain family, require the family itself in `dependencies` (not the invocation literal). `family(id).select(...)` remains out of scope, same as other non-identifier `.select` receivers.

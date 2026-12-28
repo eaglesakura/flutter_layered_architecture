@@ -17,6 +17,22 @@
 
 本ドキュメントの freezed 例は **Request / Domain / 一般 DTO** 向け。State/Entity に安易に流用しない。
 
+## 組み込み Record の禁止
+
+Dart の組み込み Record（`(A, B)` / `({int hoge})` など）は、戻り値・引数・フィールド・ローカル変数などの保持位置に使わない。
+Lint `avoid_builtin_record`（`lib/`・`test/`）が WARNING として報告する。詳細は
+`flutter-layered-architecture-linter-rule` の `references/avoid_builtin_record.md`。
+
+代替の選び方:
+
+* **ファイル外へ出す** → Freezed（または 1 ファイル 1 public 型の名前付きクラス）
+* **同一ファイル内のヘルパー** → `private class`（`_` 接頭。`one_public_type_per_file` の件数に含まれない）
+* **単一プロパティ** → 既存どおり `extension type`（下記 1.）
+* **空 Record の代替** → フィールド無しの private class
+
+通常の名前付き引数（`void example({required int hoge}) {}`）は Record ではないため許可される。
+抽象型 `Record`、typedef 宣言のみ、パターン分解、`as` / `is` は Lint 対象外。
+
 ## 実装形式の選択基準
 
 データオブジェクトの実装形式は、以下の順序で検討する。
@@ -383,6 +399,12 @@ sealed class ExampleResult with _$ExampleResult {
 ### DO: パッケージ内部専用には @internal を付与する
 
 * パッケージ外に公開しないデータオブジェクトには `@internal` を付ける。
+
+### DO NOT: 組み込み Record を保持・シグネチャに出す
+
+* 理由: 名前付きの型がないと意図が曖昧になり、網羅分岐や API 境界で壊れやすい。
+* 代替: ファイル外は Freezed / 名前付きクラス、同一ファイルは private class、単一値は extension type。
+* 関連: Lint `avoid_builtin_record`。
 
 ### DO NOT: データオブジェクトにビジネスロジックを載せる
 

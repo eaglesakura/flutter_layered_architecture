@@ -48,3 +48,5 @@ sealed class SearchKanjiResult with _$SearchKanjiResult {
 
 * 位置引数を増やして「擬似オーバーロード」しない → sealed Request
 * Usecase の戻りで UI 専用 Widget モデルを返す（画面固有なら Entity は screen 側）
+* 戻り値や Request に組み込み Record（`(A, B)` / `({int hoge})` など）を使わない
+  → 名前付きクラス / Freezed / 同一ファイルなら private class（Lint `avoid_builtin_record`）
