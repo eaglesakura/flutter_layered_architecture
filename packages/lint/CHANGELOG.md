@@ -1,6 +1,6 @@
 ## 0.3.0
 
-- Add `avoid_builtin_record`: forbid concrete builtin Dart Record types in returns, parameters, fields, and locals under `lib/` and `test/`. Nested forms (`Future<(A, B)>`, etc.) and inferred Record types are included. Abstract `Record`, typedef declarations alone, pattern destructuring, `as` / `is`, and ordinary named parameters are allowed. Enabled by default; ignore with `// ignore: flutter_layered_architecture_lint/avoid_builtin_record`.
+- Add `avoid_builtin_record`: forbid concrete builtin Dart Record types in returns, parameters, fields, and locals under `lib/` and `test/`. Nested forms (`Future<(A, B)>`, etc.), inferred Record types, typed pattern bindings, and `on` clause catch parameters are included. Abstract `Record`, typedef declarations alone, untyped pattern destructuring, `as` / `is`, and ordinary named parameters are allowed. Enabled by default; ignore with `// ignore: flutter_layered_architecture_lint/avoid_builtin_record`.
 - Migrate existing Record typedefs / literals in this package to private classes so the new rule stays green.
 
 ## 0.2.4

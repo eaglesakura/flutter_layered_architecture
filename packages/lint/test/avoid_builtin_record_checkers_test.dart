@@ -136,6 +136,22 @@ _Pair f(_Pair p) {
       'Comparable<T> 循環 bound',
       'void f<T extends Comparable<T>>(T x) {}',
     ),
+    const _Case(
+      'catch の例外変数が抽象 Record',
+      '''
+void f() {
+  try {} on Record catch (e) {}
+}
+''',
+    ),
+    const _Case(
+      '型指定なしの catch',
+      '''
+void f() {
+  try {} catch (e) {}
+}
+''',
+    ),
   ]);
 
   runSome('異常系（診断あり）', [
@@ -237,6 +253,14 @@ Pair f() => (1, 2);
 ''',
     ),
     const _Case('推論 var x = (1, 2)', 'void f() { var x = (1, 2); }'),
+    const _Case(
+      'catch の例外変数が具体 Record',
+      '''
+void f() {
+  try {} on (int, int) catch (e) {}
+}
+''',
+    ),
   ]);
 
   group('shouldSkipAvoidBuiltinRecordLint', () {

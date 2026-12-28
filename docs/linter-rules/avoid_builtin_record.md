@@ -11,6 +11,7 @@ The rule reports (WARNING) when the static type at a forbidden position contains
 * Function / method / getter return types (including inferred returns)
 * Parameters (positional, named, optional, field formal, and setter value)
 * Top-level variables, instance / static fields, and local variables (including inferred `var x = (1, 2)`)
+* Catch exception parameters whose `on` type is a concrete Record (for example `on (int, int) catch (e)`)
 * Nested uses such as `List<(A, B)>`, `Map<String, (A, B)>`, nullable `(A, B)?`, and type-parameter bounds that resolve to a concrete Record
 
 Not reported:
@@ -19,6 +20,7 @@ Not reported:
 * `typedef` declarations alone (for example `typedef Pair = (int, int);`); use sites that resolve to a concrete Record are still reported
 * Pattern destructuring without a Record type annotation (for example `final (a, b) = …`)
 * `as` / `is` type checks
+* Untyped `catch (e)`, and `on` clauses that do not bind an exception variable
 * Ordinary named parameters that are not Record-typed (for example `void example({required int hoge}) {}`)
 * `$1` / named Record getters on an existing value
 * Files that are `part of` another library, paths outside `lib/` and `test/`, and basenames matching `probe_*.dart` / `*_lint_probe.dart` / `*.gen.dart`

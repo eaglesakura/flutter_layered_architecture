@@ -345,4 +345,20 @@ final class _Finder extends RecursiveAstVisitor<void> {
     }
     super.visitTypeParameter(node);
   }
+
+  /// `on` 句付き catch の例外変数をローカル変数として診断する.
+  ///
+  /// `on` 句無しの `catch (e)` や `on` のみ（変数無し）は対象外.
+  @override
+  void visitCatchClause(CatchClause node) {
+    final exception = node.exceptionParameter;
+    if (exception != null &&
+        node.exceptionType != null &&
+        !_isUnderTypeAlias(node)) {
+      final type =
+          node.exceptionType?.type ?? exception.declaredFragment?.element.type;
+      _reportIfRecord(type, node.exceptionType ?? exception.name);
+    }
+    super.visitCatchClause(node);
+  }
 }

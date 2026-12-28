@@ -11,6 +11,7 @@ DO NOT `lib/` および `test/` 配下で、具体 Record 型（`(A, B)`、`({in
 * 関数 / メソッド / getter の戻り型（推論された戻りを含む）
 * 仮引数（位置・名前付き・optional・フィールド仮引数・setter の値）
 * トップレベル変数、インスタンス / static フィールド、ローカル変数（推論 `var x = (1, 2)` を含む）
+* `on` 句の型が具体 Record の catch 例外変数（例: `on (int, int) catch (e)`）
 * `List<(A, B)>`、`Map<String, (A, B)>`、nullable `(A, B)?`、具体 Record に解決する型引数境界などの入れ子
 
 報告しないもの:
@@ -19,6 +20,7 @@ DO NOT `lib/` および `test/` 配下で、具体 Record 型（`(A, B)`、`({in
 * `typedef` 宣言のみ（例: `typedef Pair = (int, int);`）。禁止位置での利用は診断する
 * 型注釈無しのパターン分解（例: `final (a, b) = …`）
 * `as` / `is` による型判定
+* `on` 句無しの `catch (e)`、および変数を束縛しない `on` 句のみの catch
 * Record 型ではない通常の名前付き引数（例: `void example({required int hoge}) {}`）
 * 既存値への `$1` / 名前付き Record getter アクセス
 * `part of` ファイル、`lib/`・`test/` 以外のパス、basename が `probe_*.dart` / `*_lint_probe.dart` / `*.gen.dart` のファイル
