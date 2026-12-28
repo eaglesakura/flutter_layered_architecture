@@ -45,6 +45,9 @@ apm.lock.yaml
 .apm-local/
 .agents/
 .claude/
-.cursor/
+# apm が展開する Cursor 資産は無視し、Cloud Agent 環境定義だけ追跡する
+.cursor/*
+!.cursor/environment.json
+!.cursor/Dockerfile
 .github/agents/
 .github/prompts/

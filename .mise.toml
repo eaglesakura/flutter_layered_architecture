@@ -1,6 +1,10 @@
 [tools]
 flutter = "3.50.0"
 yq = "4.54.3"
+"github:microsoft/apm" = "0.40.1"
+python = "3.14.11"
+node = "26.15.1"
+"npm:markdownlint-cli2" = "0.25.0"
 
 [tasks."fla:format"]
 description = "Format lib/ and test/ across workspace packages"
@@ -31,5 +35,9 @@ scripts/publish.sh "${usage_package}" ${usage_dry_run:+--dry-run}
 """
 
 [tasks."fla:apm:install"]
-description = "Install APM skills for Cursor (--refresh --force)"
-run = "apm install --refresh --force --target cursor"
+description = "Install external APM packages and local skills without rewriting root apm.yml"
+run = "bash scripts/mise/apm-install-env.sh"
+
+[tasks."fla:lint:markdown"]
+description = "Lint AGENTS.md with markdownlint-cli2"
+run = "markdownlint-cli2 AGENTS.md"
