@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
 # Purpose:
-#   Cloud Agent 向けに、外部 APM パッケージと本リポジトリ自身の SKILL を
-#   Git 管理外の .apm-local/ で install し、Agent が読む場所へ展開する。
+#   Cloud Agent 向けに、本リポジトリと外部 APM パッケージを
+#   user-scope の apm install -g で導入する。
 #   ルート apm.yml と .apm/ は配布物兼開発対象なので書き換えない。
 #
 # Processing:
-#   1. .apm-local/src へルート apm.yml と .apm/ を複製する
-#   2. .apm-local/apm.yml に外部 7 パッケージ（#main）と ./src を書く
-#   3. credential 付き url.insteadOf を外した git 設定で apm install する
-#   4. .agents/ と .cursor/commands/ へ展開結果をコピーする
+#   1. credential 付き url.insteadOf を外した git 設定で
+#      apm install -g --target cursor を実行する
+#   2. ~/.agents/skills と ~/.cursor/commands へ展開されたことを確認する
 #
 # Example:
 #   bash scripts/mise/apm-install-env.sh
@@ -20,6 +19,8 @@ ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
 if [[ -n "${CURSOR_WORKSPACE:-}" && -d "${CURSOR_WORKSPACE}" ]]; then
   ROOT="${CURSOR_WORKSPACE}"
+elif [[ -d '/agent/repos/flutter_layered_architecture' ]]; then
+  ROOT='/agent/repos/flutter_layered_architecture'
 elif [[ -f "${PWD}/apm.yml" || -f "${PWD}/.mise.toml" ]]; then
   ROOT="${PWD}"
 fi
@@ -35,41 +36,31 @@ export PATH="/opt/mise/shims:/usr/local/bin:${PATH}"
 # shellcheck source=apm-run.sh
 source "${SCRIPT_DIR}/apm-run.sh"
 
-LOCAL_DIR="${ROOT}/.apm-local"
-SRC_DIR="${LOCAL_DIR}/src"
-
-mkdir -p "${SRC_DIR}"
-rm -rf "${SRC_DIR}/.apm" "${SRC_DIR}/apm.yml"
-cp "${ROOT}/apm.yml" "${SRC_DIR}/apm.yml"
-cp -a "${ROOT}/.apm" "${SRC_DIR}/.apm"
-
-cat >"${LOCAL_DIR}/apm.yml" <<'EOF'
-name: flutter-layered-architecture-cloud-agent
-version: 0.1.0
-targets:
-  - cursor
-dependencies:
-  apm:
-    - path: ./src
-    - eaglesakura/agent-skills/packages/agent-creator#main
-    - eaglesakura/agent-skills/packages/agentic-workspace#main
-    - eaglesakura/agent-skills/packages/coding-xm3#main
-    - eaglesakura/agent-skills/packages/cursor-extensions#main
-    - eaglesakura/agent-skills/packages/github#main
-    - eaglesakura/agent-skills/packages/ohitorisama#main
-    - eaglesakura/agent-skills/packages/flutter#main
-EOF
-
-(
-  cd "${LOCAL_DIR}"
-  mise trust >/dev/null
-  apm_exec_with_sanitized_git install --refresh --force --target cursor --no-frozen
+PACKAGES=(
+  eaglesakura/flutter_layered_architecture#main
+  eaglesakura/agent-skills/packages/agent-creator#main
+  eaglesakura/agent-skills/packages/agentic-workspace#main
+  eaglesakura/agent-skills/packages/coding-xm3#main
+  eaglesakura/agent-skills/packages/cursor-extensions#main
+  eaglesakura/agent-skills/packages/github#main
+  eaglesakura/agent-skills/packages/ohitorisama#main
+  eaglesakura/agent-skills/packages/flutter#main
 )
+
+apm_exec_with_sanitized_git install -g --target cursor --refresh --force --no-frozen "${PACKAGES[@]}"
 
 require_skill() {
   local name="$1"
-  if [[ ! -f "${LOCAL_DIR}/.agents/skills/${name}/SKILL.md" ]]; then
-    echo "error: skill was not installed: ${name}" >&2
+  if [[ ! -f "${HOME}/.agents/skills/${name}/SKILL.md" ]]; then
+    echo "error: skill was not installed: ${HOME}/.agents/skills/${name}/SKILL.md" >&2
+    exit 1
+  fi
+}
+
+require_command() {
+  local name="$1"
+  if [[ ! -f "${HOME}/.cursor/commands/${name}" ]]; then
+    echo "error: command was not installed: ${HOME}/.cursor/commands/${name}" >&2
     exit 1
   fi
 }
@@ -92,18 +83,8 @@ require_skill claude-alias-cursor
 require_skill github-resolve-url-metadata
 require_skill git-commit-comment-rule
 require_skill flutter-app-debug
+require_command plan.init.md
+require_command github.create-pull-request.md
 
-# Agent はリポジトリルートの .agents/skills と .cursor/commands を読む。
-# シンボリックリンクだと git が未追跡として出すため、実体をコピーする。
-rm -rf "${ROOT}/.agents"
-mkdir -p "${ROOT}/.agents"
-cp -a "${LOCAL_DIR}/.agents/." "${ROOT}/.agents/"
-
-mkdir -p "${ROOT}/.cursor"
-rm -rf "${ROOT}/.cursor/commands"
-if [[ -d "${LOCAL_DIR}/.cursor/commands" ]]; then
-  cp -a "${LOCAL_DIR}/.cursor/commands" "${ROOT}/.cursor/commands"
-fi
-
-skill_count="$(find "${ROOT}/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
-echo "apm env install ok: ${skill_count} skills under .agents/skills"
+skill_count="$(find "${HOME}/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
+echo "apm env install ok: ${skill_count} skills under ${HOME}/.agents/skills"

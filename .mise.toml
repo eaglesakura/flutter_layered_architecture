@@ -35,7 +35,7 @@ scripts/publish.sh "${usage_package}" ${usage_dry_run:+--dry-run}
 """
 
 [tasks."fla:apm:install"]
-description = "Install external APM packages and local skills without rewriting root apm.yml"
+description = "Install this repo and external APM packages at user scope"
 run = "bash scripts/mise/apm-install-env.sh"
 
 [tasks."fla:lint:markdown"]

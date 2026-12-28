@@ -13,11 +13,20 @@ write_apm_gitconfig_without_credential_urls() {
   local src="$1"
   local dst="$2"
   local entry key value
+  local list_file
 
   : >"${dst}"
   chmod 600 "${dst}"
   if [[ ! -f "${src}" ]]; then
     return 0
+  fi
+
+  list_file="$(mktemp)"
+  chmod 600 "${list_file}"
+  if ! git config --file "${src}" --includes --null --list >"${list_file}"; then
+    rm -f "${list_file}"
+    echo "error: failed to read git config: ${src}" >&2
+    return 1
   fi
 
   while IFS= read -r -d '' entry; do
@@ -29,12 +38,14 @@ write_apm_gitconfig_without_credential_urls() {
       continue
     fi
     # credential 付き rewrite だけ落とす。user/pass を含まない insteadOf は残す
-    if [[ "${key}" =~ ^url\.https?://[^/]*@ ]]; then
+    if [[ "${key}" =~ ^url\.[^[:space:]]*@ ]]; then
       continue
     fi
 
     git config --file "${dst}" --add "${key}" "${value}"
-  done < <(git config --file "${src}" --includes --null --list)
+  done <"${list_file}"
+
+  rm -f "${list_file}"
 }
 
 apm_exec_with_sanitized_git() {
@@ -44,7 +55,11 @@ apm_exec_with_sanitized_git() {
   chmod 600 "${dst}"
   trap 'rm -f "${dst}"' RETURN
 
-  write_apm_gitconfig_without_credential_urls "${src}" "${dst}"
+  if ! write_apm_gitconfig_without_credential_urls "${src}" "${dst}"; then
+    trap - RETURN
+    rm -f "${dst}"
+    return 1
+  fi
 
   GIT_CONFIG_GLOBAL="${dst}" mise exec -- apm "$@" || status=$?
   trap - RETURN

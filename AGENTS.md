@@ -167,7 +167,7 @@ package の所属レイヤーは、`layered_architecture.yaml` の定義と pack
 
 ## Cloud Agent 環境
 
-Cloud Agent は Ubuntu で `.cursor/Dockerfile` をビルドし、install で `scripts/mise/cloud-agent-install.sh` を実行する。boot ごとの `start` は `scripts/mise/cloud-agent-start.sh` で、外部 APM パッケージを `main` 最新へ更新する。
+Cloud Agent は Ubuntu で `.cursor/Dockerfile` をビルドし、install で `scripts/mise/cloud-agent-install.sh` を実行する。boot ごとの `start` は `scripts/mise/cloud-agent-start.sh` で、user-scope の APM パッケージを `main` 最新へ更新する。
 
 ツールの正本はルート `.mise.toml`。
 
@@ -195,15 +195,11 @@ bash scripts/mise/cloud-agent-install.sh
 
 `apm install <package>` をリポジトリルートで実行すると、解決結果がルート `apm.yml` へ書き込まれる。外部パッケージをルート `apm.yml` へ直接足してはいけない。利用側へ意図しない依存が伝播する。
 
-環境用の導入は Git 管理外の `.apm-local/` で行う。
+環境用の導入は user-scope の `apm install -g --target cursor` で行う。書き込み先は `~/.apm/` であり、ルート `apm.yml` と `.apm/` は変更しない。
 
-1. ルート `apm.yml` と `.apm/` を `.apm-local/src/` へ複製する
-2. `.apm-local/apm.yml` に次の外部パッケージを `#main` で宣言する
-3. `apm install --refresh --force --target cursor` を `.apm-local/` で実行する
-4. 展開結果を `.agents/skills/` と `.cursor/commands/` へコピーする
+導入するパッケージはすべて `#main` である。
 
-導入する外部パッケージ:
-
+* `eaglesakura/flutter_layered_architecture#main`
 * `eaglesakura/agent-skills/packages/agent-creator#main`
 * `eaglesakura/agent-skills/packages/agentic-workspace#main`
 * `eaglesakura/agent-skills/packages/coding-xm3#main`
@@ -211,6 +207,8 @@ bash scripts/mise/cloud-agent-install.sh
 * `eaglesakura/agent-skills/packages/github#main`
 * `eaglesakura/agent-skills/packages/ohitorisama#main`
 * `eaglesakura/agent-skills/packages/flutter#main`
+
+APM 0.40.1 の user-scope では、SKILL は `~/.agents/skills/` へ、command は `~/.cursor/commands/` へ展開される。`~/.cursor/skills/` には展開されない。
 
 再実行:
 
@@ -221,6 +219,6 @@ mise run fla:apm:install
 
 `apm` 0.30 以降は、credential を含む `url.*.insteadOf` があると GitHub 依存の取得を拒否する。Cloud Agent はその rewrite を git 設定へ書く。`scripts/mise/apm-run.sh` が、`apm` プロセスにだけその rewrite を外した git 設定を渡す。手動でも `apm install` を直接叩かず、上記コマンドを使う。
 
-自身の SKILL を編集したら、正本の `.apm/skills/` を直し、`mise run fla:apm:install` で `.agents/skills/` へ再展開する。`.apm/.gitignore` の `*-workspace/` 無視と `flutter-layered-architecture-design-workspace/` の追跡はそのまま維持する。
+自身の SKILL を編集するときは、正本の `.apm/skills/` を直す。環境へ入るコピーは GitHub の `main` から取得する。`.apm/.gitignore` の `*-workspace/` 無視と `flutter-layered-architecture-design-workspace/` の追跡はそのまま維持する。
 
-導入後の `git status` で、ルート `apm.yml` と `.apm/` に差分が出てはいけない。`apm_modules/`、`apm.lock.yaml`、`.agents/`、`.apm-local/`、`.cursor/` 配下の生成物はコミットしない。
+導入後の `git status` で、ルート `apm.yml` と `.apm/` に差分が出てはいけない。`apm_modules/`、`apm.lock.yaml`、`.agents/`、`.cursor/` 配下の生成物はコミットしない。

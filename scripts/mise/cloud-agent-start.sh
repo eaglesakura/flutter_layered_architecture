@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Purpose:
-#   Cloud Agent の boot ごとに、外部 APM パッケージを main 最新へ更新する。
+#   Cloud Agent の boot ごとに、user-scope の APM パッケージを main 最新へ更新する。
 #   install はビルド時のスナップショットに残るため、起動時に再取得する。
 #
 # Example:
@@ -10,10 +10,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-[ ! -d '/agent/repos/flutter_layered_architecture' ] || cd '/agent/repos/flutter_layered_architecture' || exit $?
-
 if [[ -n "${CURSOR_WORKSPACE:-}" && -d "${CURSOR_WORKSPACE}" ]]; then
   ROOT="${CURSOR_WORKSPACE}"
+elif [[ -d '/agent/repos/flutter_layered_architecture' ]]; then
+  ROOT='/agent/repos/flutter_layered_architecture'
 elif [[ -f "${PWD}/.mise.toml" || -f "${PWD}/apm.yml" ]]; then
   ROOT="${PWD}"
 fi

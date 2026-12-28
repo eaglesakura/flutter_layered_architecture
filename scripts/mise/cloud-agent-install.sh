@@ -7,7 +7,7 @@
 #   2. mise trust / mise install で .mise.toml のツールを揃える
 #   3. skill-creator 用の固定 Python パッケージを入れる
 #   4. flutter pub get する
-#   5. 外部 APM パッケージと本リポジトリの SKILL を .apm-local 経由で導入する
+#   5. 本リポジトリと外部 APM パッケージを user-scope の apm install -g で導入する
 #
 # Example:
 #   bash scripts/mise/cloud-agent-install.sh
@@ -16,10 +16,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-[ ! -d '/agent/repos/flutter_layered_architecture' ] || cd '/agent/repos/flutter_layered_architecture' || exit $?
-
 if [[ -n "${CURSOR_WORKSPACE:-}" && -d "${CURSOR_WORKSPACE}" ]]; then
   ROOT="${CURSOR_WORKSPACE}"
+elif [[ -d '/agent/repos/flutter_layered_architecture' ]]; then
+  ROOT='/agent/repos/flutter_layered_architecture'
 elif [[ -f "${PWD}/.mise.toml" || -f "${PWD}/apm.yml" ]]; then
   ROOT="${PWD}"
 fi
