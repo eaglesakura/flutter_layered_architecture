@@ -211,6 +211,13 @@ bash scripts/mise/cloud-agent-install.sh
 
 APM 0.40.1 の user-scope では、SKILL は `~/.agents/skills/` へ、command は `~/.cursor/commands/` へ展開される。`~/.cursor/skills/` には展開されない。
 
+`scripts/mise/mise-env.sh` は `FLA_MISE_OPT_DIR`（未設定時は `/opt/mise`）が
+ディレクトリとして存在するときだけ、Cloud Agent 向けの `MISE_*` 既定と
+`/opt/mise/shims` の PATH 前置を行う。存在しない環境（darwin 等のローカル）では
+何もせず、開発マシンの mise と既存 `PATH` を使う。既に設定されている `MISE_*` は上書きしない。
+Cloud Agent の install / start（`cloud-agent-install.sh` / `cloud-agent-start.sh`）の
+呼び出し関係はこの判定の前後で変えない。
+
 再実行:
 
 ```bash
