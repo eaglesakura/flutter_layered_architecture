@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Purpose:
 #   mise 管理の python3 へ、skill-creator 検証に必要な固定 Python パッケージを入れる。
+#   mise 環境は mise-env.sh 経由（/opt/mise 相当の有無で適用。無い環境では既存 mise を使う）。
 #
 # Example:
 #   bash scripts/mise/python-packages-install.sh
@@ -10,10 +11,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REQUIREMENTS="${SCRIPT_DIR}/python-requirements.txt"
 PINNED_PYYAML="6.0.5"
 
-export MISE_DATA_DIR="${MISE_DATA_DIR:-/opt/mise}"
-export MISE_CONFIG_DIR="${MISE_CONFIG_DIR:-/opt/mise}"
-export MISE_CACHE_DIR="${MISE_CACHE_DIR:-/opt/mise/cache}"
-export PATH="/opt/mise/shims:/usr/local/bin:${PATH}"
+# ROOT は設定しない（MISE_TRUSTED_CONFIG_PATHS を付けない現行を維持）。
+# shellcheck source=mise-env.sh
+source "${SCRIPT_DIR}/mise-env.sh"
 
 if [[ ! -f "${REQUIREMENTS}" ]]; then
   echo "error: missing ${REQUIREMENTS}" >&2

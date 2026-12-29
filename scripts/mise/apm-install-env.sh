@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Purpose:
-#   Cloud Agent 向けに、本リポジトリと外部 APM パッケージを
-#   user-scope の apm install -g で導入する。
+#   本リポジトリと外部 APM パッケージを user-scope の apm install -g で導入する。
 #   ルート apm.yml と .apm/ は配布物兼開発対象なので書き換えない。
+#   mise 環境は mise-env.sh が FLA_MISE_OPT_DIR（未設定時 /opt/mise）の有無で適用する。
+#   Cloud Agent では /opt/mise を使い、darwin 等では開発マシンの mise を使う。
 #
 # Processing:
 #   1. credential 付き url.insteadOf を外した git 設定で
@@ -27,11 +28,8 @@ fi
 
 cd "${ROOT}"
 
-export MISE_DATA_DIR="${MISE_DATA_DIR:-/opt/mise}"
-export MISE_CONFIG_DIR="${MISE_CONFIG_DIR:-/opt/mise}"
-export MISE_CACHE_DIR="${MISE_CACHE_DIR:-/opt/mise/cache}"
-export MISE_TRUSTED_CONFIG_PATHS="${MISE_TRUSTED_CONFIG_PATHS:-/workspace:${ROOT}:/opt/fla-build:/agent:/agent/repos}"
-export PATH="/opt/mise/shims:/usr/local/bin:${PATH}"
+# shellcheck source=mise-env.sh
+source "${SCRIPT_DIR}/mise-env.sh"
 
 # shellcheck source=apm-run.sh
 source "${SCRIPT_DIR}/apm-run.sh"

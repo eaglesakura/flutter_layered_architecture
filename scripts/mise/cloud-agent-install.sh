@@ -26,11 +26,8 @@ fi
 
 cd "${ROOT}"
 
-export MISE_DATA_DIR="${MISE_DATA_DIR:-/opt/mise}"
-export MISE_CONFIG_DIR="${MISE_CONFIG_DIR:-/opt/mise}"
-export MISE_CACHE_DIR="${MISE_CACHE_DIR:-/opt/mise/cache}"
-export MISE_TRUSTED_CONFIG_PATHS="${MISE_TRUSTED_CONFIG_PATHS:-/workspace:${ROOT}:/opt/fla-build:/agent:/agent/repos}"
-export PATH="/opt/mise/shims:/usr/local/bin:${PATH}"
+# shellcheck source=mise-env.sh
+source "${SCRIPT_DIR}/mise-env.sh"
 
 if [[ -f "${ROOT}/.mise.toml" ]]; then
   mise trust
