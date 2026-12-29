@@ -11,7 +11,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REQUIREMENTS="${SCRIPT_DIR}/python-requirements.txt"
 PINNED_PYYAML="6.0.5"
 
-# ROOT は設定しない（MISE_TRUSTED_CONFIG_PATHS を付けない現行を維持）。
+# 継承 ROOT / FLA_MISE_TRUSTED_ROOT があっても TRUSTED を付けない（従来挙動）。
+unset FLA_MISE_TRUSTED_ROOT
 # shellcheck source=mise-env.sh
 source "${SCRIPT_DIR}/mise-env.sh"
 

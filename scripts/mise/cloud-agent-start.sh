@@ -20,6 +20,8 @@ fi
 
 cd "${ROOT}"
 
+# TRUSTED 既定は呼び出し側が明示する。継承 ROOT には依存しない。
+FLA_MISE_TRUSTED_ROOT="${ROOT}"
 # shellcheck source=mise-env.sh
 source "${SCRIPT_DIR}/mise-env.sh"
 

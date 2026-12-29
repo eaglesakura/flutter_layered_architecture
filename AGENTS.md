@@ -214,7 +214,11 @@ APM 0.40.1 の user-scope では、SKILL は `~/.agents/skills/` へ、command �
 `scripts/mise/mise-env.sh` は `FLA_MISE_OPT_DIR`（未設定時は `/opt/mise`）が
 ディレクトリとして存在するときだけ、Cloud Agent 向けの `MISE_*` 既定と
 `/opt/mise/shims` の PATH 前置を行う。存在しない環境（darwin 等のローカル）では
-何もせず、開発マシンの mise と既存 `PATH` を使う。既に設定されている `MISE_*` は上書きしない。
+`MISE_*` と `PATH` を変更せず、開発マシンの mise と既存 `PATH` を使う。
+未設定なら `FLA_MISE_OPT_DIR` に既定値 `/opt/mise` を代入する。
+既に設定されている `MISE_*` は上書きしない。
+`MISE_TRUSTED_CONFIG_PATHS` の既定は、呼び出し側が `FLA_MISE_TRUSTED_ROOT` を
+明示したときだけ付ける。`python-packages-install.sh` は従来どおり付けない。
 Cloud Agent の install / start（`cloud-agent-install.sh` / `cloud-agent-start.sh`）の
 呼び出し関係はこの判定の前後で変えない。
 
