@@ -1,11 +1,8 @@
-## 0.3.1
-
-- `avoid_builtin_record`: allow concrete Record types on local functions and anonymous functions (including inferred closure signatures and callback type-argument inference). Top-level function / method / constructor signatures, fields, and locals declared in an outer function body remain forbidden.
-
 ## 0.3.0
 
 - Add `avoid_builtin_record`: forbid concrete builtin Dart Record types in returns, parameters, fields, and locals under `lib/` and `test/`. Nested forms (`Future<(A, B)>`, etc.), inferred Record types, typed pattern bindings, and `on` clause catch parameters are included. Abstract `Record`, typedef declarations alone, untyped pattern destructuring, `as` / `is`, and ordinary named parameters are allowed. Enabled by default; ignore with `// ignore: flutter_layered_architecture_lint/avoid_builtin_record`.
 - Migrate existing Record typedefs / literals in this package to private classes so the new rule stays green.
+- `avoid_builtin_record`: allow concrete Record types on local functions and anonymous functions (including inferred closure signatures and callback type-argument inference). Top-level function / method / constructor signatures, fields, and locals declared in an outer function body remain forbidden.
 
 ## 0.2.4
 
