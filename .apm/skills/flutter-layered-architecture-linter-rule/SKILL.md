@@ -63,6 +63,12 @@ analyzer プラグイン `flutter_layered_architecture_lint` が出す診断の�
 | --- | --- |
 | `switch_type_match` | [references/switch_type_match.md](./references/switch_type_match.md) |
 
+### record
+
+| rule_id | 詳細 |
+| --- | --- |
+| `avoid_builtin_record` | [references/avoid_builtin_record.md](./references/avoid_builtin_record.md) |
+
 ### provider
 
 | rule_id | 詳細 |

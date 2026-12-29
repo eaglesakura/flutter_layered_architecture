@@ -34,6 +34,7 @@ Linter が保証する構造の深い修正は本 SKILL に再掲しない。該
 | `_injection` / `_impl` package 命名・結線 | `flutter-layered-architecture-design-dependency-injection` |
 | Delegate の構造診断の深い修正 | `flutter-layered-architecture-linter-rule`（`references/delegate_*.md`） |
 | 1 ファイル 1 public 型・ファイル名一致・未 export は `@internal` | `flutter-layered-architecture-linter-rule`（`one_public_type_per_file` / `public_type_file_name` / `unexported_public_must_be_internal`） |
+| 組み込み Record 禁止 | `flutter-layered-architecture-linter-rule`（`avoid_builtin_record`）＋本 SKILL の `data_object` |
 | State / Entity の Freezed 構築診断 | `flutter-layered-architecture-linter-rule`（`references/state_entity_*.md`） |
 | Screen MVVM / Usecase / Repository 設計 | `design-mvvm` / `design-usecase` / `design-repository` |
 | package 所属レイヤー | `resolve-package-layer` |
@@ -88,7 +89,7 @@ Linter が保証する構造の深い修正は本 SKILL に再掲しない。該
 | [annotation-common](./references/annotation-common.md) | `@usecase` / `@delegate` / `@state` 等の **import パス・共通ルール・WARNING**。「annotation の付け方共通」「annotations パッケージの import」でも読む |
 | [annotation-state](./references/annotation-state.md) | **`@state` を付ける・直す**とき。`MutableStateStream<T>` の `T`、状態モデル定義。「state アノテーション」でも読む（Screen Entity は `design-mvvm`） |
 | [annotation-delegate](./references/annotation-delegate.md) | **`@delegate` を付ける・構造を満たす**とき。付与条件・連動 lint の入口。「delegate アノテーション」「execute 1 つ」でも読む（切り出し判断は delegate-pattern） |
-| [data_object](./references/data_object.md) | **一般 DTO / 値オブジェクト / freezed / extension type** を書く・直すとき。「値オブジェクト作って」「DTO 規約」「Union Type」でも読む（Screen State/Entity は `design-mvvm`） |
+| [data_object](./references/data_object.md) | **一般 DTO / 値オブジェクト / freezed / extension type** を書く・直すとき。組み込み Record の代替（Freezed / private class / extension type）も含む。「値オブジェクト作って」「DTO 規約」「Union Type」「Record 禁止」「avoid_builtin_record」でも読む（Screen State/Entity は `design-mvvm`） |
 | [delegate-pattern](./references/delegate-pattern.md) | Delegate を **切るか迷う・配置・命名・寿命・単体テスト**のとき。「メソッドが肥大化」「処理を切り出したい」でも読む（`@delegate` 付与自体は annotation-delegate） |
 | [code_comment](./references/code_comment.md) | **ドキュメントコメント / Example / 日本語コメント**を書く・直すとき。「コメント規約」「dartdoc」「Example を付けて」でも読む |
 | [code_internal](./references/code_internal.md) | **`@visibleForTesting` / `@protected` / private との使い分け**に迷うとき。「テスト用に公開」「可視性」「@internal 以外の meta」でも読む（未 export `@internal` 必須は linter-rule） |

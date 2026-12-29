@@ -54,11 +54,11 @@ void main() {
   });
 
   group('expectedFileNameForType with keywords', () {
-    const useCaseKeyword = (
+    const useCaseKeyword = FileNameKeyword(
       keySegments: ['Use', 'Case'],
       replacement: 'usecase',
     );
-    const viewModelKeyword = (
+    const viewModelKeyword = FileNameKeyword(
       keySegments: ['View', 'Model'],
       replacement: 'viewmodel',
     );
@@ -152,7 +152,10 @@ void main() {
     });
 
     test('declaration order Case first', () {
-      const caseKeyword = (keySegments: ['Case'], replacement: 'case');
+      const caseKeyword = FileNameKeyword(
+        keySegments: ['Case'],
+        replacement: 'case',
+      );
       expect(
         expectedFileNameForType(
           'AddTodoUseCase',
@@ -163,7 +166,7 @@ void main() {
     });
 
     test('replacement with underscore', () {
-      const underscoreKeyword = (
+      const underscoreKeyword = FileNameKeyword(
         keySegments: ['Use', 'Case'],
         replacement: 'use_case',
       );

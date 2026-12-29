@@ -22,10 +22,16 @@ final class Box { const Box(this.value); final S value; }
 typedef _Kind = SwitchTypeMatchViolationKind;
 
 /// 1 テストケース（body は [_header] の後ろへ連結する）.
-typedef _Case = ({String name, String body, List<_Kind> expected});
+final class _Case {
+  const _Case(this.name, this.body, [this.expected = const []]);
+
+  final String name;
+  final String body;
+  final List<_Kind> expected;
+}
 
 _Case _c(String name, String body, [List<_Kind> expected = const []]) {
-  return (name: name, body: body, expected: expected);
+  return _Case(name, body, expected);
 }
 
 void main() {

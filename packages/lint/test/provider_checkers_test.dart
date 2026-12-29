@@ -53,18 +53,29 @@ void main() {
     });
 
     test('構文パス: Provider.family / autoDispose / 複合（MethodInvocation）', () {
-      const cases = <(String, String)>[
-        ('Provider.autoDispose', 'Provider'),
-        ('Provider.family', 'Provider'),
-        ('Provider.autoDispose.family', 'Provider'),
-        ('Provider.family.autoDispose', 'Provider'),
-        ('FutureProvider.family', 'FutureProvider'),
-        ('Provider.autoDispose<int>', 'Provider'),
-        ('Provider.family<int, String>', 'Provider'),
-        ('Provider.autoDispose.family<int, String>', 'Provider'),
-        ('Provider.family.autoDispose<int, String>', 'Provider'),
+      const cases = <_LabeledSource>[
+        _LabeledSource(label: 'Provider.autoDispose', value: 'Provider'),
+        _LabeledSource(label: 'Provider.family', value: 'Provider'),
+        _LabeledSource(label: 'Provider.autoDispose.family', value: 'Provider'),
+        _LabeledSource(label: 'Provider.family.autoDispose', value: 'Provider'),
+        _LabeledSource(label: 'FutureProvider.family', value: 'FutureProvider'),
+        _LabeledSource(label: 'Provider.autoDispose<int>', value: 'Provider'),
+        _LabeledSource(
+          label: 'Provider.family<int, String>',
+          value: 'Provider',
+        ),
+        _LabeledSource(
+          label: 'Provider.autoDispose.family<int, String>',
+          value: 'Provider',
+        ),
+        _LabeledSource(
+          label: 'Provider.family.autoDispose<int, String>',
+          value: 'Provider',
+        ),
       ];
-      for (final (prefix, root) in cases) {
+      for (final c in cases) {
+        final prefix = c.label;
+        final root = c.value;
         final hasFamily = prefix.contains('family');
         final create = hasFamily ? '(ref, id) => 1' : '(ref) => 1';
         final init = topLevelInitializer('final x = $prefix($create);');
@@ -214,33 +225,35 @@ final x = Provider((ref) {
     });
 
     test('構文パス: family / autoDispose / 複合でも create 直下の ref.read を検出', () {
-      const cases = <(String, String)>[
-        (
-          'Provider.autoDispose',
-          'final x = Provider.autoDispose((ref) => Impl(ref.read(Other.provider)));',
+      const cases = <_LabeledSource>[
+        _LabeledSource(
+          label: 'Provider.autoDispose',
+          value: 'final x = Provider.autoDispose((ref) => Impl(ref.read(Other.provider)));',
         ),
-        (
-          'Provider.family',
-          'final x = Provider.family((ref, id) => Impl(ref.read(Other.provider)));',
+        _LabeledSource(
+          label: 'Provider.family',
+          value: 'final x = Provider.family((ref, id) => Impl(ref.read(Other.provider)));',
         ),
-        (
-          'Provider.autoDispose.family',
-          'final x = Provider.autoDispose.family((ref, id) => Impl(ref.read(Other.provider)));',
+        _LabeledSource(
+          label: 'Provider.autoDispose.family',
+          value: 'final x = Provider.autoDispose.family((ref, id) => Impl(ref.read(Other.provider)));',
         ),
-        (
-          'Provider.family.autoDispose',
-          'final x = Provider.family.autoDispose((ref, id) => Impl(ref.read(Other.provider)));',
+        _LabeledSource(
+          label: 'Provider.family.autoDispose',
+          value: 'final x = Provider.family.autoDispose((ref, id) => Impl(ref.read(Other.provider)));',
         ),
-        (
-          'Provider.autoDispose.family 型引数付き',
-          'final x = Provider.autoDispose.family<int, String>((ref, id) => Impl(ref.read(Other.provider)));',
+        _LabeledSource(
+          label: 'Provider.autoDispose.family 型引数付き',
+          value: 'final x = Provider.autoDispose.family<int, String>((ref, id) => Impl(ref.read(Other.provider)));',
         ),
-        (
-          'FutureProvider.family',
-          'final x = FutureProvider.family((ref, id) async => Impl(ref.read(Other.provider)));',
+        _LabeledSource(
+          label: 'FutureProvider.family',
+          value: 'final x = FutureProvider.family((ref, id) async => Impl(ref.read(Other.provider)));',
         ),
       ];
-      for (final (label, source) in cases) {
+      for (final c in cases) {
+        final label = c.label;
+        final source = c.value;
         final init = topLevelInitializer(source);
         expect(isProviderLikeExpression(init), isTrue, reason: label);
         final create = createCallbackOfProviderLike(init);
@@ -939,4 +952,12 @@ Expression topLevelInitializer(String content) {
   final unit = parseString(content: content).unit;
   final top = unit.declarations.whereType<TopLevelVariableDeclaration>().single;
   return top.variables.variables.single.initializer!;
+}
+
+/// テスト用のラベル付きソース断片.
+final class _LabeledSource {
+  const _LabeledSource({required this.label, required this.value});
+
+  final String label;
+  final String value;
 }

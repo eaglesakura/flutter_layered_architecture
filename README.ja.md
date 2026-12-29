@@ -99,6 +99,12 @@ DI / 実装 package の役割は pubspec `name` の `_injection` / `_impl` サ�
 | --- | --- |
 | `switch_type_match` | [switch_type_match.ja.md](docs/linter-rules/switch_type_match.ja.md) |
 
+### Record
+
+| ルール | ドキュメント |
+| --- | --- |
+| `avoid_builtin_record` | [avoid_builtin_record.ja.md](docs/linter-rules/avoid_builtin_record.ja.md) |
+
 ### Riverpod Provider
 
 | ルール | ドキュメント |

@@ -89,7 +89,7 @@ List<PathPrefixOverlap> findPathPrefixOverlaps({
   final overlaps = <PathPrefixOverlap>[];
   final resolved = [
     for (final layer in layers)
-      (
+      _ResolvedPathPrefix(
         layer: layer,
         path: resolvePathPrefix(
           definitionDir: definitionDir,
@@ -653,5 +653,16 @@ final class PathPrefixOverlap {
     required this.layerA,
     required this.layerB,
     required this.reason,
+  });
+}
+
+final class _ResolvedPathPrefix {
+  final ArchitectureLayer layer;
+
+  final String path;
+
+  const _ResolvedPathPrefix({
+    required this.layer,
+    required this.path,
   });
 }

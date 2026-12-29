@@ -99,6 +99,12 @@ DI and implementation package roles use pubspec `name` suffixes `_injection` and
 | --- | --- |
 | `switch_type_match` | [switch_type_match.md](docs/linter-rules/switch_type_match.md) |
 
+### Record
+
+| Rule | Docs |
+| --- | --- |
+| `avoid_builtin_record` | [avoid_builtin_record.md](docs/linter-rules/avoid_builtin_record.md) |
+
 ### Riverpod Provider
 
 | Rule | Docs |

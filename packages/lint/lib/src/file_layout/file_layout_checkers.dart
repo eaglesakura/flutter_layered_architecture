@@ -1,9 +1,13 @@
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/token.dart';
 import 'package:flutter_layered_architecture_lint/src/architecture_layer/architecture_layer_checkers.dart';
 import 'package:flutter_layered_architecture_lint/src/ast_compat.dart';
+import 'package:flutter_layered_architecture_lint/src/file_layout/file_name_keyword.dart';
+import 'package:flutter_layered_architecture_lint/src/file_layout/public_named_type_info.dart';
 import 'package:meta/meta.dart';
 import 'package:yaml/yaml.dart';
+
+export 'package:flutter_layered_architecture_lint/src/file_layout/file_name_keyword.dart';
+export 'package:flutter_layered_architecture_lint/src/file_layout/public_named_type_info.dart';
 
 /// [typeName] に対応する期待ファイル名（`*.dart`）を返す.
 ///
@@ -184,10 +188,6 @@ List<String> pascalCaseSegments(String name) {
       .toList(growable: false);
 }
 
-/// 1 キーワード（キーのセグメント列と置換文字列）.
-@internal
-typedef FileNameKeyword = ({List<String> keySegments, String replacement});
-
 /// [keywords] を記載順・先勝ちで適用し、ファイル名本体（拡張子なし）を返す.
 ///
 /// * 各キーワード処理時、未消費セグメント上を左から走査し、連続一致をすべて置換する
@@ -198,7 +198,9 @@ typedef FileNameKeyword = ({List<String> keySegments, String replacement});
 /// ```dart
 /// fileNameStemWithKeywords(
 ///   'AddTodoUseCase',
-///   keywords: [(keySegments: ['Use', 'Case'], replacement: 'usecase')],
+///   keywords: [
+///     FileNameKeyword(keySegments: ['Use', 'Case'], replacement: 'usecase'),
+///   ],
 /// ); // 'add_todo_usecase'
 /// ```
 @internal
@@ -316,7 +318,9 @@ List<FileNameKeyword> parsePublicTypeFileNameKeywords(String yamlText) {
     if (keySegments.isEmpty) {
       continue;
     }
-    result.add((keySegments: keySegments, replacement: value));
+    result.add(
+      FileNameKeyword(keySegments: keySegments, replacement: value),
+    );
   }
   return result;
 }
@@ -366,7 +370,7 @@ Iterable<PublicNamedTypeInfo> publicNamedTypesOf(CompilationUnit unit) sync* {
       case MixinDeclaration():
       case ExtensionTypeDeclaration():
       case ExtensionDeclaration():
-        yield (name: name, node: declaration);
+        yield PublicNamedTypeInfo(name: name, node: declaration);
       default:
         break;
     }
@@ -388,7 +392,3 @@ bool shouldSkipFileLayoutLint({
 }) {
   return isUnderTestDirectory(path) || hasPartOfDirective(unit);
 }
-
-/// 名前付き public 型の宣言情報（型名トークンとノード）.
-@internal
-typedef PublicNamedTypeInfo = ({Token name, AstNode node});
