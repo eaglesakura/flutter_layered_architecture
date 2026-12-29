@@ -4,18 +4,24 @@
 
 ## Details
 
-DO NOT `lib/` および `test/` 配下で、具体 Record 型（`(A, B)`、`({int hoge})`、空の `()`、1 要素の `(int,)`、および `Future<(A, B)>` などの入れ子）を戻り値・引数・フィールド・ローカル変数などの保持位置に置かない。
+DO NOT `lib/` および `test/` 配下で、具体 Record 型（`(A, B)`、`({int hoge})`、空の `()`、1 要素の `(int,)`、および `Future<(A, B)>` などの入れ子）を、トップレベル関数・メソッド・コンストラクタのシグネチャ、フィールド、外側の関数本体のローカル変数などの保持位置に置かない。
 
 禁止位置の静的型に具体の `RecordType` が含まれるとき、WARNING として報告する:
 
-* 関数 / メソッド / getter の戻り型（推論された戻りを含む）
-* 仮引数（位置・名前付き・optional・フィールド仮引数・setter の値）
-* トップレベル変数、インスタンス / static フィールド、ローカル変数（推論 `var x = (1, 2)` を含む）
-* `on` 句の型が具体 Record の catch 例外変数（例: `on (int, int) catch (e)`）
-* `List<(A, B)>`、`Map<String, (A, B)>`、nullable `(A, B)?`、具体 Record に解決する型引数境界などの入れ子
+* トップレベル関数 / メソッド / getter の戻り型（推論された戻りを含む）
+* トップレベル関数・メソッド・コンストラクタの仮引数（位置・名前付き・optional・フィールド仮引数・setter の値）
+* トップレベル変数、インスタンス / static フィールド
+* 外側の関数本体（トップレベル関数・メソッド・コンストラクタ本体）で宣言されるローカル変数（推論 `var x = (1, 2)` を含む）
+* 外側スコープの `on` 句で具体 Record を束縛する catch 例外変数（例: `on (int, int) catch (e)`）
+* `List<(A, B)>`、`Map<String, (A, B)>`、nullable `(A, B)?`、具体 Record に解決する型引数境界などの入れ子（禁止位置にあるとき）
 
 報告しないもの:
 
+* ローカル関数の戻り・引数、およびその本体内部のローカル変数・型引数境界・catch
+* 無名関数（関数式・クロージャ）の戻り・引数（型注釈および推論を含む）、およびその本体内部
+* コールバックへ Record を返すクロージャを渡し、型引数が Record に推論される場合（例: `callback(() => (1, 2))`）
+* 外側で型注釈無しのパターン分解（例: `final (:a, :b) = callback(() => …)`）
+* 外側の関数本体内で型注釈無しにクロージャを保持し、変数の推論型が FunctionType（戻り・引数に Record）になる場合（例: `void f() { final g = () => (1, 2); }`）。トップレベル変数・フィールドでの推論保持、および明示注釈の `(int, int) Function()` は禁止
 * 抽象型 `Record`（`List<Record>` や `Record r = (1, 2)` を含む）
 * `typedef` 宣言のみ（例: `typedef Pair = (int, int);`）。禁止位置での利用は診断する
 * 型注釈無しのパターン分解（例: `final (a, b) = …`）
@@ -31,6 +37,7 @@ DO NOT `lib/` および `test/` 配下で、具体 Record 型（`(A, B)`、`({in
 * 同一ファイル内のヘルパー → `private class`（`_` 接頭。`one_public_type_per_file` の件数に含まれない）
 * 単一フィールドの値 → `extension type`（coding-rules の `data_object` を参照）
 * 空 Record の代替 → フィールド無しの private class
+* 関数内の一時的な組 → ローカル関数・クロージャでの Record（小スコープ例外）
 
 ignore は行・箇所ごとに許容する。
 
@@ -44,7 +51,7 @@ void take(({int hoge}) arg) {}
 void takeNamed({required ({int hoge}) arg}) {}
 
 void local() {
-  var x = (1, 2);
+  var x = (1, 2); // 外側本体のローカルは禁止
 }
 ```
 
@@ -68,6 +75,13 @@ typedef PairAlias = (int, int); // 宣言のみは許可
 bool isPair(Object e) => e is (int, int);
 
 Object castPair(Object e) => e as (int, int);
+
+T callback<T>(T Function() fn) => fn();
+
+void smallScope() {
+  ({int a, int b}) inner() => (a: 1, b: 2);
+  final (:a, :b) = callback(() => inner());
+}
 ```
 
 ## Enable

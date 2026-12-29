@@ -50,3 +50,4 @@ sealed class SearchKanjiResult with _$SearchKanjiResult {
 * Usecase の戻りで UI 専用 Widget モデルを返す（画面固有なら Entity は screen 側）
 * 戻り値や Request に組み込み Record（`(A, B)` / `({int hoge})` など）を使わない
   → 名前付きクラス / Freezed / 同一ファイルなら private class（Lint `avoid_builtin_record`）
+  → 関数内の一時的な組はローカル関数・無名関数に閉じる（Usecase の公開シグネチャには出さない）

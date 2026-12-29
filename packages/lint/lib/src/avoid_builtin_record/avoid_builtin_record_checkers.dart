@@ -153,6 +153,51 @@ final class _Finder extends RecursiveAstVisitor<void> {
     return node.thisOrAncestorOfType<TypeAlias>() != null;
   }
 
+  /// ローカル関数宣言なら true（`FunctionDeclarationStatement` 配下）.
+  bool _isLocalFunctionDeclaration(FunctionDeclaration node) {
+    return node.parent is FunctionDeclarationStatement;
+  }
+
+  /// [node] が関数・メソッド・コンストラクタ本体の内側なら true.
+  bool _isInsideFunctionBody(AstNode node) {
+    return node.thisOrAncestorOfType<FunctionBody>() != null;
+  }
+
+  /// ローカル関数または無名関数の小スコープ内なら true.
+  ///
+  /// トップレベル関数・メソッド・コンストラクタ本体の直下は false.
+  /// それらの内側のローカル関数・関数式のシグネチャと本体は true.
+  ///
+  /// Example:
+  /// ```dart
+  /// void outer() {
+  ///   (int, int) local() => (1, 2); // true
+  ///   final g = () => (1, 2); // true
+  ///   (int, int) x = (1, 2); // false（外側本体）
+  /// }
+  /// ```
+  bool _isInsideLocalFunctionOrClosure(AstNode node) {
+    AstNode? current = node;
+    while (current != null) {
+      if (current is FunctionDeclarationStatement) {
+        return true;
+      }
+      if (current is FunctionExpression) {
+        final parent = current.parent;
+        if (parent is FunctionDeclaration) {
+          // トップレベル / ローカル関数の FunctionExpression.
+          // ローカル関数は上で FunctionDeclarationStatement を先に見る.
+          // ここでは紐づく宣言本体の直下なので、さらに外側を探す.
+        } else {
+          // 無名関数（クロージャ）
+          return true;
+        }
+      }
+      current = current.parent;
+    }
+    return false;
+  }
+
   /// 注釈型を優先し、無ければ要素型を返す.
   DartType? _annotatedOrElementType({
     required TypeAnnotation? annotation,
@@ -221,7 +266,8 @@ final class _Finder extends RecursiveAstVisitor<void> {
 
   @override
   void visitFunctionDeclaration(FunctionDeclaration node) {
-    if (!_isUnderTypeAlias(node)) {
+    // NOTE: ローカル関数は小スコープ例外のため戻り型を診断しない.
+    if (!_isUnderTypeAlias(node) && !_isLocalFunctionDeclaration(node)) {
       final element = node.declaredFragment?.element;
       _reportIfRecord(
         _returnTypeOf(
@@ -250,18 +296,6 @@ final class _Finder extends RecursiveAstVisitor<void> {
   }
 
   @override
-  void visitFunctionExpression(FunctionExpression node) {
-    // NOTE: FunctionDeclaration 側で戻り型を見るため、宣言に紐づく式は二重報告しない.
-    if (node.parent is! FunctionDeclaration && !_isUnderTypeAlias(node)) {
-      final functionType = node.staticType;
-      if (functionType is FunctionType) {
-        _reportIfRecord(functionType.returnType, node);
-      }
-    }
-    super.visitFunctionExpression(node);
-  }
-
-  @override
   void visitRegularFormalParameter(RegularFormalParameter node) {
     _visitFormalParameter(node);
   }
@@ -278,7 +312,7 @@ final class _Finder extends RecursiveAstVisitor<void> {
 
   /// 仮引数の型を検査してから子を辿る.
   void _visitFormalParameter(FormalParameter node) {
-    if (!_isUnderTypeAlias(node)) {
+    if (!_isUnderTypeAlias(node) && !_isInsideLocalFunctionOrClosure(node)) {
       _reportIfRecord(
         _typeOfFormalParameter(node),
         _parameterReportTarget(node),
@@ -293,7 +327,7 @@ final class _Finder extends RecursiveAstVisitor<void> {
       super.visitVariableDeclaration(node);
       return;
     }
-    if (!_isUnderTypeAlias(node)) {
+    if (!_isUnderTypeAlias(node) && !_isInsideLocalFunctionOrClosure(node)) {
       final parent = node.parent;
       final declaredAnnotation = parent is VariableDeclarationList
           ? parent.type
@@ -303,6 +337,17 @@ final class _Finder extends RecursiveAstVisitor<void> {
       final type = declaredAnnotation != null
           ? declaredAnnotation.type
           : node.declaredFragment?.element.type;
+      // NOTE: 外側関数本体で型注釈無しにクロージャを保持すると、変数型が
+      // FunctionType（戻り・引数に Record）になることがある。無名関数側の
+      // シグネチャは小スコープ例外のため、関数本体内の推論 FunctionType は
+      // 診断しない。トップレベル変数・フィールド・明示注釈・`var x = (1, 2)`
+      // は従来どおり診断する.
+      if (declaredAnnotation == null &&
+          type is FunctionType &&
+          _isInsideFunctionBody(node)) {
+        super.visitVariableDeclaration(node);
+        return;
+      }
       _reportIfRecord(type, declaredAnnotation ?? node.name);
     }
     super.visitVariableDeclaration(node);
@@ -318,7 +363,9 @@ final class _Finder extends RecursiveAstVisitor<void> {
   @override
   void visitDeclaredVariablePattern(DeclaredVariablePattern node) {
     final annotation = node.type;
-    if (annotation != null && !_isUnderTypeAlias(node)) {
+    if (annotation != null &&
+        !_isUnderTypeAlias(node) &&
+        !_isInsideLocalFunctionOrClosure(node)) {
       _reportIfRecord(annotation.type, annotation);
     }
     super.visitDeclaredVariablePattern(node);
@@ -326,7 +373,7 @@ final class _Finder extends RecursiveAstVisitor<void> {
 
   @override
   void visitDeclaredIdentifier(DeclaredIdentifier node) {
-    if (!_isUnderTypeAlias(node)) {
+    if (!_isUnderTypeAlias(node) && !_isInsideLocalFunctionOrClosure(node)) {
       final type = _annotatedOrElementType(
         annotation: node.type,
         elementType: node.declaredFragment?.element.type,
@@ -338,7 +385,7 @@ final class _Finder extends RecursiveAstVisitor<void> {
 
   @override
   void visitTypeParameter(TypeParameter node) {
-    if (!_isUnderTypeAlias(node)) {
+    if (!_isUnderTypeAlias(node) && !_isInsideLocalFunctionOrClosure(node)) {
       final bound = node.bound;
       final type = bound?.type ?? node.declaredFragment?.element.bound;
       _reportIfRecord(type, bound ?? node.name);
@@ -349,12 +396,14 @@ final class _Finder extends RecursiveAstVisitor<void> {
   /// `on` 句付き catch の例外変数をローカル変数として診断する.
   ///
   /// `on` 句無しの `catch (e)` や `on` のみ（変数無し）は対象外.
+  /// ローカル関数・クロージャ内は小スコープ例外.
   @override
   void visitCatchClause(CatchClause node) {
     final exception = node.exceptionParameter;
     if (exception != null &&
         node.exceptionType != null &&
-        !_isUnderTypeAlias(node)) {
+        !_isUnderTypeAlias(node) &&
+        !_isInsideLocalFunctionOrClosure(node)) {
       final type =
           node.exceptionType?.type ?? exception.declaredFragment?.element.type;
       _reportIfRecord(type, node.exceptionType ?? exception.name);
