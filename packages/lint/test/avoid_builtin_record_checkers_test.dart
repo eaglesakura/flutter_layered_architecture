@@ -152,6 +152,87 @@ void f() {
 }
 ''',
     ),
+    const _Case(
+      'ローカル関数の戻りが具体 Record',
+      '''
+void f() {
+  (int, int) local() => (1, 2);
+}
+''',
+    ),
+    const _Case(
+      'ローカル関数の引数が具体 Record',
+      '''
+void f() {
+  void local((int, int) pair) {}
+  local((1, 2));
+}
+''',
+    ),
+    const _Case(
+      'ローカル関数本体のローカル変数が具体 Record',
+      '''
+void f() {
+  void local() {
+    (int, int) x = (1, 2);
+  }
+  local();
+}
+''',
+    ),
+    const _Case(
+      'クロージャの戻りが具体 Record（推論）',
+      '''
+void f() {
+  final g = () => (1, 2);
+}
+''',
+    ),
+    const _Case(
+      'クロージャの引数が具体 Record',
+      '''
+void f() {
+  final g = ((int, int) pair) => pair;
+  g((1, 2));
+}
+''',
+    ),
+    const _Case(
+      'コールバック型引数推論とパターン分解',
+      '''
+T callback<T>(T Function() fn) => fn();
+
+void f() {
+  ({int a, int b}) inner() => (a: 1, b: 2);
+  final (:a, :b) = callback(() {
+    return inner();
+  });
+}
+''',
+    ),
+    const _Case(
+      'クロージャ本体のローカル変数が具体 Record',
+      '''
+void f() {
+  final g = () {
+    (int, int) x = (1, 2);
+    return x;
+  };
+  g();
+}
+''',
+    ),
+    const _Case(
+      'ローカル関数内の catch が具体 Record',
+      '''
+void f() {
+  void local() {
+    try {} on (int, int) catch (e) {}
+  }
+  local();
+}
+''',
+    ),
   ]);
 
   runSome('異常系（診断あり）', [
@@ -170,8 +251,51 @@ void f() {
       '名前付き引数の型が Record',
       'void f({required ({int hoge}) arg}) {}',
     ),
-    const _Case('ローカル変数が具体 Record', 'void f() { (int, int) x = (1, 2); }'),
+    const _Case(
+      '外側関数本体のローカル変数が具体 Record',
+      'void f() { (int, int) x = (1, 2); }',
+    ),
+    const _Case(
+      '外側でコールバック結果を Record 型ローカルへ保持',
+      '''
+T callback<T>(T Function() fn) => fn();
+
+void f() {
+  final (int, int) x = callback(() => (1, 2));
+}
+''',
+    ),
+    const _Case(
+      '外側でコールバック結果を推論 var へ保持',
+      '''
+T callback<T>(T Function() fn) => fn();
+
+void f() {
+  var x = callback(() => (1, 2));
+}
+''',
+    ),
+    const _Case(
+      '外側で FunctionType を明示注釈して Record を露出',
+      '''
+void f() {
+  (int, int) Function() g = () => (1, 2);
+}
+''',
+    ),
+    const _Case(
+      'トップレベルでクロージャを推論保持',
+      'final g = () => (1, 2);',
+    ),
     const _Case('トップレベル変数が具体 Record', '(int, int) x = (1, 2);'),
+    const _Case(
+      'メソッドの引数が具体 Record',
+      '''
+class C {
+  void take((int, int) pair) {}
+}
+''',
+    ),
     const _Case(
       'インスタンスフィールドが具体 Record',
       '''
@@ -210,22 +334,6 @@ class C {
       '''
 class C {
   (int, int) _pair() => (1, 2);
-}
-''',
-    ),
-    const _Case(
-      'ローカル関数の戻りが具体 Record',
-      '''
-void f() {
-  (int, int) local() => (1, 2);
-}
-''',
-    ),
-    const _Case(
-      'クロージャの戻りが具体 Record',
-      '''
-void f() {
-  final g = () => (1, 2);
 }
 ''',
     ),

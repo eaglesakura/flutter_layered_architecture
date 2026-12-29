@@ -123,7 +123,7 @@ cd packages/lint && dart run test/public_api_checkers_test.dart
 
 | Lint code | Check |
 | --- | --- |
-| `avoid_builtin_record` | Warns on concrete builtin Record types in returns, parameters, fields, and locals under `lib/` and `test/` (use a named class, Freezed, or a private class; abstract `Record`, typedef declarations, pattern destructuring, and ordinary named parameters are allowed) |
+| `avoid_builtin_record` | Warns on concrete builtin Record types on top-level function / method signatures, fields, and outer-body locals under `lib/` and `test/` (use a named class, Freezed, or a private class; local functions, closures, abstract `Record`, typedef declarations, pattern destructuring, and ordinary named parameters are allowed) |
 
 Helper unit test:
 

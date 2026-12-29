@@ -123,7 +123,7 @@ cd packages/lint && dart run test/public_api_checkers_test.dart
 
 | Lint code | Check |
 | --- | --- |
-| `avoid_builtin_record` | `lib/`・`test/` 配下で具体の組み込み Record を戻り値・引数・フィールド・ローカル変数などに使うと警告する（名前付きクラス / Freezed / private class を使う。抽象 `Record`、typedef 宣言、パターン分解、通常の名前付き引数は許可） |
+| `avoid_builtin_record` | `lib/`・`test/` 配下で具体の組み込み Record をトップレベル関数・メソッドのシグネチャ、フィールド、外側の関数本体のローカル変数などに使うと警告する（名前付きクラス / Freezed / private class を使う。ローカル関数・無名関数の Record、抽象 `Record`、typedef 宣言、パターン分解、通常の名前付き引数は許可） |
 
 ヘルパー単体テスト:
 

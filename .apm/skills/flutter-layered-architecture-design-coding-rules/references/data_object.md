@@ -19,7 +19,7 @@
 
 ## 組み込み Record の禁止
 
-Dart の組み込み Record（`(A, B)` / `({int hoge})` など）は、戻り値・引数・フィールド・ローカル変数などの保持位置に使わない。
+Dart の組み込み Record（`(A, B)` / `({int hoge})` など）は、トップレベル関数・メソッド・コンストラクタのシグネチャ、フィールド、外側の関数本体のローカル変数などの保持位置に使わない。
 Lint `avoid_builtin_record`（`lib/`・`test/`）が WARNING として報告する。詳細は
 `flutter-layered-architecture-linter-rule` の `references/avoid_builtin_record.md`。
 
@@ -29,10 +29,13 @@ Lint `avoid_builtin_record`（`lib/`・`test/`）が WARNING として報告す�
 * **同一ファイル内のヘルパー** → `private class`（`_` 接頭。`one_public_type_per_file` の件数に含まれない）
 * **単一プロパティ** → 既存どおり `extension type`（下記 1.）
 * **空 Record の代替** → フィールド無しの private class
+* **関数内の一時的な組** → ローカル関数・無名関数での Record（小スコープ例外）
 
 通常の名前付き引数（`void example({required int hoge}) {}`）は Record ではないため許可される。
 抽象型 `Record`、typedef 宣言のみ、型注釈無しのパターン分解、`as` / `is` は Lint 対象外。
-型注釈付きのパターン束縛（例: `final ((int, int) a, b) = …`）は診断する。
+ローカル関数・無名関数（関数式）の戻り・引数、およびそれらを受け取るコールバックの型引数推論は許可する。
+外側の関数本体で Record 型のローカル変数へ保持するのは禁止する。
+型注釈付きのパターン束縛（例: `final ((int, int) a, b) = …`）は、小スコープ例外外では診断する。
 
 ## 実装形式の選択基準
 
@@ -404,7 +407,7 @@ sealed class ExampleResult with _$ExampleResult {
 ### DO NOT: 組み込み Record を保持・シグネチャに出す
 
 * 理由: 名前付きの型がないと意図が曖昧になり、網羅分岐や API 境界で壊れやすい。
-* 代替: ファイル外は Freezed / 名前付きクラス、同一ファイルは private class、単一値は extension type。
+* 代替: ファイル外は Freezed / 名前付きクラス、同一ファイルは private class、単一値は extension type。関数内の一時的な組はローカル関数・無名関数に閉じる。
 * 関連: Lint `avoid_builtin_record`。
 
 ### DO NOT: データオブジェクトにビジネスロジックを載せる
