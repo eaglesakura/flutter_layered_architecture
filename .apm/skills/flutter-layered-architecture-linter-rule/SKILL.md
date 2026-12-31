@@ -69,6 +69,12 @@ analyzer プラグイン `flutter_layered_architecture_lint` が出す診断の�
 | --- | --- |
 | `avoid_builtin_record` | [references/avoid_builtin_record.md](./references/avoid_builtin_record.md) |
 
+### async
+
+| rule_id | 詳細 |
+| --- | --- |
+| `avoid_future_ignore` | [references/avoid_future_ignore.md](./references/avoid_future_ignore.md) |
+
 ### provider
 
 | rule_id | 詳細 |
