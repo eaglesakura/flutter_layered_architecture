@@ -2,6 +2,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/syntactic_entity.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/type.dart';
 import 'package:flutter_layered_architecture_lint/src/file_layout/file_layout_checkers.dart';
 import 'package:meta/meta.dart';
 
@@ -33,6 +34,9 @@ bool shouldSkipAvoidFutureIgnoreLint({
 ///
 /// メソッド名が `ignore` で、解決済み element が `dart:async` の
 /// `Future` に属する `MethodElement` のときだけ true.
+/// `Future.ignore()` は SDK の拡張（`FutureExtensions on Future<T>`）で
+/// 定義されているため、所属が `ClassElement` と `ExtensionElement` の
+/// どちらでも受け入れる.
 /// 未解決の場合は false.
 /// 静的型のみで判定しないため、同名メソッドを持つ独自型は対象外.
 ///
@@ -50,11 +54,19 @@ bool isFutureIgnoreInvocation(MethodInvocation node) {
     return false;
   }
   final enclosing = element.enclosingElement;
-  if (enclosing is! ClassElement) {
-    return false;
+  if (enclosing is ClassElement) {
+    return enclosing.name == 'Future' &&
+        enclosing.library.uri.toString() == 'dart:async';
   }
-  return enclosing.name == 'Future' &&
-      enclosing.library.uri.toString() == 'dart:async';
+  if (enclosing is ExtensionElement) {
+    final extended = enclosing.extendedType;
+    if (extended is! InterfaceType) {
+      return false;
+    }
+    return extended.element.name == 'Future' &&
+        extended.element.library.uri.toString() == 'dart:async';
+  }
+  return false;
 }
 
 /// [unit] 内の `Future.ignore()` 呼び出しを列挙する.
