@@ -131,6 +131,18 @@ Helper unit test:
 cd packages/lint && dart test test/avoid_builtin_record_checkers_test.dart
 ```
 
+### Async
+
+| Lint code | Check |
+| --- | --- |
+| `avoid_future_ignore` | Warns on `Future.ignore()` under `lib/` (SDK `dart:async` `FutureExtensions.ignore` only; `test/`, `part of` files, and generated files such as `*.gen.dart` are skipped; `unawaited()` and same-named methods on other types are allowed) |
+
+Helper unit test:
+
+```bash
+cd packages/lint && dart test test/avoid_future_ignore_checkers_test.dart
+```
+
 ### Riverpod Provider
 
 | Lint code | Check |

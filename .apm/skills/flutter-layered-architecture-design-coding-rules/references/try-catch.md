@@ -224,3 +224,31 @@ try {
 
 独自例外の定義（`message` / `cause` / `stackTrace` / `toString`）は
 [exception-definition.md](./exception-definition.md) を正とする。
+
+### DO NOT: `Future.ignore()` でエラーを握りつぶす
+
+* 理由: `Future.ignore()` は Future のエラーを握りつぶす。`lib/` 配下では linter ルール `avoid_future_ignore` が WARNING を出す
+* 理由: エラーは try-catch で明示的に扱う。型指定 catch・理由コメントは本ドキュメントの規約に従う
+
+```dart
+// DO NOT: エラーが握りつぶされる
+Future<int>.value(1).ignore();
+
+// DO: try-catch で明示的に処理する
+try {
+  await Future<int>.value(1);
+} on FormatException catch (e) {
+  // 数値形式が不正な場合の処理
+}
+```
+
+### DO: 完了検知不要な起動は `unawaited()` を使う
+
+* 理由: `unawaited(future)` は「未完了でもよい」意図を明示する既存パターンであり、エラーを握りつぶさない
+* 理由: `unawaited()` は完了を待たないため、呼び出し側を try-catch で囲んでも非同期エラーは捕捉できない。エラーを扱う必要があるときは、渡す Future 自体の内部で try-catch するか、`catchError` / `onError` を付ける
+
+```dart
+void startBackground() {
+  unawaited(fetchTodo()); // 完了検知不要な起動
+}
+```

@@ -131,6 +131,18 @@ cd packages/lint && dart run test/public_api_checkers_test.dart
 cd packages/lint && dart test test/avoid_builtin_record_checkers_test.dart
 ```
 
+### Async
+
+| Lint code | Check |
+| --- | --- |
+| `avoid_future_ignore` | `lib/` 配下の `Future.ignore()` を警告する（`dart:async` の `FutureExtensions.ignore` のみ。`test/`・`part of`・`*.gen.dart` 等の生成ファイルは対象外。`unawaited()` と同名メソッドを持つ独自型は対象外） |
+
+ヘルパー単体テスト:
+
+```bash
+cd packages/lint && dart test test/avoid_future_ignore_checkers_test.dart
+```
+
 ### Riverpod Provider
 
 | Lint code | Check |

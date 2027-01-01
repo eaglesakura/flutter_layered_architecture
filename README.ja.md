@@ -105,6 +105,12 @@ DI / 実装 package の役割は pubspec `name` の `_injection` / `_impl` サ�
 | --- | --- |
 | `avoid_builtin_record` | [avoid_builtin_record.ja.md](docs/linter-rules/avoid_builtin_record.ja.md) |
 
+### Async
+
+| ルール | ドキュメント |
+| --- | --- |
+| `avoid_future_ignore` | [avoid_future_ignore.ja.md](docs/linter-rules/avoid_future_ignore.ja.md) |
+
 ### Riverpod Provider
 
 | ルール | ドキュメント |

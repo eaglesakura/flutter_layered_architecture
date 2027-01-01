@@ -105,6 +105,12 @@ DI and implementation package roles use pubspec `name` suffixes `_injection` and
 | --- | --- |
 | `avoid_builtin_record` | [avoid_builtin_record.md](docs/linter-rules/avoid_builtin_record.md) |
 
+### Async
+
+| Rule | Docs |
+| --- | --- |
+| `avoid_future_ignore` | [avoid_future_ignore.md](docs/linter-rules/avoid_future_ignore.md) |
+
 ### Riverpod Provider
 
 | Rule | Docs |
