@@ -4,7 +4,7 @@
 
 ## Details
 
-DO NOT `lib/` 配下で、解決済み element が `dart:async` の `Future` に属する `.ignore()` を呼び出さない。
+`lib/` 配下で、解決済み element が `dart:async` の `FutureExtensions.ignore` である `.ignore()` を呼び出さない。
 
 禁止位置に `Future.ignore()` があるとき、WARNING として報告する:
 
@@ -14,6 +14,7 @@ DO NOT `lib/` 配下で、解決済み element が `dart:async` の `Future` に
 報告しないもの:
 
 * `Future` でない型の同名メソッド（例: 独自クラスの `void ignore()`）
+* `Future` に対する自作拡張の `ignore()`（`dart:async` の `FutureExtensions.ignore` 以外）
 * `await`・`.then`・`.catchError`・`.onError` による Future の扱い
 * `unawaited(future)`（完了検知不要な起動の既存パターン。エラーを握りつぶさない）
 * `part of` ファイル、`lib/` 以外のパス（`test/` を含む）、basename が `probe_*.dart` / `*_lint_probe.dart` / `*.gen.dart` のファイル

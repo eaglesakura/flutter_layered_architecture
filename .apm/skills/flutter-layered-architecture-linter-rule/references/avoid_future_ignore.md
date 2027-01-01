@@ -23,8 +23,8 @@
 ## ルールが検証すること
 
 * `lib/` 配下（`part of`、probe、`*.gen.dart` は対象外）。`test/` は対象外
-* 型解決により `dart:async` の `Future` に属する `.ignore()` 呼び出し（直接呼び出し・変数経由・チェーン含む）が WARNING
-* 同名メソッドを持つ独自型の `.ignore()` は対象外
+* 型解決により `dart:async` の `FutureExtensions.ignore` 呼び出し（直接呼び出し・変数経由・チェーン含む）が WARNING
+* 同名メソッドを持つ独自型、および `Future` に対する自作 `ignore()` 拡張は対象外
 * `await`・`.then`・`.catchError`・`.onError`・`unawaited()` は対象外
 * 未解決の場合は診断しない
 

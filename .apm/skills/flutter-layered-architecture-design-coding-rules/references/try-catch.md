@@ -245,7 +245,7 @@ try {
 ### DO: 完了検知不要な起動は `unawaited()` を使う
 
 * 理由: `unawaited(future)` は「未完了でもよい」意図を明示する既存パターンであり、エラーを握りつぶさない
-* 理由: `Future.ignore()` の代替として `unawaited()` を使う場合は、未処理エラーが起きうることを前提に呼び出し側で必要に応じて catch する
+* 理由: `unawaited()` は完了を待たないため、呼び出し側を try-catch で囲んでも非同期エラーは捕捉できない。エラーを扱う必要があるときは、渡す Future 自体の内部で try-catch するか、`catchError` / `onError` を付ける
 
 ```dart
 void startBackground() {

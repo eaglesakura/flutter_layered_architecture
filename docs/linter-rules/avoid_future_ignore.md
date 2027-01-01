@@ -4,7 +4,7 @@ Do not use `Future.ignore()` in `lib/` files. It swallows errors, so handle erro
 
 ## Details
 
-DO NOT call `.ignore()` that resolves to a method of `Future` from `dart:async` in `lib/` files.
+DO NOT call `.ignore()` that resolves to `FutureExtensions.ignore` from `dart:async` in `lib/` files.
 
 The rule reports (WARNING) when a `Future.ignore()` call appears:
 
@@ -14,6 +14,7 @@ The rule reports (WARNING) when a `Future.ignore()` call appears:
 Not reported:
 
 * Same-named methods on non-`Future` types (for example a custom class with `void ignore()`)
+* Custom `ignore()` extensions on `Future` (anything other than `dart:async` `FutureExtensions.ignore`)
 * Handling a Future with `await`, `.then`, `.catchError`, or `.onError`
 * `unawaited(future)` (the established pattern for fire-and-forget launches; it does not swallow errors)
 * Files that are `part of` another library, paths outside `lib/` (including `test/`), and basenames matching `probe_*.dart` / `*_lint_probe.dart` / `*.gen.dart`
