@@ -67,6 +67,75 @@ void f() {
         2,
       );
     });
+
+    test('Future を実装するサブタイプの ignore() を検出する', () async {
+      expect(
+        await violationCount('''
+final class ImmediateFuture<T> implements Future<T> {
+  ImmediateFuture(this._value);
+
+  final T _value;
+
+  @override
+  Stream<T> asStream() => Stream<T>.value(_value);
+
+  @override
+  Future<T> catchError(
+    Function onError, {
+    bool Function(Object error)? test,
+  }) =>
+      this;
+
+  @override
+  Future<R> then<R>(
+    FutureOr<R> Function(T value) onValue, {
+    Function? onError,
+  }) async =>
+      onValue(_value);
+
+  @override
+  Future<T> timeout(
+    Duration timeLimit, {
+    FutureOr<T> Function()? onTimeout,
+  }) =>
+      this;
+
+  @override
+  Future<T> whenComplete(FutureOr<void> Function() action) async {
+    await action();
+    return this;
+  }
+}
+
+void f() {
+  ImmediateFuture<int>(1).ignore();
+}
+'''),
+        1,
+      );
+    });
+
+    test('T extends Future の型パラメータ経由の ignore() を検出する', () async {
+      expect(
+        await violationCount('''
+void ignoreLater<T extends Future<int>>(T future) {
+  future.ignore();
+}
+'''),
+        1,
+      );
+    });
+
+    test('Future? に対する ?.ignore() を検出する', () async {
+      expect(
+        await violationCount('''
+void f(Future<int>? future) {
+  future?.ignore();
+}
+'''),
+        1,
+      );
+    });
   });
 
   group('Future.ignore() 以外は検出しない', () {
@@ -111,6 +180,36 @@ void f() {
         0,
       );
     });
+
+    test('Future に自作した ignore() 拡張は検出しない', () async {
+      final result = await harness.resolve('''
+import 'dart:async' hide FutureExtensions;
+
+extension MyFutureIgnore<T> on Future<T> {
+  void ignore() {}
+}
+
+void f() {
+  Future<int>.value(1).ignore();
+}
+''');
+      expect(findAvoidFutureIgnoreViolations(result.unit), isEmpty);
+    });
+
+    test('より具体的な Future 拡張の ignore() は検出しない', () async {
+      expect(
+        await violationCount('''
+extension IntFutureIgnore on Future<int> {
+  void ignore() {}
+}
+
+void f() {
+  Future<int>.value(1).ignore();
+}
+'''),
+        0,
+      );
+    });
   });
 
   group('shouldSkipAvoidFutureIgnoreLint', () {
@@ -152,6 +251,28 @@ void f() {
       expect(
         shouldSkipAvoidFutureIgnoreLint(
           path: p.join(harness.root, 'lib', 'a.gen.dart'),
+          unit: unit,
+        ),
+        isTrue,
+      );
+    });
+
+    test('part of の *.g.dart はスキップする', () {
+      final unit = parseString(content: "part of 'a.dart';\nclass A {}").unit;
+      expect(
+        shouldSkipAvoidFutureIgnoreLint(
+          path: p.join(harness.root, 'lib', 'a.g.dart'),
+          unit: unit,
+        ),
+        isTrue,
+      );
+    });
+
+    test('part of の *.freezed.dart はスキップする', () {
+      final unit = parseString(content: "part of 'a.dart';\nclass A {}").unit;
+      expect(
+        shouldSkipAvoidFutureIgnoreLint(
+          path: p.join(harness.root, 'lib', 'a.freezed.dart'),
           unit: unit,
         ),
         isTrue,

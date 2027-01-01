@@ -33,10 +33,13 @@ bool shouldSkipAvoidFutureIgnoreLint({
 /// [node] が `Future` の `.ignore()` 呼び出しかを判定する.
 ///
 /// メソッド名が `ignore` で、解決済み element が `dart:async` の
-/// `Future` に属する `MethodElement` のときだけ true.
+/// `FutureExtensions.ignore`、または将来の SDK で `Future` 本体に
+/// 移った `ignore` の `MethodElement` のときだけ true.
 /// `Future.ignore()` は SDK の拡張（`FutureExtensions on Future<T>`）で
 /// 定義されているため、所属が `ClassElement` と `ExtensionElement` の
 /// どちらでも受け入れる.
+/// 拡張の場合は定義元ライブラリと拡張名も確認し、利用者が `Future` に
+/// 自作した `ignore()` 拡張は対象外とする.
 /// 未解決の場合は false.
 /// 静的型のみで判定しないため、同名メソッドを持つ独自型は対象外.
 ///
@@ -59,6 +62,10 @@ bool isFutureIgnoreInvocation(MethodInvocation node) {
         enclosing.library.uri.toString() == 'dart:async';
   }
   if (enclosing is ExtensionElement) {
+    if (enclosing.name != 'FutureExtensions' ||
+        enclosing.library.uri.toString() != 'dart:async') {
+      return false;
+    }
     final extended = enclosing.extendedType;
     if (extended is! InterfaceType) {
       return false;
